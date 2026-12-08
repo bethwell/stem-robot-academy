@@ -288,6 +288,40 @@
   .ln-pm { width: 38px; height: 38px; border-radius: 12px; background: #e0f2fe; color: #075985; font-weight: 900; font-size: 1.2rem; flex-shrink: 0; }
   .ln-fire { font-size: 1.05rem; padding: 14px 22px; }
   .ln-fire:disabled { opacity: .5; }
+  /* ESP32 Lab */
+  .es-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+  .es-chip { flex-shrink: 0; background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 8px 12px; font-size: .8rem; font-weight: 800; color: #123; }
+  .es-chip.on { border-color: #ff8c00; box-shadow: 0 2px 10px rgba(255,140,0,.25); }
+  .es-chip.soon { color: #94a3b8; cursor: default; }
+  .es-chip .tick { color: #16a34a; }
+  .es-stage { background: #fbf8f2; border: 1px solid #ece4d6; border-radius: 20px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .es-stage svg { width: 100%; height: auto; display: block; }
+  .es-stage .part { cursor: pointer; }
+  .es-info { min-height: 2.6em; font-size: .82rem; color: #475569; padding: 6px 10px 2px; }
+  .es-info b { color: #123; }
+  .es-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .es-btn { border-radius: 12px; padding: 9px 16px; font-weight: 800; font-size: .88rem; background: #e0f2fe; color: #075985; }
+  .es-btn.run { background: #16a34a; color: #fff; }
+  .es-btn.stop { background: #ef4444; color: #fff; }
+  .es-btn:disabled { opacity: .45; cursor: default; }
+  .es-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .es-grid { grid-template-columns: 1fr; } }
+  .es-box { background: #0f172a; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .es-box .hd { background: #1e293b; color: #cbd5e1; font-size: .75rem; font-weight: 800; letter-spacing: .06em; padding: 7px 12px; display: flex; justify-content: space-between; }
+  .es-code { width: 100%; min-height: 300px; flex: 1; background: #0f172a; color: #e2e8f0; border: none; resize: vertical; padding: 12px; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; tab-size: 2; outline: none; }
+  .es-serial { min-height: 300px; max-height: 340px; overflow-y: auto; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #86efac; white-space: pre-wrap; }
+  .es-serial .err { color: #fca5a5; }
+  .es-serial .sys { color: #94a3b8; }
+  .es-tabs { display: flex; gap: 18px; border-bottom: 2px solid #e2e8f0; margin: 18px 0 10px; }
+  .es-tabs button { background: none; padding: 8px 0; font-weight: 800; font-size: .85rem; color: #94a3b8; letter-spacing: .04em; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .es-tabs button.on { color: #c2410c; border-color: #ff8c00; }
+  .es-pane { background: #fff; border-radius: 16px; padding: 14px 16px; font-size: .88rem; color: #334155; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .es-pane h3 { font-size: 1rem; color: #123; margin-bottom: 6px; }
+  .es-pane ul, .es-pane ol { padding-left: 20px; margin: 6px 0; }
+  .es-pane table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+  .es-pane td, .es-pane th { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: left; }
+  .es-pane code { background: #f1f5f9; border-radius: 6px; padding: 1px 5px; font-size: .82rem; }
+  .es-done { display: inline-block; background: #dcfce7; color: #166534; font-weight: 800; border-radius: 999px; padding: 3px 12px; font-size: .78rem; margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -376,7 +410,7 @@ var CHALLENGES = [
     stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] }
 ];
 
-var TABS = [ {id:"home",label:"🏠 Home"},{id:"learn",label:"📚 Learn"},{id:"coder",label:"🤖 Robot Coder"},{id:"lab",label:"⚡ Circuit Lab"},{id:"game",label:"🎮 Catch Game"},{id:"lander",label:"🚀 Lander"},{id:"binary",label:"🔢 Binary Bots"},{id:"launch",label:"🎯 Robot Launch"},{id:"leds",label:"💡 LED Designer"} ];
+var TABS = [ {id:"home",label:"🏠 Home"},{id:"learn",label:"📚 Learn"},{id:"coder",label:"🤖 Robot Coder"},{id:"lab",label:"⚡ Circuit Lab"},{id:"game",label:"🎮 Catch Game"},{id:"lander",label:"🚀 Lander"},{id:"binary",label:"🔢 Binary Bots"},{id:"launch",label:"🎯 Robot Launch"},{id:"leds",label:"💡 LED Designer"},{id:"esp32",label:"📶 ESP32 Lab"} ];
 var TRACKS = [
   { id:"mini", name:"Mini-makers", emoji:"🐣", ages:"Ages 5–6", grad:"g-teal", desc:"Discover STEM through play — energy, motion, structures and first robots!" },
   { id:"mega", name:"Mega-makers", emoji:"🚀", ages:"Ages 7–9", grad:"g-sky", desc:"Dive into electronics, sensors and coding with Scratch!" },
@@ -434,7 +468,8 @@ function renderHome(){
     {id:"lander",e:"🚀",t:"Rover Lander",d:"Land gently on the Moon, Mars and Earth!",c:"g-orange"},
     {id:"binary",e:"🔢",t:"Binary Bots",d:"Power up robots with binary numbers!",c:"g-sky"},
     {id:"launch",e:"🎯",t:"Robot Launch",d:"Aim, launch and charge the robot — real physics!",c:"g-teal"},
-    {id:"leds",e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
+    {id:"leds",e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"},
+    {id:"esp32",e:"📶",t:"ESP32 Lab",d:"Wire up a real ESP32 and code it in C++!",c:"g-orange"}
   ];
   var html = '<div class="page">'
     + '<div class="hero"><div class="emojis">🤖🧪⚙️🚀</div>'
@@ -3008,9 +3043,292 @@ function drawLaunchBot(c, x, y, r, happy){
   c.restore();
 }
 
+/* ================= ESP32 LAB (virtual ESP32 + breadboard, mini Arduino interpreter) ================= */
+var ESP_LESSONS = [
+  {
+    id: "flash2", title: "1. Flash two LEDs", ready: true,
+    leds: [
+      { pin: 26, color: "#ef4444", off: "#7f1d1d", name: "Red LED" },
+      { pin: 27, color: "#f59e0b", off: "#78350f", name: "Amber LED" }
+    ],
+    starter:
+"// Flash a level crossing!\n" +
+"// Two LEDs take turns, just like the lights at a railway crossing.\n\n" +
+"int redPin = 26;\n" +
+"int amberPin = 27;\n\n" +
+"void setup() {\n" +
+"  pinMode(redPin, OUTPUT);\n" +
+"  pinMode(amberPin, OUTPUT);\n" +
+"  Serial.begin(115200);\n" +
+"}\n\n" +
+"void loop() {\n" +
+"  digitalWrite(redPin, HIGH);\n" +
+"  digitalWrite(amberPin, LOW);\n" +
+"  Serial.println(\"Red ON\");\n" +
+"  delay(500);\n\n" +
+"  digitalWrite(redPin, LOW);\n" +
+"  digitalWrite(amberPin, HIGH);\n" +
+"  Serial.println(\"Amber ON\");\n" +
+"  delay(500);\n" +
+"}\n",
+    overview: '<h3>Flash a level crossing</h3><p>Your first circuit: two LEDs that take turns, like the lights at a level crossing. Each LED has its own pin and its own resistor. The code switches one on and the other off, waits, then swaps them — over and over, forever.</p><p>Press <b>▶ Run</b> to upload the code to the virtual ESP32. Watch the LEDs and the <b>Serial Monitor</b>.</p><ul><li><code>pinMode(pin, OUTPUT)</code> — get a pin ready to power something</li><li><code>digitalWrite(pin, HIGH)</code> — switch it on (LOW = off)</li><li><code>delay(500)</code> — wait 500 milliseconds (half a second)</li><li><code>Serial.println("hi")</code> — send a message to the computer</li></ul>',
+    pinout: '<h3>Pins used</h3><table><tr><th>ESP32 pin</th><th>Goes to</th></tr><tr><td>GPIO 26</td><td>220 Ω resistor → Red LED (long leg)</td></tr><tr><td>GPIO 27</td><td>220 Ω resistor → Amber LED (long leg)</td></tr><tr><td>GPIO 2</td><td>Blue LED on the board itself</td></tr><tr><td>GND</td><td>Blue rail → both LEDs (short leg)</td></tr></table><p style="margin-top:8px">💡 The resistor stops too much current flowing and burning out the LED.</p>',
+    tryit: '<h3>Try this!</h3><ol><li>Make the lights flash <b>faster</b> — change both delays to <code>200</code>.</li><li>Make the board\'s own <b>blue LED</b> (GPIO <code>2</code>) blink too. You\'ll need <code>pinMode(2, OUTPUT);</code> in setup.</li><li>Make both LEDs turn on <b>together</b>, then both off.</li><li>Make an SOS: three short flashes, three long, three short.</li></ol><p>Build it for real: ESP32, breadboard, 2 LEDs, 2 × 220 Ω resistors and 4 jumper wires.</p>'
+  },
+  { id: "alarm", title: "2. Fridge alarm", ready: false },
+  { id: "wifi", title: "3. Use Wi-Fi", ready: false },
+  { id: "sound", title: "4. Sound", ready: false }
+];
+var ES = { lesson: 0, pane: "overview", code: null, running: false, timer: null, pins: {}, modes: {}, toggles: {}, info: "", done: {}, warnedNoDelay: false };
+try { var _es = JSON.parse(localStorage.getItem("miniMakersEsp32")); if (_es) ES.done = _es.done || {}; } catch(e){}
+function esSave(){ try { localStorage.setItem("miniMakersEsp32", JSON.stringify({ done: ES.done })); } catch(e){} }
+function esLesson(){ return ESP_LESSONS[ES.lesson]; }
+function esEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function esBoardSvg(){
+  var pins = "", i, y;
+  for (i = 0; i < 14; i++){ y = 70 + i * 14;
+    pins += '<circle cx="32" cy="'+y+'" r="3.2" fill="#d4af37" stroke="#7c5e10"/><circle cx="188" cy="'+y+'" r="3.2" fill="#d4af37" stroke="#7c5e10"/>';
+  }
+  var holes = '<pattern id="es-holes" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="3.5" y="3.5" width="3" height="3" rx=".6" fill="#cfc6b4"/></pattern>';
+  return '<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg">'
+    + '<defs>' + holes
+    + '<radialGradient id="es-glowR"><stop offset="0" stop-color="#ef4444" stop-opacity=".75"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="es-glowA"><stop offset="0" stop-color="#f59e0b" stop-opacity=".75"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="es-glowB"><stop offset="0" stop-color="#38bdf8" stop-opacity=".9"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    // breadboard
+    + '<g class="part" data-info="<b>Breadboard</b> — holes in each short column are joined underneath, so parts pushed into the same column connect without soldering.">'
+    + '<rect x="262" y="42" width="380" height="240" rx="10" fill="#000" opacity=".08"/>'
+    + '<rect x="258" y="36" width="380" height="240" rx="10" fill="#f6f1e7" stroke="#ddd3c0"/>'
+    + '<rect x="270" y="80" width="356" height="150" fill="url(#es-holes)"/>'
+    + '<rect x="270" y="48" width="356" height="20" fill="url(#es-holes)"/><line x1="270" y1="46" x2="626" y2="46" stroke="#ef4444" stroke-width="1.5"/><line x1="270" y1="70" x2="626" y2="70" stroke="#3b82f6" stroke-width="1.5"/>'
+    + '<rect x="270" y="244" width="356" height="20" fill="url(#es-holes)"/><line x1="270" y1="242" x2="626" y2="242" stroke="#3b82f6" stroke-width="1.5"/><line x1="270" y1="266" x2="626" y2="266" stroke="#ef4444" stroke-width="1.5"/>'
+    + '<rect x="270" y="152" width="356" height="6" fill="#e9e1d1"/></g>'
+    // ESP32 board
+    + '<g class="part" data-info="<b>ESP32 DevKit</b> — a tiny computer with two 240 MHz cores, Wi-Fi and Bluetooth. Your code runs here.">'
+    + '<rect x="24" y="34" width="176" height="270" rx="10" fill="#000" opacity=".12"/>'
+    + '<rect x="20" y="28" width="176" height="270" rx="10" fill="#1e293b" stroke="#0f172a"/>'
+    + '<path d="M58 34 h100 v14 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 z" fill="none" stroke="#d4af37" stroke-width="2"/>'
+    + '<rect x="50" y="54" width="116" height="84" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>'
+    + '<text x="108" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#475569" font-family="Arial">ESP32</text>'
+    + '<text x="108" y="108" text-anchor="middle" font-size="8" fill="#64748b" font-family="Arial">WROOM-32</text>'
+    + '<rect x="88" y="282" width="40" height="20" rx="3" fill="#9ca3af" stroke="#6b7280"/>'
+    + '<rect x="50" y="262" width="14" height="12" rx="2" fill="#475569"/><rect x="152" y="262" width="14" height="12" rx="2" fill="#475569"/>'
+    + '<text x="57" y="258" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">EN</text><text x="159" y="258" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">BOOT</text>'
+    + pins
+    + '<text x="178" y="143" text-anchor="end" font-size="8" font-weight="700" fill="#fde68a" font-family="Arial">D26</text>'
+    + '<text x="178" y="157" text-anchor="end" font-size="8" font-weight="700" fill="#fde68a" font-family="Arial">D27</text>'
+    + '<text x="178" y="213" text-anchor="end" font-size="8" font-weight="700" fill="#93c5fd" font-family="Arial">GND</text>'
+    + '</g>'
+    // onboard blue LED (GPIO 2)
+    + '<g class="part" data-info="<b>Built-in blue LED</b> — already wired to GPIO 2 on the board. No parts needed!">'
+    + '<circle id="es-glow2" cx="140" cy="240" r="16" fill="url(#es-glowB)" opacity="0"/>'
+    + '<rect id="es-led2" x="135" y="236" width="10" height="7" rx="1.5" fill="#1e3a8a"/>'
+    + '<text x="140" y="254" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">IO2</text></g>'
+    // wires
+    + '<g class="part" data-info="<b>Jumper wires</b> — carry signals from the ESP32 pins to the breadboard. Black goes to GND (ground).">'
+    + '<path d="M188 140 C 250 140, 300 186, 340 186" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M188 154 C 260 160, 330 214, 470 214" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M188 210 C 240 214, 260 252, 300 252" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/>'
+    + '<line x1="433" y1="186" x2="433" y2="252" stroke="#111827" stroke-width="3" stroke-linecap="round"/>'
+    + '<line x1="553" y1="214" x2="553" y2="252" stroke="#111827" stroke-width="3" stroke-linecap="round"/>'
+    + '</g>'
+    // resistors
+    + esResistor(340, 186, 410) + esResistor(470, 214, 530)
+    // LEDs
+    + esLedSvg(0, 420, 186, "es-glowR") + esLedSvg(1, 540, 214, "es-glowA")
+    + '</svg>';
+}
+function esResistor(x1, y, x2){
+  var m = (x1 + x2) / 2;
+  return '<g class="part" data-info="<b>220 Ω resistor</b> — slows the current down so the LED doesn\'t burn out. Colour bands: red-red-brown.">'
+    + '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<rect x="'+(m-15)+'" y="'+(y-6)+'" width="30" height="12" rx="5" fill="#e7c9a0" stroke="#b08a5a"/>'
+    + '<rect x="'+(m-9)+'" y="'+(y-6)+'" width="3" height="12" fill="#dc2626"/><rect x="'+(m-3)+'" y="'+(y-6)+'" width="3" height="12" fill="#dc2626"/><rect x="'+(m+4)+'" y="'+(y-6)+'" width="3" height="12" fill="#7c2d12"/></g>';
+}
+function esLedSvg(i, x, rowY, glow){
+  var L = esLesson().leds[i];
+  return '<g class="part" data-info="<b>'+L.name+'</b> on GPIO '+L.pin+' — the long leg (+) connects to the resistor, the short leg (−) to GND.">'
+    + '<circle id="es-glow'+L.pin+'" cx="'+x+'" cy="'+(rowY-46)+'" r="34" fill="url(#'+glow+')" opacity="0"/>'
+    + '<line x1="'+(x-6)+'" y1="'+(rowY-36)+'" x2="'+(x-10)+'" y2="'+rowY+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<line x1="'+(x+6)+'" y1="'+(rowY-36)+'" x2="'+(x+13)+'" y2="'+rowY+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<path id="es-led'+L.pin+'" d="M'+(x-12)+' '+(rowY-36)+' v-14 a12 12 0 0 1 24 0 v14 z" fill="'+L.off+'" stroke="rgba(0,0,0,.25)"/>'
+    + '<rect x="'+(x-14)+'" y="'+(rowY-38)+'" width="28" height="4" rx="1.5" fill="'+L.off+'" id="es-rim'+L.pin+'"/>'
+    + '<path d="M'+(x-6)+' '+(rowY-58)+' a6 6 0 0 1 6 -4" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/></g>';
+}
+
+function renderEsp32(){
+  var les = esLesson();
+  if (ES.code === null) ES.code = les.starter;
+  var chips = ESP_LESSONS.map(function(l, i){
+    return '<button class="es-chip'+(i===ES.lesson?' on':'')+(l.ready?'':' soon')+'" data-esl="'+i+'">'+l.title+(ES.done[l.id]?' <span class="tick">✔</span>':'')+(l.ready?'':' · soon')+'</button>';
+  }).join("");
+  el("app").innerHTML = '<div class="page"><h2 class="page-title">📶 ESP32 Lab'+(ES.done[les.id]?'<span class="es-done">✔ Completed</span>':'')+'</h2>'
+    + '<p class="page-sub">A real ESP32 circuit — in your browser. Change the code, press Run, and watch the LEDs respond!</p>'
+    + '<div class="es-chips">'+chips+'</div>'
+    + '<div class="es-stage">'+esBoardSvg()+'<div class="es-info" id="es-info">'+(ES.info || '👆 Tap any part of the circuit to find out what it does.')+'</div></div>'
+    + '<div class="es-ctrl"><button class="es-btn run" id="es-run">▶ Run</button><button class="es-btn stop" id="es-stop">⏹ Stop</button><button class="es-btn" id="es-reset">↺ Reset code</button></div>'
+    + '<div class="es-grid"><div class="es-box"><div class="hd"><span>SKETCH · lesson.ino</span><span>C++ (Arduino)</span></div><textarea class="es-code" id="es-code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>'
+    + '<div class="es-box"><div class="hd"><span>SERIAL MONITOR</span><span>115200 baud</span></div><div class="es-serial" id="es-serial"><span class="sys">Press ▶ Run to start…</span>\n</div></div></div>'
+    + '<div class="es-tabs"><button data-esp="overview">OVERVIEW</button><button data-esp="pinout">PINOUT</button><button data-esp="tryit">TRY THIS</button></div>'
+    + '<div class="es-pane" id="es-pane"></div></div>';
+  var ta = el("es-code"); ta.value = ES.code;
+  ta.oninput = function(){ ES.code = ta.value; };
+  ta.onkeydown = function(e){ if (e.key === "Tab"){ e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; ES.code = ta.value; } };
+  el("es-run").onclick = esRun;
+  el("es-stop").onclick = function(){ esStop(true); };
+  el("es-reset").onclick = function(){ esStop(false); ES.code = les.starter; ta.value = ES.code; esSerial("Code reset to the starter sketch.", "sys"); };
+  document.querySelectorAll("[data-esl]").forEach(function(b){ b.onclick = function(){
+    var i = +b.getAttribute("data-esl"); if (!ESP_LESSONS[i].ready){ esSetInfo("🛠️ <b>"+ESP_LESSONS[i].title+"</b> is coming soon!"); return; }
+    esStop(false); ES.lesson = i; ES.code = null; ES.info = ""; renderEsp32(); }; });
+  document.querySelectorAll("[data-esp]").forEach(function(b){ b.onclick = function(){ ES.pane = b.getAttribute("data-esp"); esPane(); }; });
+  document.querySelectorAll(".es-stage .part").forEach(function(g){ g.addEventListener("click", function(){ esSetInfo(g.getAttribute("data-info")); }); });
+  esPane(); esButtons(); esPaint();
+}
+function esSetInfo(h){ ES.info = h; var i = el("es-info"); if (i) i.innerHTML = h; }
+function esPane(){
+  document.querySelectorAll("[data-esp]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-esp") === ES.pane); });
+  el("es-pane").innerHTML = esLesson()[ES.pane];
+}
+function esButtons(){ var r = el("es-run"), s = el("es-stop"); if (!r) return; s.disabled = !ES.running; r.textContent = ES.running ? "↻ Run again" : "▶ Run"; }
+function esSerial(text, cls){
+  var box = el("es-serial"); if (!box) return;
+  var d = document.createElement("span"); if (cls) d.className = cls; d.textContent = text + "\n"; box.appendChild(d);
+  while (box.childNodes.length > 80) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function esPaint(){
+  esLesson().leds.forEach(function(L){
+    var on = ES.modes[L.pin] === "OUTPUT" && ES.pins[L.pin];
+    var led = el("es-led"+L.pin), rim = el("es-rim"+L.pin), g = el("es-glow"+L.pin);
+    if (!led) return; led.setAttribute("fill", on ? L.color : L.off); rim.setAttribute("fill", on ? L.color : L.off); g.setAttribute("opacity", on ? 1 : 0);
+  });
+  var on2 = ES.modes[2] === "OUTPUT" && ES.pins[2], b = el("es-led2"), g2 = el("es-glow2");
+  if (b){ b.setAttribute("fill", on2 ? "#38bdf8" : "#1e3a8a"); g2.setAttribute("opacity", on2 ? 1 : 0); }
+}
+
+/* ---- tiny Arduino interpreter: setup()/loop() with pinMode, digitalWrite, delay, Serial ---- */
+function esCompile(src){
+  // blank out comments but keep line breaks so error line numbers stay right
+  var clean = src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, function(m){ return m.replace(/[^\n]/g, " "); });
+  var consts = { HIGH:1, LOW:0, true:1, false:0, LED_BUILTIN:2 };
+  clean = clean.replace(/^[ \t]*#define[ \t]+(\w+)[ \t]+([^\n]+)/gm, function(m, n, v){ consts[n] = v.trim(); return m.replace(/[^\n]/g, " "); });
+  clean = clean.replace(/^[ \t]*#[^\n]*/gm, function(m){ return m.replace(/[^\n]/g, " "); });
+  function lineAt(i){ return clean.slice(0, i).split("\n").length; }
+  function fail(msg, i){ throw { msg: msg, line: i == null ? null : lineAt(i) }; }
+  function body(name){
+    var m = new RegExp("void\\s+" + name + "\\s*\\(\\s*\\)\\s*\\{").exec(clean);
+    if (!m) fail("I can't find void " + name + "() { … } — every sketch needs one.");
+    var start = m.index + m[0].length, depth = 1, i = start, inStr = false;
+    for (; i < clean.length && depth; i++){
+      var c = clean[i];
+      if (c === '"' && clean[i-1] !== "\\") inStr = !inStr;
+      if (inStr) continue;
+      if (c === "{") depth++; else if (c === "}") depth--;
+    }
+    if (depth) fail("A curly bracket } is missing at the end of " + name + "().", m.index);
+    return { text: clean.slice(start, i - 1), off: start, from: m.index, to: i };
+  }
+  var setup = body("setup"), loop = body("loop");
+  // global variables (outside the two functions)
+  var outside = clean.slice(0, Math.min(setup.from, loop.from)) + " " + clean.slice(Math.max(setup.to, loop.to));
+  var gre = /(?:const\s+)?(?:int|byte|long|unsigned\s+int|uint8_t)\s+(\w+)\s*=\s*([^;]+);/g, gm;
+  while ((gm = gre.exec(outside))) consts[gm[1]] = gm[2].trim();
+  function val(expr, at){
+    var s = String(expr).trim(), guard = 0;
+    while (/[A-Za-z_]\w*/.test(s) && guard++ < 10){
+      s = s.replace(/[A-Za-z_]\w*/g, function(w){ if (!(w in consts)) fail("I don't know what '" + w + "' is. Did you spell it right?", at); return "(" + consts[w] + ")"; });
+    }
+    if (!/^[\d\s+\-*\/().]+$/.test(s)) fail("I can't work out the number in '" + expr + "'.", at);
+    var v; try { v = Function("return (" + s + ")")(); } catch(e){ fail("I can't work out the number in '" + expr + "'.", at); }
+    return Math.round(v);
+  }
+  function stmts(b){
+    var out = [], cur = "", curAt = b.off, inStr = false, t = b.text;
+    for (var i = 0; i < t.length; i++){
+      var c = t[i];
+      if (c === '"' && t[i-1] !== "\\") inStr = !inStr;
+      if (!inStr && c === ";"){ if (cur.trim()) out.push({ s: cur.trim(), at: curAt }); cur = ""; curAt = b.off + i + 1; continue; }
+      if (!cur.trim() && /\s/.test(c)) curAt = b.off + i + 1;
+      cur += c;
+    }
+    if (cur.trim()) fail("Missing semicolon ; after '" + cur.trim().slice(0, 30) + "'.", curAt);
+    return out.map(function(o){
+      var s = o.s, m;
+      if (/[{}]/.test(s)) fail("Sorry — if, for and while blocks aren't in this lesson yet. Keep to one command per line.", o.at);
+      if ((m = /^pinMode\s*\(\s*(.+?)\s*,\s*(OUTPUT|INPUT|INPUT_PULLUP)\s*\)$/.exec(s))) return { op: "mode", pin: val(m[1], o.at), mode: m[2] === "OUTPUT" ? "OUTPUT" : "INPUT", at: o.at };
+      if ((m = /^digitalWrite\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)$/.exec(s))) return { op: "write", pin: val(m[1], o.at), v: val(m[2], o.at) ? 1 : 0, at: o.at };
+      if ((m = /^delay\s*\(\s*(.+?)\s*\)$/.exec(s))) return { op: "delay", ms: Math.max(0, val(m[1], o.at)), at: o.at };
+      if (/^Serial\.begin\s*\(.*\)$/.test(s)) return { op: "begin", at: o.at };
+      if ((m = /^Serial\.(println|print)\s*\(\s*([\s\S]*?)\s*\)$/.exec(s))){
+        var a = m[2], txt = /^"([\s\S]*)"$/.test(a) ? a.slice(1, -1).replace(/\\"/g, '"') : (a === "" ? "" : String(val(a, o.at)));
+        return { op: "print", text: txt, nl: m[1] === "println", at: o.at };
+      }
+      if (/^(int|byte|long|const)\b/.test(s)) fail("Put variables at the top of the sketch, outside setup() and loop().", o.at);
+      if (/^pinMode/.test(s)) fail("pinMode needs a pin and OUTPUT or INPUT, like pinMode(26, OUTPUT).", o.at);
+      fail("I don't understand '" + s.slice(0, 40) + "' yet.", o.at);
+    });
+  }
+  return { setup: stmts(setup), loop: stmts(loop) };
+}
+function esRun(){
+  var prog;
+  try { prog = esCompile(ES.code); }
+  catch(e){ if (!e.msg) throw e; esStop(false); esSerial("❌ " + (e.line ? "Line " + e.line + ": " : "") + e.msg, "err"); return; }
+  esStop(false);
+  ES.running = true; ES.pins = {}; ES.modes = {}; ES.toggles = {}; ES.warnedNoDelay = false; ES.lineBuf = "";
+  var box = el("es-serial"); if (box) box.innerHTML = "";
+  esSerial("Uploading… done ✔  Running on virtual ESP32", "sys");
+  esButtons(); esPaint();
+  var phase = "setup", i = 0, loopWait = 0, runId = ES.runId = (ES.runId || 0) + 1;
+  function step(){
+    if (!ES.running || runId !== ES.runId) return;
+    var list = prog[phase], guard = 0;
+    while (guard++ < 500){
+      if (i >= list.length){
+        if (phase === "setup"){ phase = "loop"; i = 0; list = prog.loop; loopWait = 0; if (!list.length){ esSerial("loop() is empty — nothing more to do.", "sys"); return; } continue; }
+        i = 0;
+        if (loopWait === 0){ if (!ES.warnedNoDelay){ ES.warnedNoDelay = true; esSerial("⚠️ Your loop has no delay(), so it runs too fast to see. Try adding delay(500);", "sys"); } ES.timer = setTimeout(step, 60); return; }
+        loopWait = 0;
+      }
+      var c = list[i++];
+      if (c.op === "mode"){ ES.modes[c.pin] = c.mode; }
+      else if (c.op === "write"){
+        if (ES.modes[c.pin] !== "OUTPUT" && !ES.warn) { esSerial("⚠️ GPIO " + c.pin + " isn't set as OUTPUT — add pinMode(" + c.pin + ", OUTPUT); in setup().", "err"); ES.warn = true; }
+        if (!esIsWired(c.pin) && !ES["w" + c.pin]){ ES["w" + c.pin] = 1; esSerial("(Nothing is connected to GPIO " + c.pin + " in this circuit.)", "sys"); }
+        if ((ES.pins[c.pin] || 0) !== c.v) ES.toggles[c.pin] = (ES.toggles[c.pin] || 0) + 1;
+        ES.pins[c.pin] = c.v; esPaint(); esCheckDone();
+      }
+      else if (c.op === "print"){ ES.lineBuf += c.text; if (c.nl){ esSerial(ES.lineBuf); ES.lineBuf = ""; } }
+      else if (c.op === "delay"){ loopWait += c.ms; ES.timer = setTimeout(step, Math.max(c.ms, 15)); return; }
+    }
+    ES.timer = setTimeout(step, 15);
+  }
+  step();
+}
+function esIsWired(pin){ return pin === 2 || esLesson().leds.some(function(L){ return L.pin === pin; }); }
+function esStop(say){
+  ES.runId = (ES.runId || 0) + 1; clearTimeout(ES.timer);
+  var was = ES.running; ES.running = false; ES.pins = {}; ES.warn = false;
+  esLesson().leds.forEach(function(L){ ES["w" + L.pin] = 0; }); ES.w2 = 0;
+  for (var k in ES) if (/^w\d+$/.test(k)) ES[k] = 0;
+  esPaint(); esButtons();
+  if (say && was) esSerial("⏹ Stopped.", "sys");
+}
+function esCheckDone(){
+  var les = esLesson(); if (ES.done[les.id]) return;
+  var ok = les.leds.every(function(L){ return (ES.toggles[L.pin] || 0) >= 4; });
+  if (!ok) return;
+  ES.done[les.id] = true; esSave(); award(3, "ESP32 lesson complete!");
+  var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
+  var chip = document.querySelector('[data-esl="'+ES.lesson+'"]'); if (chip && !chip.querySelector(".tick")) chip.insertAdjacentHTML("beforeend", ' <span class="tick">✔</span>');
+}
+
 /* ================= ROUTER ================= */
 function render(){
   renderTabs();
+  if (S.tab !== "esp32" && ES.running) esStop(false);
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
@@ -3021,6 +3339,7 @@ function render(){
   else if (S.tab==="binary") renderBinary();
   else if (S.tab==="launch") renderLaunch();
   else if (S.tab==="leds") renderLeds();
+  else if (S.tab==="esp32") renderEsp32();
 }
 load();
 if (location.hash === "#game") S.tab = "game";
@@ -3031,6 +3350,7 @@ if (location.hash === "#leds") S.tab = "leds";
 if (location.hash === "#lander") S.tab = "lander";
 if (location.hash === "#binary") S.tab = "binary";
 if (location.hash === "#launch") S.tab = "launch";
+if (location.hash === "#esp32") S.tab = "esp32";
 render();
 </script>
 </body>
