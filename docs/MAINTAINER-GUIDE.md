@@ -1,0 +1,461 @@
+---
+title: "MiniMakers Website — Maintainer Guide"
+subtitle: "How the site is built, what every part does, and how to change it safely"
+date: "Last updated: 8 December 2026"
+---
+
+# 1. Read this first
+
+This guide is for anyone who has to look after the MiniMakers website — even if you have never seen it before. It explains what each part of the site is, which file it lives in, and exactly how to change it.
+
+**Keep this guide up to date.** Every time anything on the website changes, update the matching section of this guide and add a line to the Change log (section 15) in the same commit. A guide that is out of date is worse than no guide.
+
+**Where things live**
+
+| What | Where |
+|---|---|
+| Live website | https://minimakers.me |
+| Code (the single source of truth) | GitHub repository `bethwell/stem-robot-academy`, branch `main` |
+| This guide (master copy) | `docs/MAINTAINER-GUIDE.md` inside the repository |
+| This guide (Word copy for reading) | Google Drive › `minimakers website` folder |
+| Owner's local copy of the code | `Documents\GitHub\stem-robot-academy` on the owner's PC |
+
+If the Word copy in Drive and the copy in the repository ever disagree, **the repository copy wins**.
+
+## 1.1 The three golden rules
+
+1. **Test first.** New features go on the test page (`learn/test.html`) before the live page. Only copy them to the live page once they have been checked on a phone and a PC.
+2. **One change, one commit, with a clear message.** For example "Add Fridge Alarm lesson to ESP32 Lab". If something breaks, you can then find and undo exactly that change.
+3. **Update this guide in the same commit.**
+
+# 2. How the website works (the big picture)
+
+The site is a **static website**: it is only HTML, CSS and JavaScript files. There is **no server, no database and no login system**.
+
+- **Hosting:** GitHub Pages serves the files in the `main` branch directly. The file `CNAME` tells GitHub the site's domain is `minimakers.me`.
+- **Publishing:** whenever a commit is pushed to `main`, GitHub Pages rebuilds the site automatically. Changes appear on minimakers.me within about 1–2 minutes. There is no separate "deploy" button.
+- **Kids' progress (stars, completed missions, etc.)** is saved in the visitor's own browser (`localStorage`). Nothing is sent anywhere. If a child changes device or clears their browser, their progress is gone. This is by design until the site gets a backend.
+- **Contact form** messages are sent by a free service called Web3Forms (see 4.4).
+- **Shop orders** are not paid online: the cart builds a WhatsApp message to the MiniMakers number (see section 5).
+- **Shop prices for supplier products** are refreshed every day by an automatic GitHub Action (see 5.3).
+
+The site has three parts:
+
+| Part | Address | File |
+|---|---|---|
+| Main website (marketing page) | minimakers.me | `index.html` + `style.css` + `script.js` |
+| Kit Shop | minimakers.me/store | `store/index.html` + `products.js` |
+| Play & Learn (games and lessons for kids) | minimakers.me/learn | `learn/index.html` |
+
+# 3. Getting set up
+
+## 3.1 What you need
+
+- A **GitHub account** that the owner has added as a collaborator on `bethwell/stem-robot-academy` (GitHub › repository › Settings › Collaborators).
+- One of these ways to edit:
+  - **Easiest (no install):** edit files directly on github.com. Open a file, click the pencil ✏️, make the change, then "Commit changes".
+  - **Recommended for bigger work:** GitHub Desktop + a code editor such as VS Code. Clone the repository, edit, then "Commit to main" and "Push origin".
+- A browser for checking your work. Chrome is best because its developer tools (F12) show errors.
+
+## 3.2 Checking your work before it goes live
+
+- Open the file straight from your PC by double-clicking it (for example `learn/test.html`). Most of the site works this way.
+- The shop needs the site root to load `products.js`, so to test the shop locally run a tiny web server from the repository folder: `python -m http.server 8000`, then open http://localhost:8000/store/.
+- On the live site, add `?v=2` (any number) to the address or use a private/incognito window if you can't see your change — browsers cache old copies.
+
+## 3.3 Undoing a mistake
+
+On GitHub: repository › Commits › open the bad commit › "Revert". In GitHub Desktop: History › right-click the commit › "Revert changes in commit". Push, and the site goes back within 1–2 minutes.
+
+# 4. Main website — `index.html`
+
+This is the one-page marketing site parents and schools see first. It is plain HTML; styling is in `style.css` and behaviour in `script.js`.
+
+## 4.1 Sections (top to bottom)
+
+Each section is an HTML `<section>` with an `id`. The `id` is what the menu links jump to (for example `#contact`).
+
+| `id` | Heading on page | What it is |
+|---|---|---|
+| `hero` | Building the Innovators of Tomorrow | Big banner with main call to action |
+| `about` | Who We Are | About MiniMakers |
+| `why-us` | Why Parents & Schools Choose Us | Selling points |
+| `programs` | Our Programs | Mini-makers, Mega-makers, Sumo-makers |
+| `journey` | The MiniMakers Journey | How a child progresses |
+| `stats` | (numbers) | Animated counters. Each number is a `<span class="counter" data-target="…">`; change `data-target` to change the number it counts up to |
+| `gallery` | Moments of Discovery | Photos from classes |
+| `testimonials` | What Parents Say | Rotating quotes |
+| `schools` | School Programs & Clubs | Offer for schools |
+| `csr` | Corporate Social Responsibility (CSR) | Offer for companies |
+| `faq` | Frequently Asked Questions | Questions and answers |
+| `contact` | Get in Touch | Contact form and details |
+
+**To change text:** search `index.html` for the words you see on the page (Ctrl+F) and edit them. Keep the HTML tags (`<p>`, `<h2>`…) around the text.
+
+## 4.2 Menu (navigation bar)
+
+The links are in the `nav-links` list near the top of `index.html`: Home, About, Programs, Play & Learn (`/learn`), Shop (`/store`), Gallery, Schools. To add a link, copy an existing `<li><a href="…">…</a></li>` line. On phones the menu opens with the ☰ button (code: "MOBILE MENU" in `script.js`).
+
+## 4.3 Photos
+
+- All photos are in the `images/` folder. `logo.png` is the logo; `hero.jpg` is the banner; `minimakers.jpg`, `megamakers.jpg`, `sumomakers.jpg` are the programme photos; `gallery-*.jpg` and `IMG_2026….jpg` are class photos.
+- `images/original copies/` holds full-size originals. **Don't link to these from the page** — they are large and slow.
+- **To replace a photo:** keep the same file name and upload the new file over the old one, or upload a new file and change the `src="images/…"` in `index.html`.
+- Before uploading, shrink photos to about 1600 px wide and under ~400 KB (any phone photo editor or squoosh.app can do this). Big photos make the site slow on mobile data.
+- Avoid spaces and brackets in new file names (`hero-2.jpg`, not `hero (2).jpg`).
+- Only use photos of children whose parents have agreed.
+
+## 4.4 Contact form
+
+- The form in `#contact` posts to **Web3Forms** (`https://api.web3forms.com/submit`). `script.js` (block "PRODUCTION WEB3FORMS CONTACT PROCESSOR") sends it in the background and shows a thank-you pop-up.
+- The hidden field `access_key` in `index.html` links the form to the MiniMakers Web3Forms account. Messages arrive in the email inbox registered with that key. **To change which inbox receives messages,** create a new key at web3forms.com with the new email and replace the `access_key` value.
+
+## 4.5 Testimonials
+
+Each quote is a `<div class="testimonial">` inside `#testimonials`. Copy one to add a quote; delete one to remove it. `script.js` (function `showTestimonials`) rotates through them automatically — no other change is needed.
+
+## 4.6 Colours, fonts and layout
+
+`style.css` controls the look of the main website. The brand orange is `#ff8c00` and the dark blue is around `#0a4a8f`/`#123a6b`. Fonts come from Google Fonts (linked at the top of `index.html`). Change colours by search-and-replace of the colour code.
+
+## 4.7 Other files at the root
+
+| File | Purpose | Edit? |
+|---|---|---|
+| `CNAME` | Tells GitHub Pages the domain (`minimakers.me`) | Only if the domain changes |
+| `robots.txt` | Lets search engines crawl the site | Rarely |
+| `sitemap.xml` | List of pages for Google | When you add a new public page |
+| `academy.html` | Old address — redirects to `/learn/` | No |
+| `shop.html` | Old address — redirects to `/store/` | No |
+| `index_cleaned.html` | Older alternate copy of the home page; **not linked or used** | No (safe to delete later) |
+| `.github/workflows/scrape.yml` | Daily shop price update (5.3) | Rarely |
+
+# 5. Kit Shop — `store/index.html` and `products.js`
+
+The shop lists kits and parts. Visitors add items to a cart (saved in their browser as `mmCart`) and tap **Order on WhatsApp**, which opens WhatsApp with the order already typed out.
+
+All the settings are in the block marked `EDIT ME` near line 120 of `store/index.html`.
+
+## 5.1 Your own products (`MANUAL_PRODUCTS`)
+
+Each product is one line:
+
+```js
+{ id:"kit-mini", cat:"starter", emoji:"🧰", name:"Mini-makers Starter Kit", price:85000,
+  desc:"First robotics kit for ages 5–6…", bestseller:true },
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique short name, no spaces. Never reuse one. |
+| `cat` | Category id from `CATS` (5.2) |
+| `emoji` | Picture shown on the card |
+| `name` | Product name |
+| `price` | Price in UGX, numbers only, no commas |
+| `desc` | One-sentence description |
+| `bestseller:true` / `new:true` | Optional badges |
+
+- **Change a price:** edit the `price` number.
+- **Add a product:** copy a line, give it a new `id`, change the rest. Mind the comma at the end of each line except the last.
+- **Remove a product:** delete its line.
+
+## 5.2 Categories (`CATS`)
+
+The filter buttons at the top of the shop. Each has an `id` (used by products' `cat`) and a `label`. Keep `all` first.
+
+## 5.3 Supplier products (`products.js`) — automatic
+
+- `products.js` is **written by a robot — don't edit it by hand.** Your changes would be overwritten the next morning.
+- `scraper/scrape.py` reads the price lists of two Ugandan suppliers (Neriko Electronics and Bbiri Centre), adds a markup, rounds the price, and writes `products.js`.
+- Settings at the top of `scrape.py`: `MARKUP = 5000` (UGX added to each supplier price) and `ROUND_TO = 500`.
+- The GitHub Action `.github/workflows/scrape.yml` runs it **every day at 09:00 Kampala time** and commits the new `products.js` if anything changed. You can also run it by hand: GitHub › Actions › "Scrape supplier products" › "Run workflow".
+- If a supplier changes their website, the scraper may find 0 products for them; the run log in GitHub Actions will say so. The fix is in the matching `scrape_…` function in `scrape.py`.
+- Supplier products appear after your own products.
+
+## 5.4 WhatsApp number
+
+`var WHATSAPP = "256755051101";` — international format, no `+`, no spaces. Change it here and every order goes to the new number.
+
+# 6. Play & Learn — `learn/index.html`
+
+The kids' area: lessons, labs and STEM games. It is a **single-page app in one big file** (about 3,000 lines):
+
+1. `<style>` — all the CSS (top of the file)
+2. A small HTML shell — the header (logo, stars counter, tab bar) and an empty `<div id="app">`
+3. `<script>` — all the JavaScript. Each feature has its own block that starts with a banner comment like `/* ================= BINARY BOTS ================= */`. Search for these banners to jump around.
+
+Every "page" (Learn, a game, Circuit Lab…) is drawn into `#app` by a `render…()` function. Nothing reloads; the browser just swaps the content.
+
+## 6.1 Navigation: tabs, sub-pages and links
+
+| Thing | Where in the code | What it does |
+|---|---|---|
+| `TABS` | DATA block | The buttons in the top bar. Live page: **📚 Learn** and **🎮 Games** only. |
+| `LEARN_SUB` | NAV block | Pages that belong under Learn (currently `lab`). The Learn tab stays highlighted on them. |
+| `GAMES_SUB` | STEM GAMES HUB block | Pages that belong under Games (`coder`, `game`, `lander`, `binary`, `launch`, `leds`). |
+| `render()` | ROUTER block (end of file) | Looks at `S.tab` and calls the matching `render…()` function. |
+| Hash links | just after `render()` | Lets you link straight to a page, e.g. `minimakers.me/learn/#games`, `#learn`, `#lab`, `#sim`, `#guide`, `#game`, `#lander`, `#binary`, `#launch`, `#leds`. |
+| Logo | `id="logo-home"` | Clicking "MiniMakers Play & Learn" goes back to the home screen. |
+
+**Page ids** used in `S.tab`: `home`, `learn`, `games`, `lab` (Circuit Lab), `coder` (Robot Coder), `game` (Robot Catch), `lander`, `binary`, `launch`, `leds`.
+
+**To add a new game:** (1) write its `renderMyGame()` function in its own block; (2) add `else if (S.tab==="mygame") renderMyGame();` to `render()`; (3) add its id to `GAMES_SUB`; (4) add a card to `GAME_CARDS` (6.5); (5) optionally add a `#mygame` hash line. Do it on the test page first.
+
+## 6.2 Home screen
+
+`renderHome()` draws the welcome banner, two big cards (**STEM Lessons** → Learn, **STEM Games** → Games) and the note for parents. The cards are in the `cards` list at the top of `renderHome()`. The "Book a class" link goes to `/#contact` on the main site.
+
+The orange **"Coming soon"** banner at the very top is `id="devBanner"` in the HTML shell. Delete that `<div>` when the platform is no longer "under development".
+
+## 6.3 Learn tab — tracks and lessons
+
+**Tracks (`TRACKS`)** — the three age groups shown first on the Learn page:
+
+| id | Name | Ages |
+|---|---|---|
+| `mini` | Mini-makers | 5–6 |
+| `mega` | Mega-makers | 7–9 |
+| `sumo` | Sumo-makers | 10–12 |
+
+**Lessons (`LESSONS`)** — one entry per lesson:
+
+```js
+{ emoji:"🤖", title:"What is a Robot?", age:"5+", level:1, video:"zBmWU-qEJBQ",
+  track:"Mini-makers Track", color:"linear-gradient(90deg,#38bdf8,#0066cc)",
+  content:[ "Paragraph 1", "Paragraph 2", … ],
+  quiz:{ q:"Question?", options:["A","B","C"], answer:1, fun:"Fun fact shown after answering" } },
+```
+
+| Field | Meaning |
+|---|---|
+| `track` | Must contain "Mini-makers", "Mega-makers" or "Sumo-makers" — this decides which track it appears in |
+| `level` | `1` = **FREE** (Level 1 · Starter). `2` or `3` = **🔒 PREMIUM** (Explorer / Champion) — shown locked with an "Enroll to unlock" button that goes to the contact form |
+| `video` | The YouTube video id (the part after `v=` in a YouTube link) |
+| `content` | The lesson text, one sentence/paragraph per item |
+| `quiz.answer` | Position of the right option, **counting from 0** (0 = first option) |
+| `color` | Colour of the lesson's header bar |
+
+**To add a lesson:** copy an existing lesson entry, change the fields, keep the comma between entries. It appears automatically in the right track and level. The counts on the track cards ("2 free lessons · 5 total") update themselves.
+
+There is currently no real unlock for premium lessons — `S.unlocked` is always false. Real unlocking will need logins (a backend).
+
+## 6.4 Labs section and Circuit Lab
+
+Below the tracks, the Learn page has a **🔬 Labs** section (inside `renderLearn()`). It currently holds one card: **⚡ Circuit Lab**. New labs (such as the ESP32 Lab when it goes live) get a card here, and their page id goes into `LEARN_SUB`.
+
+Circuit Lab (`renderLab()`) has a hub with two halves:
+
+**Circuit Simulator** (block "CIRCUIT LAB (v2…)") — kids drag parts and wires on screen.
+
+- `PARTS` — the parts that exist (battery, bulb, switch, button, buzzer, motor, LED, resistor, light sensor) and how they behave.
+- `LEVELS` — the 10 missions. Each has `title`, `parts` (which parts and how many are given), `goal`, `hint`, `check` (a function that decides if the mission is solved) and `why` (the explanation shown after). Changing `goal`, `hint` and `why` text is safe; changing `check` needs JavaScript knowledge.
+- Progress is saved as `miniMakersCircuits`.
+
+**Practical Guide** (block "CIRCUIT LAB HUB + PRACTICAL GUIDE") — real hands-on experiments.
+
+- `KIT` — the shopping list of parts shown at the top.
+- `EXPS` — the experiments. Each has `id`, `e` (emoji), `title`, `time`, `level`, `sim` (which simulator mission matches it, or `null`), `goal`, `need` (parts list), `predict` (a question to guess before starting), `steps`, and more. Copy an experiment to add one; give it a new `id`.
+- Progress is saved as `miniMakersPractical`.
+
+## 6.5 Games tab — STEM Games hub
+
+`renderGames()` draws the STEM Games page from `GAME_CARDS`, which is split into groups:
+
+- **🎮 Play:** Robot Catch, Rover Lander, Binary Bots, Robot Launch
+- **🛠️ Make & Code:** Robot Coder, LED Designer
+
+Each card: `{id:"lander", age:7, e:"🚀", t:"Rover Lander", d:"Land gently…", c:"g-orange"}`
+
+| Field | Meaning |
+|---|---|
+| `id` | The page id the card opens |
+| `age` | **Minimum age tag** shown on the card as "Ages 7+". Only a starting age — never an upper limit, so older kids are welcome on every game. |
+| `e`, `t`, `d` | Emoji, title, description |
+| `c` | Card colour: `g-sky`, `g-orange`, `g-teal` or `g-blue` |
+
+Current age tags (based on how hard the idea behind the game is, using the 5+/7+/10+ steps of the Mini/Mega/Sumo tracks):
+
+| Game | Tag | Reason |
+|---|---|---|
+| Robot Catch | 5+ | Reflexes only |
+| LED Designer | 5+ | Drawing on a grid |
+| Rover Lander | 7+ | Thrust vs gravity |
+| Binary Bots | 7+ | Binary place values |
+| Robot Launch | 7+ | Angle and power |
+| Robot Coder | 7+ | Sequencing commands |
+
+To move a game between groups, cut its line from one group's `items` and paste it into the other. To add a new group, copy a whole `{ group:"…", items:[…] }` block.
+
+## 6.6 The games, one by one
+
+| Game (page id) | Code block | Easy things to change | Saved as |
+|---|---|---|---|
+| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start`, `goal`, `stars`, `walls`); `BLOCKS` (block labels) | stars in `miniMakersAcademy` |
+| Robot Catch (`game`) | GAME (v2…) | Speeds and scoring inside the block; all art is drawn by code, sounds in `SFX` | best score in `miniMakersAcademy` |
+| LED Designer (`leds`) | micro:bit LED DESIGNER | `STAMPS` (ready-made pictures). Help page: `learn/led-designer-guide.html` | `miniMakersLeds` |
+| Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
+| Binary Bots (`binary`) | BINARY BOTS | `BMODES` (how many cards / difficulty) | `miniMakersBinary` |
+| Robot Launch (`launch`) | ROBOT LAUNCH | `LWORLDS` (worlds and gravity), `LV_MAX` (launcher speed), `LTYPES` (level shapes) | `miniMakersLaunch` |
+
+When changing numbers in a game, change one thing at a time and play it on both a phone and a PC.
+
+## 6.7 Stars and saved progress
+
+Kids earn ⭐ stars through the `award(n, text)` function, which also shows the toast message and confetti. Total stars and the Robot Catch best score are stored as `miniMakersAcademy`.
+
+All browser storage keys used by the site:
+
+| Key | Used by |
+|---|---|
+| `miniMakersAcademy` | Stars total, best catch score |
+| `miniMakersCircuits` | Circuit Simulator missions |
+| `miniMakersPractical` | Practical Guide experiments |
+| `miniMakersLeds` | LED Designer drawings |
+| `miniMakersLander` | Rover Lander |
+| `miniMakersBinary` | Binary Bots |
+| `miniMakersLaunch` | Robot Launch |
+| `miniMakersEsp32` | ESP32 Lab (test page only for now) |
+| `miniMakersBuilds` | Builds tracker edits (test page only) |
+| `mmCart` | Shop cart |
+
+**Never rename an existing key** — every child would lose their progress.
+
+# 7. The test page — `learn/test.html`
+
+`learn/test.html` is a copy of the live Play & Learn page with work-in-progress features added. It lives at **minimakers.me/learn/test.html**.
+
+Differences from the live page:
+
+- Its `<title>` starts with `TEST ·` and it has `<meta name="robots" content="noindex">` so Google doesn't list it.
+- It has a **🧪 Builds** tab (the pending builds tracker, section 8) and a shortcut card on its home screen.
+- It has the **📶 ESP32 Lab** tab and home card (section 9).
+- Everything else should be **identical to the live page**. When you change the live page, make the same change on the test page so they don't drift apart.
+
+The test-only features check `IS_TEST` (true when the address ends in `test.html` or the title starts with `TEST`), so the Builds tab never shows on the live page even if the code is copied.
+
+## 7.1 Promoting a feature from test to live
+
+1. Tick the build's steps in the Builds tracker and get it checked on a phone and a PC.
+2. Copy **only that feature's code** from `test.html` into `learn/index.html`: its CSS (end of the `<style>` block), its JavaScript block, and its lines in `TABS` / `GAME_CARDS` / `LEARN_SUB` / `render()` / hash links as needed.
+3. Don't copy the whole test file over the live file — that would also copy the TEST title, the `noindex` tag and other unfinished features.
+4. Open the live file locally and check the feature plus two or three other pages still work. Open the browser console (F12) and check for red errors.
+5. Commit, then update the build's status to **Live** in the `BUILDS` list (section 8) and update this guide.
+
+# 8. Pending builds tracker (test page only)
+
+The **🧪 Builds** tab on the test page lists everything that is not live yet, with a status, a checklist of steps, a progress bar and notes.
+
+- The shared list is the `BUILDS` array in `test.html` (block "BUILD TRACKER"). Each build has `id`, `title`, `where`, `link`, `status`, `started`, `notes` and `checks` (each step is `{ t:"step text", d:true/false }`).
+- Statuses: `Idea` → `Building` → `Testing` → `Ready to go live` → `Live`.
+- Ticks, notes, new steps and new builds made **on the page** are saved only on that device (`miniMakersBuilds`). To make them permanent for everyone: tap **📋 Copy as code**, paste the result over the `BUILDS` list in `test.html`, commit, then tap **↺ Undo my changes** on your device.
+
+Builds at the time of writing:
+
+| Build | Status |
+|---|---|
+| 📶 ESP32 Lab | Testing |
+| 🎓 Online Lessons layout | Testing |
+| ⚡ Circuit Lab → Learn tab | Live |
+| 🗂️ Top tabs: Learn + Games | Live |
+
+# 9. ESP32 Lab (test page only for now)
+
+A virtual ESP32 on a breadboard for the Sumo-makers (10+). Kids edit real Arduino-style C++ code, press **▶ Run**, and watch LEDs blink and messages appear in a Serial Monitor. Code block: "ESP32 LAB" in `test.html`; CSS starts at `/* ESP32 Lab */`.
+
+**When it goes live it belongs in the Learn tab's Labs section, not as its own tab** (add a card in the Labs section and add `esp32` to `LEARN_SUB`), with an "Ages 10+" level.
+
+## 9.1 Lessons (`ESP_LESSONS`)
+
+Each lesson has `id`, `title`, `ready` (false shows it greyed out as "soon"), `leds` (which pins the LEDs are on, their colours and names), `starter` (the starting code), and three HTML texts for the tabs: `overview`, `pinout`, `tryit`.
+
+Lesson 1 "Flash two LEDs" is finished: red LED on GPIO 26, amber LED on GPIO 27, plus the board's built-in blue LED on GPIO 2. Lessons 2–4 (Fridge alarm, Use Wi-Fi, Sound) are placeholders.
+
+**Finishing a lesson:** the lesson is marked complete (and gives 3 ⭐) when every LED in `leds` has switched on/off at least 4 times (`esCheckDone`).
+
+## 9.2 What code it understands
+
+The interpreter (`esCompile` / `esRun`) is deliberately tiny. It understands:
+
+- `void setup() { … }` and `void loop() { … }` (both required)
+- `pinMode(pin, OUTPUT)` / `INPUT`, `digitalWrite(pin, HIGH/LOW)`, `delay(ms)`
+- `Serial.begin(…)`, `Serial.print(…)`, `Serial.println(…)` with text in quotes or a number
+- Variables at the top: `int redPin = 26;`, `const int …`, `#define NAME value`, and simple maths like `250 * 2`
+- `LED_BUILTIN` (= 2), comments `//` and `/* */`
+
+It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead` or functions — it shows a friendly "not in this lesson yet" message. New lessons that need sensors or buzzers will need the interpreter extended and new parts drawn in `esBoardSvg()`.
+
+# 10. Other pages
+
+| Page | Address | Notes |
+|---|---|---|
+| LED Designer guide | /learn/led-designer-guide.html | Help page linked from the LED Designer. Plain HTML; edit text directly. |
+| Online Lessons (test) | /learn/lessons-test.html | Layout prototype for future paid online lessons: learner dashboard, a lesson page ("Instructing the Robot"), and a parent progress view. Uses made-up sample data (learner "Amani"). Not linked from anywhere; `noindex`. Needs a backend (logins, payments) before going live. |
+
+# 11. Common tasks — step by step
+
+**Change the WhatsApp order number** — `store/index.html` › `var WHATSAPP = "…";` (5.4).
+
+**Change a kit price** — `store/index.html` › `MANUAL_PRODUCTS` › edit `price` (5.1). Supplier part prices: change `MARKUP` in `scraper/scrape.py` (5.3).
+
+**Replace a class photo** — upload the new photo into `images/` with the same file name (4.3).
+
+**Change who receives contact-form emails** — new Web3Forms key › replace `access_key` in `index.html` (4.4).
+
+**Add a lesson** — `learn/index.html` (and `test.html`) › `LESSONS` › copy an entry (6.3).
+
+**Change a game's age tag** — `GAME_CARDS` › change `age` in both `learn/index.html` and `learn/test.html` (6.5).
+
+**Add a menu link on the main site** — `index.html` › `nav-links` list (4.2).
+
+**Remove the "Coming soon" banner on Play & Learn** — delete the `devBanner` `<div>` (6.2).
+
+**Link someone straight to a game** — use a hash link, e.g. `https://minimakers.me/learn/#binary` (6.1).
+
+**Track a new feature you're building** — add it to `BUILDS` in `test.html` (8).
+
+# 12. Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| My change isn't showing on the website | Wait 2 minutes. Then reload with `?v=2` on the address or in a private window. Check GitHub › repository › Actions/Deployments for a failed "pages build". |
+| A Play & Learn page is blank | A JavaScript error. Open the page, press F12 › Console. The red message names the line. Most often a missing comma or quote in a list you edited. Undo your last change (3.3) if unsure. |
+| Shop shows no supplier products | Check that `products.js` is not empty and that the last "Scrape supplier products" run in GitHub Actions succeeded. |
+| Contact form says it failed | The Web3Forms key may be wrong or the service down. Test at web3forms.com. |
+| A child lost their stars | Progress is stored per browser/device; it can't be recovered. |
+| Tabs hidden on PC | Fixed 8 Dec 2026: tabs wrap onto two rows on screens wider than 700 px. If many tabs are added again, check a PC view. |
+
+# 13. Things to be careful with
+
+- **Don't edit `products.js` by hand** — it is overwritten daily.
+- **Don't rename storage keys** (6.7).
+- **Don't copy `test.html` over `learn/index.html`** (7.1).
+- **Third-party resources** (workbooks, kit manuals, videos used to plan lessons) are for reference only and must not be published on the site.
+- The Web3Forms `access_key` is visible in the page source. That is normal for this service, but don't reuse it elsewhere.
+- Keep the site light: compress photos, avoid adding big libraries.
+
+# 14. Plans and ideas (not built yet)
+
+- Offer the minimaker hub 1–3 lessons online (the Online Lessons layout is the starting point). Content is being prepared by the owner and instructors in the "MiniMakers Online" folder in Drive.
+- A backend will be needed for online lessons, logins, payments, unlocking premium lessons, and syncing kids' progress and the Builds tracker across devices.
+- ESP32 Lab lessons 2–4, then move ESP32 Lab into Learn › Labs on the live page.
+
+# 15. Change log
+
+Add one line per change, newest first: date — what changed — where.
+
+| Date | Change | Files |
+|---|---|---|
+| 2026-12-08 | Created this Maintainer Guide; added `CLAUDE.md` reminding that the guide must be updated with every change | `docs/MAINTAINER-GUIDE.md`, `CLAUDE.md` |
+| 2026-12-08 | STEM Games cards show minimum-age tags (5+/7+) with a note that older makers are welcome | `learn/index.html`, `learn/test.html` |
+| 2026-12-08 | Top tabs reduced to Learn and Games; all games behind the STEM Games hub (Play / Make & Code); logo returns home | `learn/index.html`, `learn/test.html` |
+| 2026-12-08 | Circuit Lab moved from the top tabs into Learn › Labs | `learn/index.html`, `learn/test.html` |
+| 2026-12-08 | Tabs wrap onto two rows on PC so none are hidden | `learn/index.html`, `learn/test.html` |
+| 2026-12-08 | Added pending builds tracker (test page only) | `learn/test.html` |
+| 2026-12-08 | Added ESP32 Lab prototype with "Flash two LEDs" lesson (test page only) | `learn/test.html` |
+| 2026-12-01 | Added Online Lessons layout test page | `learn/lessons-test.html` |
+
+# 16. How to update this guide
+
+1. Edit `docs/MAINTAINER-GUIDE.md` in the repository in the same commit as your website change: fix the section that describes what you changed, and add a line at the top of the Change log.
+2. Update the "Last updated" date at the top.
+3. Refresh the Word copy in Drive (`minimakers website` folder). If you have pandoc installed: `pandoc docs/MAINTAINER-GUIDE.md -o "MiniMakers Website Maintainer Guide.docx"`. Otherwise ask Claude to regenerate it.
