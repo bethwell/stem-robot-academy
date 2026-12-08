@@ -297,7 +297,7 @@
 <div class="header">
   <div class="header-top">
     <a class="back-link" href="/">← Back to MiniMakers</a>
-    <div class="logo">MiniMakers <span>Play &amp; Learn</span> 🤖</div>
+    <div class="logo" id="logo-home" style="cursor:pointer" title="Play & Learn home">MiniMakers <span>Play &amp; Learn</span> 🤖</div>
     <div class="star-pill">⭐ <span id="star-count">0</span></div>
   </div>
   <div class="tabs" id="tabs"></div>
@@ -376,7 +376,7 @@ var CHALLENGES = [
     stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] }
 ];
 
-var TABS = [ {id:"home",label:"🏠 Home"},{id:"learn",label:"📚 Learn"},{id:"coder",label:"🤖 Robot Coder"},{id:"game",label:"🎮 Catch Game"},{id:"lander",label:"🚀 Lander"},{id:"binary",label:"🔢 Binary Bots"},{id:"launch",label:"🎯 Robot Launch"},{id:"leds",label:"💡 LED Designer"} ];
+var TABS = [ {id:"learn",label:"📚 Learn"},{id:"games",label:"🎮 Games"} ];
 var TRACKS = [
   { id:"mini", name:"Mini-makers", emoji:"🐣", ages:"Ages 5–6", grad:"g-teal", desc:"Discover STEM through play — energy, motion, structures and first robots!" },
   { id:"mega", name:"Mega-makers", emoji:"🚀", ages:"Ages 7–9", grad:"g-sky", desc:"Dive into electronics, sensors and coding with Scratch!" },
@@ -419,7 +419,7 @@ var LEARN_SUB = ["lab"]; // pages that live inside the Learn tab
 function renderTabs(){
   var t = el("tabs"); t.innerHTML = "";
   TABS.forEach(function(tb){
-    var b = document.createElement("button"); b.className = "tab"+((S.tab===tb.id || (tb.id==="learn" && LEARN_SUB.indexOf(S.tab)>=0))?" active":""); b.textContent = tb.label;
+    var b = document.createElement("button"); b.className = "tab"+((S.tab===tb.id || (tb.id==="learn" && LEARN_SUB.indexOf(S.tab)>=0) || (tb.id==="games" && GAMES_SUB.indexOf(S.tab)>=0))?" active":""); b.textContent = tb.label;
     b.onclick = function(){ S.tab = tb.id; if (tb.id === "lab"){ L.view = "hub"; P.exp = null; } render(); };
     t.appendChild(b);
   });
@@ -428,14 +428,8 @@ function renderTabs(){
 /* ================= HOME ================= */
 function renderHome(){
   var cards = [
-    {id:"learn",e:"📚",t:"STEM Lessons",d:"Pick your track — Mini, Mega or Sumo!",c:"g-sky"},
-    {id:"coder",e:"🤖",t:"Robot Coder",d:"Build block programs, drive a real robot!",c:"g-orange"},
-    {id:"lab",e:"⚡",t:"Circuit Lab",d:"Simulator missions + real hands-on experiments!",c:"g-teal"},
-    {id:"game",e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
-    {id:"lander",e:"🚀",t:"Rover Lander",d:"Land gently on the Moon, Mars and Earth!",c:"g-orange"},
-    {id:"binary",e:"🔢",t:"Binary Bots",d:"Power up robots with binary numbers!",c:"g-sky"},
-    {id:"launch",e:"🎯",t:"Robot Launch",d:"Aim, launch and charge the robot — real physics!",c:"g-teal"},
-    {id:"leds",e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
+    {id:"learn",e:"📚",t:"STEM Lessons",d:"Pick your track — Mini, Mega or Sumo — plus the Circuit Lab!",c:"g-sky"},
+    {id:"games",e:"🎮",t:"STEM Games",d:"Robot Coder, Catch, Lander, Binary Bots, Robot Launch and LED Designer!",c:"g-orange"}
   ];
   var html = '<div class="page">'
     + '<div class="hero"><div class="emojis">🤖🧪⚙️🚀</div>'
@@ -3017,12 +3011,43 @@ function drawLaunchBot(c, x, y, r, happy){
   c.restore();
 }
 
+/* ================= STEM GAMES HUB ================= */
+var GAMES_SUB = ["coder","game","lander","binary","launch","leds"]; // pages that live inside the Games tab
+var GAME_CARDS = [
+  { group:"🎮 Play", items:[
+    {id:"game",e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
+    {id:"lander",e:"🚀",t:"Rover Lander",d:"Land gently on the Moon, Mars and Earth!",c:"g-orange"},
+    {id:"binary",e:"🔢",t:"Binary Bots",d:"Power up robots with binary numbers!",c:"g-sky"},
+    {id:"launch",e:"🎯",t:"Robot Launch",d:"Aim, launch and charge the robot — real physics!",c:"g-teal"}
+  ]},
+  { group:"🛠️ Make & Code", items:[
+    {id:"coder",e:"🤖",t:"Robot Coder",d:"Build block programs, drive a real robot!",c:"g-orange"},
+    {id:"leds",e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
+  ]}
+];
+function renderGames(){
+  var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>';
+  GAME_CARDS.forEach(function(g, gi){
+    html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
+    g.items.forEach(function(c){
+      html += '<button class="card '+c.c+'" data-go="'+c.id+'"><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  var app = el("app"); app.innerHTML = html;
+  app.querySelectorAll("[data-go]").forEach(function(b){
+    b.onclick = function(){ S.tab = b.getAttribute("data-go"); render(); window.scrollTo(0, 0); };
+  });
+}
+
 /* ================= ROUTER ================= */
 function render(){
   renderTabs();
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
+  else if (S.tab==="games") renderGames();
   else if (S.tab==="coder") renderCoder();
   else if (S.tab==="lab") renderLab();
   else if (S.tab==="game") renderGame();
@@ -3033,6 +3058,8 @@ function render(){
 }
 load();
 if (location.hash === "#game") S.tab = "game";
+if (location.hash === "#games") S.tab = "games";
+if (location.hash === "#learn") S.tab = "learn";
 if (location.hash === "#lab") S.tab = "lab";
 if (location.hash === "#sim"){ S.tab = "lab"; L.view = "sim"; }
 if (location.hash === "#guide"){ S.tab = "lab"; L.view = "guide"; }
@@ -3040,6 +3067,7 @@ if (location.hash === "#leds") S.tab = "leds";
 if (location.hash === "#lander") S.tab = "lander";
 if (location.hash === "#binary") S.tab = "binary";
 if (location.hash === "#launch") S.tab = "launch";
+el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };
 render();
 </script>
 </body>
