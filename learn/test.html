@@ -509,6 +509,7 @@ function renderHome(){
     html += '<button class="card '+c.c+'" data-go="'+c.id+'"><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
   });
   html += '</div><div class="note">👨‍👩‍👧 <b>For parents &amp; teachers:</b> This free playground matches our Mini-makers (5–6), Mega-makers (7–9) and Sumo-makers (10–12) tracks. Kids earn ⭐ stars as they play. Progress saves on this device — no account needed. Ready for the real thing? <a href="/#contact" style="color:#ff8c00;font-weight:700;">Book a class!</a></div></div>';
+  if (typeof IS_TEST !== "undefined" && IS_TEST) html = html.replace('<div class="page">', '<div class="page"><button class="card g-orange" data-go="builds" style="width:100%;margin-bottom:14px;padding:14px"><h3>🧪 Pending builds tracker</h3><p>Test page only — see what\'s not live yet</p></button>');
   var app = el("app"); app.innerHTML = html;
   app.querySelectorAll("[data-go]").forEach(function(b){
     b.onclick = function(){ S.tab = b.getAttribute("data-go"); if (S.tab === "lab"){ L.view = "hub"; P.exp = null; } render(); };
@@ -3451,7 +3452,7 @@ function renderBuilds(){
   };
   var cl = el("bt-clear"); if (cl) cl.onclick = function(){ if (!confirm("Undo all changes saved on this device?")) return; BT.edits = {}; BT.extra = []; btSave(); renderBuilds(); };
 }
-if (IS_TEST) TABS.push({id:"builds",label:"🧪 Builds"});
+if (IS_TEST) TABS.splice(1, 0, {id:"builds",label:"🧪 Builds"});
 
 /* ================= ROUTER ================= */
 function render(){
