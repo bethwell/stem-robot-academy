@@ -322,6 +322,34 @@
   .es-pane td, .es-pane th { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: left; }
   .es-pane code { background: #f1f5f9; border-radius: 6px; padding: 1px 5px; font-size: .82rem; }
   .es-done { display: inline-block; background: #dcfce7; color: #166534; font-weight: 800; border-radius: 999px; padding: 3px 12px; font-size: .78rem; margin-left: 6px; }
+  /* Build tracker (test page) */
+  .bt-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 560px) { .bt-sum { grid-template-columns: repeat(3, 1fr); } }
+  .bt-stat { background: #fff; border-radius: 14px; padding: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .bt-stat b { display: block; font-size: 1.4rem; line-height: 1.2; }
+  .bt-stat span { font-size: .72rem; font-weight: 700; color: #64748b; }
+  .bt-card { background: #fff; border-radius: 18px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.06); overflow: hidden; }
+  .bt-card.live { opacity: .65; }
+  .bt-head { width: 100%; text-align: left; background: none; padding: 14px 16px; }
+  .bt-title { font-weight: 800; font-size: 1rem; color: #123; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bt-badge { color: #fff; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; }
+  .bt-meta { font-size: .78rem; color: #64748b; margin-top: 2px; }
+  .bt-bar { height: 8px; background: #eef2f7; border-radius: 99px; margin: 8px 0 2px; overflow: hidden; }
+  .bt-bar i { display: block; height: 100%; border-radius: 99px; transition: width .3s; }
+  .bt-body { padding: 4px 16px 16px; border-top: 1px solid #eef2f7; }
+  .bt-card.bt-body { padding-top: 14px; }
+  .bt-lbl { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; color: #94a3b8; text-transform: uppercase; margin: 12px 0 6px; }
+  .bt-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bt-st { border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 700; background: #f1f5f9; color: #475569; }
+  .bt-st.on { color: #fff; }
+  .bt-chk { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: .9rem; color: #334155; border-bottom: 1px dashed #eef2f7; cursor: pointer; }
+  .bt-chk input { width: 18px; height: 18px; margin-top: 3px; accent-color: #16a34a; flex-shrink: 0; }
+  .bt-chk input:checked + span { text-decoration: line-through; color: #94a3b8; }
+  .bt-add { display: flex; gap: 8px; margin-top: 8px; }
+  .bt-add input, .bt-card.bt-body input { flex: 1; width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: .88rem; margin-bottom: 8px; }
+  .bt-add input { margin-bottom: 0; }
+  .bt-notes { width: 100%; min-height: 70px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: .88rem; resize: vertical; }
+  .bt-open { display: inline-block; margin-top: 10px; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -3324,6 +3352,106 @@ function esCheckDone(){
   var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
   var chip = document.querySelector('[data-esl="'+ES.lesson+'"]'); if (chip && !chip.querySelector(".tick")) chip.insertAdjacentHTML("beforeend", ' <span class="tick">✔</span>');
 }
+/* ================= BUILD TRACKER (test page only) ================= */
+var IS_TEST = /test\.html$/i.test(location.pathname) || /^TEST/.test(document.title);
+var BUILD_STATUSES = ["Idea", "Building", "Testing", "Ready to go live", "Live"];
+var BUILD_COLORS = { "Idea":"#94a3b8", "Building":"#3b82f6", "Testing":"#f59e0b", "Ready to go live":"#16a34a", "Live":"#0f766e" };
+// Source of truth: edit this list (or tap "Copy as code" below and paste it here) to share progress across devices.
+var BUILDS = [
+  { id:"esp32-lab", title:"📶 ESP32 Lab", where:"Play & Learn tab (this page)", link:"#esp32", status:"Testing", started:"2026-12-08",
+    notes:"Virtual ESP32 + breadboard with a mini Arduino interpreter.",
+    checks:[
+      { t:"Lesson 1: Flash two LEDs", d:true },
+      { t:"Works on phones and tablets", d:true },
+      { t:"Try it with a class of Sumo Makers", d:false },
+      { t:"Lesson 2: Fridge alarm (reed switch + buzzer)", d:false },
+      { t:"Lesson 3: Use Wi-Fi", d:false },
+      { t:"Lesson 4: Sound", d:false },
+      { t:"Copy to live learn/index.html", d:false }
+    ] },
+  { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
+    notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
+    checks:[
+      { t:"Layout: dashboard, lesson and parent pages", d:true },
+      { t:"Add minimaker hub 1–3 lesson content", d:false },
+      { t:"Decide on logins and payments (backend)", d:false },
+      { t:"Link it from the live site", d:false }
+    ] }
+];
+var BT = { edits:{}, extra:[], open:null, adding:false };
+try { var _bt = JSON.parse(localStorage.getItem("miniMakersBuilds")); if (_bt){ BT.edits = _bt.edits || {}; BT.extra = _bt.extra || []; } } catch(e){}
+function btSave(){ try { localStorage.setItem("miniMakersBuilds", JSON.stringify({ edits:BT.edits, extra:BT.extra })); } catch(e){} }
+function btAll(){
+  return BUILDS.concat(BT.extra).map(function(b){
+    var e = BT.edits[b.id] || {}, c = JSON.parse(JSON.stringify(b));
+    if (e.status) c.status = e.status;
+    if (e.notes != null) c.notes = e.notes;
+    if (e.checks) c.checks.forEach(function(k, i){ if (i in e.checks) k.d = e.checks[i]; });
+    if (e.added) c.checks = c.checks.concat(e.added);
+    return c;
+  });
+}
+function btEdit(id){ return BT.edits[id] || (BT.edits[id] = {}); }
+function btEsc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function renderBuilds(){
+  var all = btAll(), pending = all.filter(function(b){ return b.status !== "Live"; });
+  var html = '<div class="page"><h2 class="page-title">🧪 Pending builds</h2>'
+    + '<p class="page-sub">Everything on this test page that isn\'t live yet. Tick steps off as you go — '+pending.length+' build'+(pending.length===1?'':'s')+' pending.</p>'
+    + '<div class="bt-sum">' + BUILD_STATUSES.map(function(s){
+        var n = all.filter(function(b){ return b.status === s; }).length;
+        return '<div class="bt-stat"><b style="color:'+BUILD_COLORS[s]+'">'+n+'</b><span>'+s+'</span></div>'; }).join("") + '</div>';
+  all.forEach(function(b){
+    var done = b.checks.filter(function(k){ return k.d; }).length, tot = b.checks.length, pct = tot ? Math.round(done / tot * 100) : 0, open = BT.open === b.id;
+    html += '<div class="bt-card'+(b.status==="Live"?' live':'')+'">'
+      + '<button class="bt-head" data-bto="'+b.id+'"><div class="bt-title">'+btEsc(b.title)+'<span class="bt-badge" style="background:'+BUILD_COLORS[b.status]+'">'+b.status+'</span></div>'
+      + '<div class="bt-meta">'+btEsc(b.where)+(b.started?' · started '+btEsc(b.started):'')+'</div>'
+      + '<div class="bt-bar"><i style="width:'+pct+'%;background:'+BUILD_COLORS[b.status]+'"></i></div>'
+      + '<div class="bt-meta">'+done+' of '+tot+' steps done · '+pct+'% '+(open?'▲':'▼')+'</div></button>';
+    if (open){
+      html += '<div class="bt-body">'
+        + '<label class="bt-lbl">Status</label><div class="bt-steps">' + BUILD_STATUSES.map(function(s){
+            return '<button class="bt-st'+(s===b.status?' on':'')+'" data-bts="'+s+'" style="'+(s===b.status?'background:'+BUILD_COLORS[s]:'')+'">'+s+'</button>'; }).join("") + '</div>'
+        + '<label class="bt-lbl">Steps</label>' + b.checks.map(function(k, i){
+            return '<label class="bt-chk"><input type="checkbox" data-btc="'+i+'"'+(k.d?' checked':'')+'> <span>'+btEsc(k.t)+'</span></label>'; }).join("")
+        + '<div class="bt-add"><input id="bt-newstep" placeholder="Add a step…"><button class="es-btn" id="bt-addstep">Add</button></div>'
+        + '<label class="bt-lbl">Notes</label><textarea id="bt-notes" class="bt-notes">'+btEsc(b.notes)+'</textarea>'
+        + (b.link ? '<a class="es-btn bt-open" href="'+btEsc(b.link)+'"'+(b.link[0]==="#"?' data-btlink="1"':'')+'>Open it →</a>' : '')
+        + '</div>';
+    }
+    html += '</div>';
+  });
+  html += BT.adding
+    ? '<div class="bt-card bt-body"><label class="bt-lbl">New build</label><input id="bt-nt" placeholder="Name, e.g. 🧲 Magnet Maze game"><input id="bt-nw" placeholder="Where is it? e.g. Play & Learn tab"><input id="bt-nl" placeholder="Link (optional), e.g. #maze"><div class="es-ctrl"><button class="es-btn run" id="bt-save">Save</button><button class="es-btn" id="bt-cancel">Cancel</button></div></div>'
+    : '<div class="es-ctrl"><button class="es-btn run" id="bt-new">＋ New build</button><button class="es-btn" id="bt-copy">📋 Copy as code</button><button class="es-btn" id="bt-clear">↺ Undo my changes</button></div>';
+  html += '<div class="note">📱 Your ticks and notes save on <b>this device</b> only. To share them, tap <b>Copy as code</b> and paste it over the <code>BUILDS</code> list in test.html (or send it to Claude to commit). This tab only shows on the test page.</div></div>';
+  el("app").innerHTML = html;
+
+  document.querySelectorAll("[data-bto]").forEach(function(h){ h.onclick = function(){ var id = h.getAttribute("data-bto"); BT.open = BT.open === id ? null : id; renderBuilds(); }; });
+  var cur = BT.open;
+  document.querySelectorAll("[data-bts]").forEach(function(x){ x.onclick = function(){ btEdit(cur).status = x.getAttribute("data-bts"); btSave(); renderBuilds(); }; });
+  document.querySelectorAll("[data-btc]").forEach(function(x){ x.onchange = function(){
+    var i = +x.getAttribute("data-btc"), base = BUILDS.concat(BT.extra).filter(function(b){ return b.id === cur; })[0], e = btEdit(cur);
+    if (i < base.checks.length){ (e.checks || (e.checks = {}))[i] = x.checked; } else { e.added[i - base.checks.length].d = x.checked; }
+    btSave(); renderBuilds(); }; });
+  var as = el("bt-addstep"); if (as) as.onclick = function(){ var v = el("bt-newstep").value.trim(); if (!v) return; var e = btEdit(cur); (e.added || (e.added = [])).push({ t:v, d:false }); btSave(); renderBuilds(); };
+  var nt = el("bt-notes"); if (nt) nt.onchange = function(){ btEdit(cur).notes = nt.value; btSave(); };
+  document.querySelectorAll("[data-btlink]").forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); S.tab = a.getAttribute("href").slice(1); render(); window.scrollTo(0, 0); }; });
+  var nb = el("bt-new"); if (nb) nb.onclick = function(){ BT.adding = true; renderBuilds(); };
+  var cb = el("bt-cancel"); if (cb) cb.onclick = function(){ BT.adding = false; renderBuilds(); };
+  var sb = el("bt-save"); if (sb) sb.onclick = function(){
+    var t = el("bt-nt").value.trim(); if (!t) return;
+    BT.extra.push({ id:"b" + Date.now(), title:t, where:el("bt-nw").value.trim() || "Test page", link:el("bt-nl").value.trim(), status:"Idea", started:new Date().toISOString().slice(0, 10), notes:"", checks:[] });
+    BT.adding = false; btSave(); renderBuilds(); };
+  var cp = el("bt-copy"); if (cp) cp.onclick = function(){
+    var code = "var BUILDS = " + JSON.stringify(btAll(), null, 2) + ";";
+    var done = function(){ cp.textContent = "✔ Copied!"; setTimeout(function(){ cp.textContent = "📋 Copy as code"; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function(){ prompt("Copy this:", code); });
+    else prompt("Copy this:", code);
+  };
+  var cl = el("bt-clear"); if (cl) cl.onclick = function(){ if (!confirm("Undo all changes saved on this device?")) return; BT.edits = {}; BT.extra = []; btSave(); renderBuilds(); };
+}
+if (IS_TEST) TABS.push({id:"builds",label:"🧪 Builds"});
 
 /* ================= ROUTER ================= */
 function render(){
@@ -3340,6 +3468,7 @@ function render(){
   else if (S.tab==="launch") renderLaunch();
   else if (S.tab==="leds") renderLeds();
   else if (S.tab==="esp32") renderEsp32();
+  else if (S.tab==="builds" && IS_TEST) renderBuilds();
 }
 load();
 if (location.hash === "#game") S.tab = "game";
@@ -3351,6 +3480,7 @@ if (location.hash === "#lander") S.tab = "lander";
 if (location.hash === "#binary") S.tab = "binary";
 if (location.hash === "#launch") S.tab = "launch";
 if (location.hash === "#esp32") S.tab = "esp32";
+if (location.hash === "#builds" && IS_TEST) S.tab = "builds";
 render();
 </script>
 </body>
