@@ -376,7 +376,7 @@ var CHALLENGES = [
     stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] }
 ];
 
-var TABS = [ {id:"home",label:"🏠 Home"},{id:"learn",label:"📚 Learn"},{id:"coder",label:"🤖 Robot Coder"},{id:"lab",label:"⚡ Circuit Lab"},{id:"game",label:"🎮 Catch Game"},{id:"lander",label:"🚀 Lander"},{id:"binary",label:"🔢 Binary Bots"},{id:"launch",label:"🎯 Robot Launch"},{id:"leds",label:"💡 LED Designer"} ];
+var TABS = [ {id:"home",label:"🏠 Home"},{id:"learn",label:"📚 Learn"},{id:"coder",label:"🤖 Robot Coder"},{id:"game",label:"🎮 Catch Game"},{id:"lander",label:"🚀 Lander"},{id:"binary",label:"🔢 Binary Bots"},{id:"launch",label:"🎯 Robot Launch"},{id:"leds",label:"💡 LED Designer"} ];
 var TRACKS = [
   { id:"mini", name:"Mini-makers", emoji:"🐣", ages:"Ages 5–6", grad:"g-teal", desc:"Discover STEM through play — energy, motion, structures and first robots!" },
   { id:"mega", name:"Mega-makers", emoji:"🚀", ages:"Ages 7–9", grad:"g-sky", desc:"Dive into electronics, sensors and coding with Scratch!" },
@@ -415,10 +415,11 @@ function confetti(){
 function el(id){ return document.getElementById(id); }
 
 /* ================= NAV ================= */
+var LEARN_SUB = ["lab"]; // pages that live inside the Learn tab
 function renderTabs(){
   var t = el("tabs"); t.innerHTML = "";
   TABS.forEach(function(tb){
-    var b = document.createElement("button"); b.className = "tab"+(S.tab===tb.id?" active":""); b.textContent = tb.label;
+    var b = document.createElement("button"); b.className = "tab"+((S.tab===tb.id || (tb.id==="learn" && LEARN_SUB.indexOf(S.tab)>=0))?" active":""); b.textContent = tb.label;
     b.onclick = function(){ S.tab = tb.id; if (tb.id === "lab"){ L.view = "hub"; P.exp = null; } render(); };
     t.appendChild(b);
   });
@@ -465,8 +466,15 @@ function renderLearn(){
         + '<h3>'+t.name+'</h3><p><b>'+t.ages+'</b> — '+t.desc+'</p>'
         + '<span class="go">'+freeCount+' free lessons · '+count+' total →</span></button>';
     });
-    html += '</div></div>';
+    var labMissions = (typeof L !== "undefined" && L.done) ? Object.keys(L.done).length : 0;
+    html += '</div><h2 class="page-title" style="margin-top:22px">🔬 Labs</h2>'
+      + '<p class="page-sub">Build and test circuits — on screen and for real.</p><div class="card-grid">'
+      + '<button class="card g-teal" data-labgo="lab"><div class="big">⚡</div><h3>Circuit Lab</h3><p>Simulator missions + real hands-on experiments with batteries, LEDs, motors and buzzers.</p><span class="go">✅ '+labMissions+' / 10 missions →</span></button>'
+      + '</div></div>';
     var app = el("app"); app.innerHTML = html;
+    app.querySelectorAll("[data-labgo]").forEach(function(b){
+      b.onclick = function(){ S.tab = b.getAttribute("data-labgo"); if (S.tab === "lab"){ L.view = "hub"; P.exp = null; } render(); window.scrollTo(0, 0); };
+    });
     app.querySelectorAll("[data-track]").forEach(function(b){
       b.onclick = function(){ S.track = b.getAttribute("data-track"); S.lesson = 0; S.picked = null; render(); };
     });
@@ -1529,7 +1537,7 @@ function labGo(view){ L.view = view; if (view !== "guide") P.exp = null; render(
 function renderHub(){
   var done = EXPS.filter(function(x){ return prD(x.id).done; }).length;
   var missions = Object.keys(L.done).length;
-  el("app").innerHTML = '<div class="page"><h2 class="page-title">⚡ Circuit Lab</h2>'
+  el("app").innerHTML = '<div class="page"><button class="back-btn" id="lab-back">← Learn</button><h2 class="page-title">⚡ Circuit Lab</h2>'
     + '<p class="page-sub">Learn about electricity two ways: build circuits on the screen, or do real experiments with real parts.</p>'
     + '<div class="hub-grid">'
     + '<button class="hub-card hc-sim" id="go-sim"><div class="hc-e">🖥️</div><div class="hc-t">Circuit Simulator</div>'
@@ -1542,6 +1550,7 @@ function renderHub(){
     + '<div class="info-card" style="margin-top:16px;background:#fffbeb;border:2px solid #fde68a"><h4 style="color:#92400e;margin-bottom:6px">💡 Best way to learn</h4>'
     + 'Try a mission in the <b>Simulator</b> first, then build the same circuit for real in the <b>Practical Guide</b>. Many experiments have a "Try it in the simulator" button.</div>'
     + '</div>';
+  el("lab-back").onclick = function(){ S.tab = "learn"; S.track = null; render(); window.scrollTo(0, 0); };
   el("go-sim").onclick = function(){ labGo("sim"); };
   el("go-guide").onclick = function(){ labGo("guide"); };
 }

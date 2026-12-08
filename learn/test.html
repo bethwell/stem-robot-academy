@@ -1602,7 +1602,7 @@ function labGo(view){ L.view = view; if (view !== "guide") P.exp = null; render(
 function renderHub(){
   var done = EXPS.filter(function(x){ return prD(x.id).done; }).length;
   var missions = Object.keys(L.done).length;
-  el("app").innerHTML = '<div class="page"><button class="es-btn" id="lab-back" style="margin-bottom:10px">← Back to Learn</button><h2 class="page-title">⚡ Circuit Lab</h2>'
+  el("app").innerHTML = '<div class="page"><button class="back-btn" id="lab-back">← Learn</button><h2 class="page-title">⚡ Circuit Lab</h2>'
     + '<p class="page-sub">Learn about electricity two ways: build circuits on the screen, or do real experiments with real parts.</p>'
     + '<div class="hub-grid">'
     + '<button class="hub-card hc-sim" id="go-sim"><div class="hc-e">🖥️</div><div class="hc-t">Circuit Simulator</div>'
@@ -3380,14 +3380,14 @@ var BUILDS = [
       { t:"Lesson 4: Sound", d:false },
       { t:"Go live inside the Learn tab (Labs section), not as its own tab", d:false }
     ] },
-  { id:"circuit-lab-learn", title:"⚡ Circuit Lab → Learn tab", where:"Learn tab › Labs (this page)", link:"#learn", status:"Testing", started:"2026-12-08",
+  { id:"circuit-lab-learn", title:"⚡ Circuit Lab → Learn tab", where:"Learn tab › Labs (this page)", link:"#learn", status:"Live", started:"2026-12-08",
     notes:"Circuit Lab removed from the top tabs; now opened from a Labs section on the Learn page. Learn tab stays highlighted inside it.",
     checks:[
       { t:"Labs section on the Learn page with Circuit Lab card", d:true },
       { t:"Remove Circuit Lab from the top tabs", d:true },
       { t:"Back to Learn button in Circuit Lab", d:true },
-      { t:"Check it on phone and PC", d:false },
-      { t:"Copy to live learn/index.html", d:false }
+      { t:"Check it on phone and PC", d:true },
+      { t:"Copy to live learn/index.html", d:true }
     ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
