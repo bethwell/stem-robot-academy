@@ -351,6 +351,8 @@
   .bt-add input { margin-bottom: 0; }
   .bt-notes { width: 100%; min-height: 70px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: .88rem; resize: vertical; }
   .bt-open { display: inline-block; margin-top: 10px; text-decoration: none; }
+  .age-tag { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #123; font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  .age-note { font-size: .8rem; color: #475569; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 12px; margin: -4px 0 14px; }
 </style>
 </head>
 <body>
@@ -3474,22 +3476,23 @@ if (IS_TEST) TABS.splice(2, 0, {id:"builds",label:"🧪 Builds"});
 var GAMES_SUB = ["coder","game","lander","binary","launch","leds"]; // pages that live inside the Games tab
 var GAME_CARDS = [
   { group:"🎮 Play", items:[
-    {id:"game",e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
-    {id:"lander",e:"🚀",t:"Rover Lander",d:"Land gently on the Moon, Mars and Earth!",c:"g-orange"},
-    {id:"binary",e:"🔢",t:"Binary Bots",d:"Power up robots with binary numbers!",c:"g-sky"},
-    {id:"launch",e:"🎯",t:"Robot Launch",d:"Aim, launch and charge the robot — real physics!",c:"g-teal"}
+    {id:"game",age:5,e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
+    {id:"lander",age:7,e:"🚀",t:"Rover Lander",d:"Land gently on the Moon, Mars and Earth!",c:"g-orange"},
+    {id:"binary",age:7,e:"🔢",t:"Binary Bots",d:"Power up robots with binary numbers!",c:"g-sky"},
+    {id:"launch",age:7,e:"🎯",t:"Robot Launch",d:"Aim, launch and charge the robot — real physics!",c:"g-teal"}
   ]},
   { group:"🛠️ Make & Code", items:[
-    {id:"coder",e:"🤖",t:"Robot Coder",d:"Build block programs, drive a real robot!",c:"g-orange"},
-    {id:"leds",e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
+    {id:"coder",age:7,e:"🤖",t:"Robot Coder",d:"Build block programs, drive a real robot!",c:"g-orange"},
+    {id:"leds",age:5,e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
   ]}
 ];
 function renderGames(){
-  var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>';
+  var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
+    + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>';
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
-      html += '<button class="card '+c.c+'" data-go="'+c.id+'"><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
+      html += '<button class="card '+c.c+'" data-go="'+c.id+'" style="position:relative"><span class="age-tag">Ages '+c.age+'+</span><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
     });
     html += '</div>';
   });
