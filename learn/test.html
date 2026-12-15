@@ -353,7 +353,44 @@
   .bt-open { display: inline-block; margin-top: 10px; text-decoration: none; }
   .age-tag { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #123; font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
   .age-note { font-size: .8rem; color: #475569; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 12px; margin: -4px 0 14px; }
+  /* Accounts */
+  .acct-pill { margin-left: 8px; background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: .85rem; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  .acct-pill:hover { background: rgba(255,255,255,.3); }
+  .ac-page { max-width: 560px; }
+  .ac-card { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 3px 12px rgba(0,0,0,.06); margin-bottom: 14px; }
+  .ac-card h3 { font-size: 1rem; color: #123; margin-bottom: 8px; }
+  .ac-card label { display: block; font-weight: 700; font-size: .85rem; color: #334155; margin: 10px 0 4px; }
+  .ac-card input:not([type=checkbox]), .ac-card select { display: block; width: 100%; margin-top: 4px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .95rem; font-weight: 400; background: #fff; }
+  .ac-card input:focus, .ac-card select:focus { outline: none; border-color: #ff8c00; }
+  .ac-card .btn-primary { margin-top: 14px; width: 100%; border: none; cursor: pointer; }
+  .ac-check { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 600 !important; }
+  .ac-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #ff8c00; }
+  .ac-switch { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 6px; }
+  .ac-switch button { flex: 1; border-radius: 9px; padding: 8px; font-weight: 800; background: none; color: #64748b; }
+  .ac-switch button.on { background: #fff; color: #c2410c; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .ac-small { font-size: .8rem; color: #64748b; font-weight: 400; }
+  .ac-small a { color: #c2410c; font-weight: 700; }
+  .ac-card p.ac-small { margin-top: 12px; text-align: center; }
+  .ac-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 10px 12px; font-size: .86rem; margin: 10px 0; }
+  .ac-msg { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 12px; padding: 10px 12px; font-size: .86rem; margin: 10px 0; }
+  .ac-sync { font-size: .8rem; color: #64748b; margin: 0 0 10px; }
+  .ac-kids { display: grid; gap: 10px; margin-bottom: 14px; }
+  .ac-kid { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid #eef2f7; border-radius: 16px; padding: 10px 12px; }
+  .ac-kid.on { border-color: #22c55e; background: #f0fdf4; }
+  .ac-av { font-size: 2rem; width: 46px; height: 46px; display: grid; place-items: center; background: #f8fafc; border-radius: 14px; }
+  .ac-kinfo { flex: 1; min-width: 0; }
+  .ac-kinfo b { display: block; color: #123; }
+  .ac-kinfo span { font-size: .78rem; color: #64748b; }
+  .ac-now { font-size: .8rem; font-weight: 800; color: #16a34a; }
+  .ac-play { padding: 8px 12px; font-size: .82rem; border: none; cursor: pointer; }
+  .ac-del { background: none; font-size: 1.1rem; padding: 6px; opacity: .55; }
+  .ac-del:hover { opacity: 1; }
+  .ac-avs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ac-avs button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 2px solid transparent; }
+  .ac-avs button.on { border-color: #ff8c00; background: #fff7ed; }
+  @media (max-width: 480px) { .ac-kid { flex-wrap: wrap; } .ac-del { order: 2; } .ac-play, .ac-now { order: 3; } .ac-play { width: 100%; } .acct-pill { max-width: 110px; } }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
 <body>
   <div class="dev-banner" id="devBanner">🛠️ <strong>Coming soon:</strong> this learning platform is still under development — you can browse, but some features may change. Thanks for your patience!
@@ -364,6 +401,7 @@
     <a class="back-link" href="/">← Back to MiniMakers</a>
     <div class="logo" id="logo-home" style="cursor:pointer" title="Play & Learn home">MiniMakers <span>Play &amp; Learn</span> 🤖</div>
     <div class="star-pill">⭐ <span id="star-count">0</span></div>
+    <button class="acct-pill" id="acct-pill" title="Family account">👤 Sign in</button>
   </div>
   <div class="tabs" id="tabs"></div>
 </div>
@@ -3388,6 +3426,20 @@ var BUILDS = [
       { t:"Check it on phone and PC", d:true },
       { t:"Copy to live learn/index.html", d:true }
     ] },
+  { id:"family-accounts", title:"👤 Family accounts (Supabase)", where:"👤 Sign in button in the header (this page)", link:"#account", status:"Testing", started:"2026-12-15",
+    notes:"Parents sign in; each child is a nickname profile; stars and game progress sync to the cloud per child. Backend: Supabase project Minimakers.",
+    checks:[
+      { t:"Database tables with privacy rules (each family sees only its own data)", d:true },
+      { t:"Parent sign up, sign in, sign out, password reset", d:true },
+      { t:"Child profiles (nickname, age group, avatar) + Play as", d:true },
+      { t:"Progress syncs per child across devices", d:true },
+      { t:"Set Site URL + Redirect URLs in Supabase Authentication settings", d:false },
+      { t:"Try it with your own email on phone and PC", d:false },
+      { t:"Connect an email-sending service (custom SMTP) so other parents get emails", d:false },
+      { t:"Write a simple privacy notice for parents", d:false },
+      { t:"Move to the paid plan before real learners rely on it (free projects pause after 1 week unused)", d:false },
+      { t:"Copy to live learn/index.html", d:false }
+    ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
     checks:[
@@ -3503,6 +3555,225 @@ function renderGames(){
   });
 }
 
+/* ================= ACCOUNTS (Supabase: parent login, child profiles, cloud progress) ================= */
+// Public settings — safe to be in the page. The database's Row Level Security rules protect the data.
+var SB_URL = "https://dpkeejuafdxtlniixeke.supabase.co";
+var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
+// Browser storage keys that are saved to the cloud for the active child (never rename these)
+var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
+var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
+var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
+var AC = { sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
+
+function acGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function acSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function acEsc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function acSaveState(){ acSet("miniMakersActiveChild", AC.child ? { child:AC.child, last:AC.last } : null); }
+
+function acInit(){
+  var st = acGet("miniMakersActiveChild");
+  if (st && st.child){ AC.child = st.child; AC.last = st.last || {}; }
+  var note = sessionStorage.getItem("mmAcctNote"); if (note){ sessionStorage.removeItem("mmAcctNote"); setTimeout(function(){ acToast(note); }, 400); }
+  if (!window.supabase || !supabase.createClient){ acPill(); return; }
+  AC.sb = supabase.createClient(SB_URL, SB_KEY);
+  AC.sb.auth.onAuthStateChange(function(ev, session){
+    var was = AC.user ? AC.user.id : null;
+    AC.user = session ? session.user : null;
+    // don't call Supabase directly inside this callback — defer it
+    setTimeout(function(){
+      if (ev === "PASSWORD_RECOVERY"){ AC.view = "newpass"; S.tab = "account"; render(); }
+      if (!AC.user){ AC.kids = []; AC.kidsLoaded = false; }
+      else if (AC.user.id !== was) acLoadKids();
+      acPill();
+      if (S.tab === "account") renderAccount();
+    }, 0);
+  });
+  setInterval(acPush, 20000);
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) acPush(); });
+  window.addEventListener("pagehide", function(){ acPush(); });
+}
+
+function acPill(){
+  var p = el("acct-pill"); if (!p) return;
+  if (!AC.sb) { p.textContent = "👤 Offline"; return; }
+  if (!AC.user) p.textContent = "👤 Sign in";
+  else if (AC.child) p.textContent = AC.child.avatar + " " + AC.child.nickname;
+  else p.textContent = "👤 My family";
+}
+
+async function acLoadKids(){
+  if (!AC.user) return;
+  var r = await AC.sb.from("children").select("id,nickname,age_group,avatar,created_at").order("created_at");
+  if (r.error){ AC.err = "Couldn't load your children: " + r.error.message; }
+  else {
+    AC.kids = r.data; AC.kidsLoaded = true;
+    // active child deleted elsewhere, or belongs to another login on this device?
+    if (AC.child && !AC.kids.some(function(k){ return k.id === AC.child.id; })) acClearLocal(null);
+    else if (AC.child){ var k = AC.kids.filter(function(k){ return k.id === AC.child.id; })[0]; AC.child = { id:k.id, nickname:k.nickname, avatar:k.avatar, age_group:k.age_group }; acSaveState(); }
+  }
+  acPill(); if (S.tab === "account") renderAccount();
+}
+
+// Upload any progress that changed since the last sync
+async function acPush(){
+  if (!AC.sb || !AC.user || !AC.child || AC.pushing) return;
+  var rows = [], vals = {};
+  SYNC_KEYS.forEach(function(k){
+    var v = localStorage.getItem(k);
+    if (v !== null && v !== AC.last[k]){ try { rows.push({ child_id:AC.child.id, key:k, data:JSON.parse(v) }); vals[k] = v; } catch(e){} }
+  });
+  if (!rows.length) return;
+  AC.pushing = true;
+  var r = await AC.sb.from("progress").upsert(rows);
+  AC.pushing = false;
+  if (r.error){ AC.syncErr = true; }
+  else { AC.syncErr = false; AC.syncedAt = new Date(); for (var k in vals) AC.last[k] = vals[k]; acSaveState(); }
+  if (S.tab === "account") acSyncLine();
+}
+
+function acClearLocal(note){
+  SYNC_KEYS.forEach(function(k){ localStorage.removeItem(k); });
+  AC.child = null; AC.last = {}; acSaveState();
+  if (note !== ""){ if (note) sessionStorage.setItem("mmAcctNote", note); location.reload(); }
+}
+
+// Switch the device to play as a child: save the current child, then load the new one's progress
+async function acUseChild(id){
+  var kid = AC.kids.filter(function(k){ return k.id === id; })[0]; if (!kid || AC.busy) return;
+  AC.busy = true; acStatus("Loading " + kid.nickname + "'s progress…");
+  await acPush();
+  var r = await AC.sb.from("progress").select("key,data").eq("child_id", id);
+  if (r.error){ AC.busy = false; acStatus("", "Couldn't load progress: " + r.error.message); return; }
+  var note;
+  var adopt = !r.data.length && !AC.child && SYNC_KEYS.some(function(k){ return localStorage.getItem(k) !== null; });
+  AC.last = {};
+  if (adopt){
+    // first time: keep the progress already on this device and save it to this child
+    AC.child = { id:kid.id, nickname:kid.nickname, avatar:kid.avatar, age_group:kid.age_group };
+    acSaveState(); await acPush();
+    note = "☁️ This device's stars and progress are now saved to " + kid.nickname + "!";
+  } else {
+    SYNC_KEYS.forEach(function(k){ localStorage.removeItem(k); });
+    r.data.forEach(function(row){ var s = JSON.stringify(row.data); localStorage.setItem(row.key, s); AC.last[row.key] = s; });
+    AC.child = { id:kid.id, nickname:kid.nickname, avatar:kid.avatar, age_group:kid.age_group };
+    acSaveState();
+    note = kid.avatar + " Now playing as " + kid.nickname + "!";
+  }
+  sessionStorage.setItem("mmAcctNote", note);
+  location.hash = ""; location.reload();
+}
+
+function acStatus(msg, err){ AC.msg = msg || ""; AC.err = err || ""; var b = el("ac-status"); if (b) b.innerHTML = acStatusHtml(); }
+function acStatusHtml(){ return (AC.err ? '<div class="ac-err">⚠️ '+acEsc(AC.err)+'</div>' : '') + (AC.msg ? '<div class="ac-msg">'+acEsc(AC.msg)+'</div>' : ''); }
+function acSyncLine(){
+  var s = el("ac-sync"); if (!s) return;
+  s.innerHTML = AC.syncErr ? "⚠️ Couldn't save to the cloud just now — we'll try again." :
+    (AC.child ? "☁️ " + acEsc(AC.child.nickname) + "'s progress saves to the cloud automatically" + (AC.syncedAt ? " · last saved " + AC.syncedAt.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "") + "." : "");
+}
+
+function renderAccount(){
+  var h = '<div class="page ac-page">';
+  if (!AC.sb){
+    h += '<h2 class="page-title">👤 Family account</h2><div class="ac-card"><p>Accounts can\'t load right now. Check your internet connection and refresh the page.</p></div></div>';
+    el("app").innerHTML = h; return;
+  }
+  if (AC.view === "newpass" && AC.user){
+    h += '<h2 class="page-title">🔑 Choose a new password</h2><div class="ac-card"><form id="ac-form"><label>New password<input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><button class="btn-primary" type="submit">Save password</button></form><div id="ac-status">'+acStatusHtml()+'</div></div></div>';
+  } else if (!AC.user){
+    var v = AC.view;
+    h += '<h2 class="page-title">👤 Family account</h2><p class="page-sub">Parents: create a free account so your children\'s stars and progress are saved and follow them to any device.</p>'
+      + '<div class="ac-card">';
+    if (v === "forgot"){
+      h += '<h3>Reset your password</h3><form id="ac-form"><label>Email<input type="email" id="ac-email" required autocomplete="email"></label><button class="btn-primary" type="submit">Send reset link</button></form>'
+        + '<p class="ac-small"><a href="#" data-acv="signin">← Back to sign in</a></p>';
+    } else {
+      h += '<div class="ac-switch"><button data-acv="signin" class="'+(v==="signin"?"on":"")+'">Sign in</button><button data-acv="signup" class="'+(v==="signup"?"on":"")+'">Create account</button></div><form id="ac-form">'
+        + (v === "signup" ? '<label>Your name (parent or guardian)<input id="ac-name" maxlength="60" required autocomplete="name"></label>' : '')
+        + '<label>Email<input type="email" id="ac-email" required autocomplete="email"></label>'
+        + '<label>Password'+(v==="signup"?' <span class="ac-small">(at least 8 characters)</span>':'')+'<input type="password" id="ac-pass" minlength="'+(v==="signup"?8:1)+'" required autocomplete="'+(v==="signup"?"new-password":"current-password")+'"></label>'
+        + (v === "signup" ? '<label class="ac-check"><input type="checkbox" id="ac-adult" required> I am a parent or guardian, aged 18 or over</label>' : '')
+        + '<button class="btn-primary" type="submit">'+(v==="signup"?"Create account":"Sign in")+'</button></form>'
+        + (v === "signin" ? '<p class="ac-small"><a href="#" data-acv="forgot">Forgot your password?</a></p>' : '');
+    }
+    h += '<div id="ac-status">'+acStatusHtml()+'</div></div>'
+      + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device.</div></div>';
+  } else {
+    var name = (AC.user.user_metadata && AC.user.user_metadata.display_name) || AC.user.email;
+    h += '<h2 class="page-title">👨‍👩‍👧 My family</h2><p class="page-sub">Hello '+acEsc(name)+'! Choose who is playing on this device. Their stars and progress save automatically.</p>'
+      + '<div id="ac-status">'+acStatusHtml()+'</div><div class="ac-sync" id="ac-sync"></div><div class="ac-kids">';
+    if (!AC.kidsLoaded) h += '<p class="ac-small">Loading…</p>';
+    AC.kids.forEach(function(k){
+      var on = AC.child && AC.child.id === k.id;
+      h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+'</span></div>'
+        + (on ? '<span class="ac-now">✔ Playing now</span>' : '<button class="btn-primary ac-play" data-acuse="'+k.id+'">Play as '+acEsc(k.nickname)+'</button>')
+        + '<button class="ac-del" data-acdel="'+k.id+'" title="Remove '+acEsc(k.nickname)+'">🗑️</button></div>';
+    });
+    if (AC.kidsLoaded && !AC.kids.length) h += '<p class="ac-small">No children added yet — add your first MiniMaker below.</p>';
+    h += '</div>';
+    if (AC.kids.length < 10){
+      h += '<div class="ac-card"><h3>➕ Add a child</h3><form id="ac-kidform"><label>Nickname <span class="ac-small">(first name or nickname only)</span><input id="ac-nick" maxlength="30" required></label>'
+        + '<label>Age group<select id="ac-group">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'">'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
+        + '<label>Pick an avatar</label><div class="ac-avs">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===AC.avatar?'on':'')+'" data-acav="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+        + '<button class="btn-primary" type="submit">Add child</button></form></div>';
+    }
+    h += '<div class="es-ctrl"><button class="es-btn" id="ac-signout">Sign out</button></div>'
+      + '<div class="note">🔒 Only you can see your children\'s profiles and progress. We store a nickname, age group, avatar and game progress — nothing else about your child.</div></div>';
+  }
+  el("app").innerHTML = h;
+  acSyncLine();
+  document.querySelectorAll("[data-acv]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); AC.view = b.getAttribute("data-acv"); AC.msg = AC.err = ""; renderAccount(); }; });
+  document.querySelectorAll("[data-acav]").forEach(function(b){ b.onclick = function(){ AC.avatar = b.getAttribute("data-acav"); document.querySelectorAll("[data-acav]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
+  document.querySelectorAll("[data-acuse]").forEach(function(b){ b.onclick = function(){ acUseChild(b.getAttribute("data-acuse")); }; });
+  document.querySelectorAll("[data-acdel]").forEach(function(b){ b.onclick = async function(){
+    var id = b.getAttribute("data-acdel"), k = AC.kids.filter(function(x){ return x.id === id; })[0];
+    if (!confirm("Remove " + k.nickname + "? Their stars and saved progress will be deleted for good.")) return;
+    var r = await AC.sb.from("children").delete().eq("id", id);
+    if (r.error) return acStatus("", "Couldn't remove: " + r.error.message);
+    if (AC.child && AC.child.id === id){ acClearLocal(k.nickname + " was removed."); return; }
+    acStatus(k.nickname + " was removed."); acLoadKids();
+  }; });
+  var so = el("ac-signout"); if (so) so.onclick = async function(){
+    await acPush(); await AC.sb.auth.signOut();
+    acClearLocal("👋 Signed out. This device is back to guest mode.");
+  };
+  var kf = el("ac-kidform"); if (kf) kf.onsubmit = async function(e){
+    e.preventDefault(); var nick = el("ac-nick").value.trim(); if (!nick) return;
+    var r = await AC.sb.from("children").insert({ nickname:nick, age_group:el("ac-group").value, avatar:AC.avatar }).select().single();
+    if (r.error) return acStatus("", "Couldn't add child: " + r.error.message);
+    AC.avatar = "🤖"; acStatus(nick + " was added! Tap “Play as " + nick + "” to start."); acLoadKids();
+  };
+  var f = el("ac-form"); if (f) f.onsubmit = async function(e){
+    e.preventDefault(); if (AC.busy) return; AC.busy = true;
+    var btn = f.querySelector("button[type=submit]"); btn.disabled = true; acStatus("Please wait…");
+    var back = location.origin + location.pathname + "#account", r;
+    try {
+      if (AC.view === "newpass"){
+        r = await AC.sb.auth.updateUser({ password: el("ac-pass").value });
+        if (!r.error){ AC.view = "signin"; acStatus("✔ Password changed."); }
+      } else if (AC.view === "forgot"){
+        r = await AC.sb.auth.resetPasswordForEmail(el("ac-email").value.trim(), { redirectTo: back });
+        if (!r.error) acStatus("📧 If that email has an account, a reset link is on its way. Check your inbox.");
+      } else if (AC.view === "signup"){
+        r = await AC.sb.auth.signUp({ email: el("ac-email").value.trim(), password: el("ac-pass").value, options: { data: { display_name: el("ac-name").value.trim() }, emailRedirectTo: back } });
+        if (!r.error && !r.data.session) acStatus("📧 Almost done! We sent a confirmation link to your email. Open it to finish creating your account.");
+      } else {
+        r = await AC.sb.auth.signInWithPassword({ email: el("ac-email").value.trim(), password: el("ac-pass").value });
+      }
+      if (r.error) acStatus("", acNiceError(r.error.message));
+    } catch(ex){ acStatus("", "Something went wrong — check your internet connection and try again."); }
+    AC.busy = false; if (btn) btn.disabled = false;
+  };
+}
+function acNiceError(m){
+  if (/Invalid login credentials/i.test(m)) return "That email and password don't match. Try again, or use “Forgot your password?”.";
+  if (/Email not confirmed/i.test(m)) return "Please confirm your email first — check your inbox for our link.";
+  if (/already registered/i.test(m)) return "That email already has an account. Try signing in instead.";
+  if (/not authorized/i.test(m)) return "We can't send email to that address yet (email sending is still being set up).";
+  if (/rate limit/i.test(m)) return "Too many attempts — please wait a few minutes and try again.";
+  return m;
+}
+function acToast(msg){ var t = el("toast"); if (!t) return; t.textContent = msg; t.style.display = "block"; clearTimeout(t._tm); t._tm = setTimeout(function(){ t.style.display = "none"; }, 3800); }
+
 /* ================= ROUTER ================= */
 function render(){
   renderTabs();
@@ -3511,6 +3782,7 @@ function render(){
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
   else if (S.tab==="games") renderGames();
+  else if (S.tab==="account") renderAccount();
   else if (S.tab==="coder") renderCoder();
   else if (S.tab==="lab") renderLab();
   else if (S.tab==="game") renderGame();
@@ -3524,6 +3796,7 @@ function render(){
 load();
 if (location.hash === "#game") S.tab = "game";
 if (location.hash === "#games") S.tab = "games";
+if (location.hash === "#account") S.tab = "account";
 if (location.hash === "#learn") S.tab = "learn";
 if (location.hash === "#lab") S.tab = "lab";
 if (location.hash === "#sim"){ S.tab = "lab"; L.view = "sim"; }
@@ -3534,6 +3807,8 @@ if (location.hash === "#binary") S.tab = "binary";
 if (location.hash === "#launch") S.tab = "launch";
 if (location.hash === "#esp32") S.tab = "esp32";
 if (location.hash === "#builds" && IS_TEST) S.tab = "builds";
+el("acct-pill").onclick = function(){ S.tab = "account"; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); };
+acInit();
 el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };
 render();
 </script>

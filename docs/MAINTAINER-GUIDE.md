@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 8 December 2026"
+date: "Last updated: 15 December 2026"
 ---
 
 # 1. Read this first
@@ -30,11 +30,11 @@ If the Word copy in Drive and the copy in the repository ever disagree, **the re
 
 # 2. How the website works (the big picture)
 
-The site is a **static website**: it is only HTML, CSS and JavaScript files. There is **no server, no database and no login system**.
+The site is a **static website**: it is only HTML, CSS and JavaScript files, and there is no server of our own to look after. Parent logins and cloud-saved progress use **Supabase**, a hosted database service (section 9A). For now this is on the test page only.
 
 - **Hosting:** GitHub Pages serves the files in the `main` branch directly. The file `CNAME` tells GitHub the site's domain is `minimakers.me`.
 - **Publishing:** whenever a commit is pushed to `main`, GitHub Pages rebuilds the site automatically. Changes appear on minimakers.me within about 1–2 minutes. There is no separate "deploy" button.
-- **Kids' progress (stars, completed missions, etc.)** is saved in the visitor's own browser (`localStorage`). Nothing is sent anywhere. If a child changes device or clears their browser, their progress is gone. This is by design until the site gets a backend.
+- **Kids' progress (stars, completed missions, etc.)** is saved in the visitor's own browser (`localStorage`). On the live page nothing is sent anywhere, so a guest who changes device or clears their browser loses their progress. On the test page, a signed-in parent's children also have their progress copied to Supabase (section 9A).
 - **Contact form** messages are sent by a free service called Web3Forms (see 4.4).
 - **Shop orders** are not paid online: the cart builds a WhatsApp message to the MiniMakers number (see section 5).
 - **Shop prices for supplier products** are refreshed every day by an automatic GitHub Action (see 5.3).
@@ -316,6 +316,7 @@ All browser storage keys used by the site:
 | `miniMakersLaunch` | Robot Launch |
 | `miniMakersEsp32` | ESP32 Lab (test page only for now) |
 | `miniMakersBuilds` | Builds tracker edits (test page only) |
+| `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (test page only, section 9A) |
 | `mmCart` | Shop cart |
 
 **Never rename an existing key** — every child would lose their progress.
@@ -329,6 +330,7 @@ Differences from the live page:
 - Its `<title>` starts with `TEST ·` and it has `<meta name="robots" content="noindex">` so Google doesn't list it.
 - It has a **🧪 Builds** tab (the pending builds tracker, section 8) and a shortcut card on its home screen.
 - It has the **📶 ESP32 Lab** tab and home card (section 9).
+- It has the **👤 Sign in** button in the header and the Family account page (section 9A), plus the Supabase library loaded in `<head>`.
 - Everything else should be **identical to the live page**. When you change the live page, make the same change on the test page so they don't drift apart.
 
 The test-only features check `IS_TEST` (true when the address ends in `test.html` or the title starts with `TEST`), so the Builds tab never shows on the live page even if the code is copied.
@@ -354,6 +356,7 @@ Builds at the time of writing:
 | Build | Status |
 |---|---|
 | 📶 ESP32 Lab | Testing |
+| 👤 Family accounts (Supabase) | Testing |
 | 🎓 Online Lessons layout | Testing |
 | ⚡ Circuit Lab → Learn tab | Live |
 | 🗂️ Top tabs: Learn + Games | Live |
@@ -384,6 +387,74 @@ The interpreter (`esCompile` / `esRun`) is deliberately tiny. It understands:
 
 It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead` or functions — it shows a friendly "not in this lesson yet" message. New lessons that need sensors or buzzers will need the interpreter extended and new parts drawn in `esBoardSvg()`.
 
+# 9A. Family accounts and the backend (Supabase) — test page only for now
+
+Parents can create an account, add their children, and choose which child is playing on a device. Each child's stars and game progress are then saved to the cloud and follow them to any device. Children never have an email or password.
+
+## 9A.1 The backend at a glance
+
+| What | Value |
+|---|---|
+| Service | Supabase (hosted Postgres database + logins) — https://supabase.com/dashboard |
+| Project | **Minimakers**, region `eu-west-2` (London), project id `dpkeejuafdxtlniixeke` |
+| Plan | Free (see the warning in 9A.6) |
+| API address in the page | `SB_URL` in the ACCOUNTS block of `test.html` |
+| Public key in the page | `SB_KEY` (a *publishable* key — safe to be public) |
+| Library | `@supabase/supabase-js` loaded from cdn.jsdelivr.net in `<head>` (version pinned, e.g. `@2.120.0`) |
+
+**Keys and passwords:** the publishable key in the page is meant to be public — the database rules (9A.3) are what protect the data. The **secret / service_role key** and the **database password** must never be put in the website, a commit, a chat or an email. Only the owner keeps them, in a password manager.
+
+## 9A.2 Database tables
+
+| Table | One row per | Columns |
+|---|---|---|
+| `profiles` | parent login | `id` (same as the login's id), `display_name`, `created_at` — created automatically on sign-up by the `handle_new_user` trigger |
+| `children` | child | `id`, `parent_id`, `nickname` (1–30 characters), `age_group` (`mini`/`mega`/`sumo`), `avatar` (emoji), `created_at` — max 10 per family (trigger `limit_children`) |
+| `progress` | child + storage key | `child_id`, `key` (e.g. `miniMakersLander`), `data` (the saved JSON), `updated_at` |
+
+Deleting a child deletes their progress. Deleting a login (Supabase › Authentication › Users) deletes the parent's profile, children and progress.
+
+We deliberately store **no** child surname, birthday, school, photo or contact details. Keep it that way: it keeps families safe and keeps us on the right side of Uganda's Data Protection and Privacy Act.
+
+## 9A.3 Privacy rules (Row Level Security)
+
+Every table has Row Level Security switched on:
+
+- A signed-in parent can only read and change **their own** profile, **their own** children, and **their own children's** progress.
+- Signed-out visitors can read nothing.
+
+These rules were tested with two pretend parents: neither could see, edit or write anything of the other's. **Never switch RLS off** on these tables, and when adding a new table always add RLS policies before using it. After any database change, run Supabase › Advisors › Security Advisor (it should show no warnings).
+
+Database changes are made as *migrations* (Supabase › Database › Migrations shows them all): `accounts_children_progress`, `children_limit_trigger`, `grant_authenticated`.
+
+## 9A.4 How it works in the page
+
+Code block "ACCOUNTS" in `test.html`; CSS starts at `/* Accounts */`.
+
+- **👤 button** in the header (`id="acct-pill"`) shows "Sign in", "My family", or the active child's avatar and nickname. It opens the account page (`S.tab = "account"`, link `#account`).
+- **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name and a tick-box "I am a parent or guardian, aged 18 or over". Supabase emails a confirmation link.
+- **Signed in:** list of children with **Play as …**, 🗑️ remove, an **Add a child** form (nickname, age group, avatar), and Sign out.
+- **Syncing** (`acPush`): every 20 seconds, and when the page is hidden or closed, any changed `SYNC_KEYS` values are uploaded for the active child.
+- **Play as** (`acUseChild`): saves the current child, downloads the chosen child's progress into the browser, then reloads the page so every game picks it up. The **first** time a child with no cloud data is chosen on a device that already has guest progress, that guest progress is kept and saved to the child.
+- **Sign out** saves, then clears the synced keys so the next person on the device starts fresh as a guest.
+- `SYNC_KEYS` lists the storage keys that are synced (all game progress keys from 6.7). When a new game adds a storage key, add it to `SYNC_KEYS` too — and name it `miniMakers…` (the database only accepts keys starting with `miniMakers`).
+
+## 9A.5 Supabase dashboard settings (must be set by the owner)
+
+- **Authentication › URL Configuration › Site URL:** `https://minimakers.me`
+- **Redirect URLs:** `https://minimakers.me/learn/test.html` (and later `https://minimakers.me/learn/`). Without these, confirmation and password-reset links won't come back to the site.
+- **Email sending:** Supabase's built-in email only sends to members of the Supabase team and is heavily rate-limited — fine for testing with your own address, **not** for real parents. Before going live, connect a transactional email service under Authentication › Emails › SMTP settings, and customise the email templates with MiniMakers wording.
+
+## 9A.6 Costs, pausing and moving later
+
+- **Free plan:** free projects pause after 1 week with no activity, and logins stop working until someone presses *Restore* in the dashboard. Move to the paid **Pro** plan (about US$25/month) before real learners depend on it — Pro projects don't pause.
+- **Backups:** download one from Supabase › Database › Backups (or `pg_dump`) before big changes.
+- **Moving to a bigger system later:** the data is ordinary Postgres, so it can be exported and loaded into any Postgres host, or Supabase can be self-hosted. Only `SB_URL`/`SB_KEY` (or the login code) in the page would need to change.
+
+## 9A.7 Going live checklist
+
+Follow the **👤 Family accounts** build in the Builds tracker. In short: Site URL + Redirect URLs set, tested by the owner on phone and PC, custom SMTP connected, a short privacy notice for parents, Pro plan, then copy the ACCOUNTS code, CSS, the header button, the `<script>` tag for the library, the `account` route and `#account` hash into `learn/index.html`.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -413,6 +484,10 @@ It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead`
 
 **Track a new feature you're building** — add it to `BUILDS` in `test.html` (8).
 
+**Help a parent who forgot their password** — they use "Forgot your password?" on the account page. You can also see and delete logins in Supabase › Authentication › Users (9A).
+
+**Remove a family's data on request** — Supabase › Authentication › Users › delete the user. Their profile, children and progress are deleted with it (9A.2).
+
 # 12. Troubleshooting
 
 | Problem | What to do |
@@ -421,7 +496,9 @@ It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead`
 | A Play & Learn page is blank | A JavaScript error. Open the page, press F12 › Console. The red message names the line. Most often a missing comma or quote in a list you edited. Undo your last change (3.3) if unsure. |
 | Shop shows no supplier products | Check that `products.js` is not empty and that the last "Scrape supplier products" run in GitHub Actions succeeded. |
 | Contact form says it failed | The Web3Forms key may be wrong or the service down. Test at web3forms.com. |
-| A child lost their stars | Progress is stored per browser/device; it can't be recovered. |
+| A child lost their stars | Guests: progress is stored per browser/device and can't be recovered. Signed-in children: sign in and tap **Play as** for that child to download their saved progress. |
+| Parents can't sign in / "Accounts can't load" | Check the Supabase project isn't paused (dashboard › project › Restore). Check internet. Check the Supabase status page. |
+| Confirmation email never arrives | Built-in email only reaches Supabase team members; set up custom SMTP (9A.5). Check spam. |
 | Tabs hidden on PC | Fixed 8 Dec 2026: tabs wrap onto two rows on screens wider than 700 px. If many tabs are added again, check a PC view. |
 
 # 13. Things to be careful with
@@ -436,7 +513,7 @@ It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead`
 # 14. Plans and ideas (not built yet)
 
 - Offer the minimaker hub 1–3 lessons online (the Online Lessons layout is the starting point). Content is being prepared by the owner and instructors in the "MiniMakers Online" folder in Drive.
-- A backend will be needed for online lessons, logins, payments, unlocking premium lessons, and syncing kids' progress and the Builds tracker across devices.
+- The backend (Supabase, section 9A) is in place on the test page. Next: unlocking premium lessons for enrolled families, online lessons, and payments (e.g. mobile money).
 - ESP32 Lab lessons 2–4, then move ESP32 Lab into Learn › Labs on the live page.
 
 # 15. Change log
@@ -445,6 +522,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Added Supabase backend (project Minimakers): parent accounts, child profiles, cloud progress sync, privacy rules; Family account page and 👤 header button on the test page; Builds tracker entry | `learn/test.html`, Supabase migrations, `docs/MAINTAINER-GUIDE.md` |
 | 2026-12-08 | Created this Maintainer Guide; added `CLAUDE.md` reminding that the guide must be updated with every change | `docs/MAINTAINER-GUIDE.md`, `CLAUDE.md` |
 | 2026-12-08 | STEM Games cards show minimum-age tags (5+/7+) with a note that older makers are welcome | `learn/index.html`, `learn/test.html` |
 | 2026-12-08 | Top tabs reduced to Learn and Games; all games behind the STEM Games hub (Play / Make & Code); logo returns home | `learn/index.html`, `learn/test.html` |
