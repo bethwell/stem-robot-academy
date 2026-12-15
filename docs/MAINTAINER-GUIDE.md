@@ -19,6 +19,7 @@ This guide is for anyone who has to look after the MiniMakers website — even i
 | This guide (master copy) | `docs/MAINTAINER-GUIDE.md` inside the repository |
 | This guide (Word copy for reading) | Google Drive › `minimakers website` folder |
 | Owner's local copy of the code | `Documents\GitHub\stem-robot-academy` on the owner's PC |
+| Future feature ideas (brainstorming guide) | `docs/ideas/FEATURE-IDEAS.md` (Word copy in Drive › `minimakers website\ideas`) |
 
 If the Word copy in Drive and the copy in the repository ever disagree, **the repository copy wins**.
 
@@ -657,6 +658,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Started the Future Feature Ideas guide (`docs/ideas/FEATURE-IDEAS.md`) | docs |
 | 2026-12-15 | New admin dashboard `learn/admin.html` (overview, families & paid tracks, classes, teachers, premium lessons; teachers see My classes). Teacher accounts created by admins via Edge Function `admin-teachers` with one-time temporary passwords and forced change on first sign-in. Play & Learn test page: in-app admin/class pages replaced by a 🛠️ Dashboard link | `learn/admin.html`, `learn/test.html`, `supabase/functions/admin-teachers/`, migration `teachers` |
 | 2026-12-15 | Test page: class codes — admin Classes page, teacher roster/progress/login cards, child Join my class with picture password, enroll whole class (section 9C) | `learn/test.html`, Supabase migrations `classes_and_class_logins`, `fix_class_login_lockout` |
 | 2026-12-15 | Live hotfix: Add a child asks only for the columns parents may read (the picture-password column is hidden from parents) | `learn/index.html` |

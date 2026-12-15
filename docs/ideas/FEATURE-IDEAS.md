@@ -1,0 +1,212 @@
+---
+title: "MiniMakers — Future Feature Ideas"
+subtitle: "A brainstorming guide for what to build next on the website and platform"
+date: "Started: 15 December 2026 · Last updated: 15 December 2026"
+---
+
+# 1. How to use this document
+
+This is the parking place for ideas. Nothing here is promised or scheduled — it's a menu to choose from when planning the next build.
+
+**The flow for every idea**
+
+1. **Idea** — write it down here (section 7 has a template).
+2. **Shape it** — fill in who it's for, how it makes money or saves time, what it needs, effort and risks.
+3. **Choose it** — when you decide to build it, add it to the **🧪 Builds** tracker on the test page (`minimakers.me/learn/test.html#builds`) and mark it here as *In the tracker*.
+4. **Build → test → approve → go live** — as with every feature: test page first, then live.
+5. **Record it** — once live, mark it *Built* here and make sure the Maintainer Guide is updated.
+
+**Status labels used below**
+
+| Label | Meaning |
+|---|---|
+| 💡 Idea | Not yet decided |
+| 🧭 Next up | Recommended to build soon |
+| 🧪 In the tracker | Being built or tested |
+| ✅ Built | Live (or ready on the test page) |
+
+**Effort guide** — *S*: a day or less · *M*: a few days · *L*: a week or more, or needs outside services (payments, SMS…).
+
+# 2. What already exists (December 2026)
+
+The foundation these ideas build on:
+
+| Feature | Status |
+|---|---|
+| Play & Learn: STEM lessons (3 tracks), Circuit Lab, STEM Games with age tags | ✅ Live |
+| Family accounts: parent login, child profiles, progress saved to the cloud | ✅ Live |
+| Account menu, account details, privacy notice, Brevo emails | ✅ Live |
+| Paid tracks: per child, per track, one year; premium lessons protected in the database | 🧪 Test page |
+| Class codes: classes, teacher roster and progress, picture-password logins, login cards, enroll whole class | 🧪 Test page |
+| Admin dashboard + admin-created teacher accounts | 🧪 Test page |
+| ESP32 Lab (virtual ESP32, lesson 1) | 🧪 Test page |
+| Online Lessons layout (learner dashboard, lesson page, parent view) | 🧪 Test page |
+| Kit Shop with daily supplier prices and WhatsApp ordering | ✅ Live |
+
+# 3. Revenue from schools that already run robotics programmes
+
+**The insight:** these schools already have teachers, kits and lessons. What they usually lack is a way to **track progress, show results to parents, and give learners structured practice between sessions**. Class codes are the entry point.
+
+## 3.1 Platform licence for schools — 🧭 Next up
+
+- **What:** the school runs its own robotics classes on MiniMakers: class codes, teacher dashboard, progress tracking, login cards, Play & Learn for every child, paid tracks included.
+- **Who pays:** the school.
+- **How to charge:** per learner per term/year, or a flat fee per school by size band.
+- **Needs:** mostly built (class codes + Enroll whole class). Add a **school admin** role (see 4.1) and a simple contract/invoice process.
+- **Effort:** S–M on top of what exists.
+
+## 3.2 Free tier → paid upgrade ("freemium") — 💡 Idea
+
+- **What:** free class codes, games and Level 1 lessons for any school. Paid: Level 2–3 lessons, the teacher progress table, parent reports.
+- **Why:** gets schools using it quickly; paid features are the natural upgrade.
+- **Needs:** a "free class" flag that hides the progress table / premium content until the school pays.
+- **Effort:** S–M. **Risk:** free users who never upgrade still cost hosting — keep the free tier light.
+
+## 3.3 Parent progress reports — 🧭 Next up
+
+- **What:** an automatic termly (or weekly) report per child — stars, lessons, missions, certificates — emailed to parents.
+- **Who pays:** sold to schools as an add-on, or schools include it in their club fees (it helps them justify those fees).
+- **Needs:** linking class children to a parent email (with consent), a report template, scheduled sending through Brevo (Supabase Edge Function + scheduled job). See 4.2.
+- **Effort:** M.
+
+## 3.4 Teacher training bundled with the licence — 💡 Idea
+
+- **What:** a school that buys the licence gets its teachers through the Robotics & STEM Teacher Training Certification; the dashboard shows they're applying it.
+- **Who pays:** the school (bundle price) or the teacher.
+- **Needs:** a Teacher Training portal (modules, progress, quiz, certificate) — reuse accounts + dashboard. See 5.4.
+- **Effort:** M–L.
+
+## 3.5 Inter-school challenges and leagues — 💡 Idea
+
+- **What:** a termly online challenge (e.g. Circuit Lab missions, Robot Coder puzzles, Binary Bots scores) with school leaderboards and certificates; finish with a showcase or competition day.
+- **Who pays:** schools pay an entry fee; possible sponsors.
+- **Why it matters:** strong marketing — every participating school sees MiniMakers.
+- **Needs:** challenge definitions, school leaderboards (nickname-only), certificates. See 4.4.
+- **Effort:** M.
+
+## 3.6 Kits and consumables tied to lessons — 💡 Idea
+
+- **What:** each lesson lists the kit it needs, linked to the Kit Shop; school bundles and termly restock included in the subscription.
+- **Who pays:** the school.
+- **Needs:** a "kit needed" field on lessons, school bundle products in the shop, an order record (see 5.3).
+- **Effort:** S–M.
+
+## 3.7 Content packs matched to a school's syllabus — 💡 Idea
+
+- **What:** screen activities that match what the school already teaches: ESP32 Lab, micro:bit LED Designer, Circuit Lab missions, quizzes — optionally branded for the school.
+- **Who pays:** the school (per pack or included in the licence).
+- **Needs:** more lessons/missions; a way to assign a pack to a class.
+- **Effort:** M per pack.
+
+## 3.8 How to start selling (pilot plan)
+
+1. Pick **2–3 schools** you already know.
+2. Run a **free pilot term**: set up their classes, print login cards, show teachers the dashboard.
+3. At the end of term, send each school a **one-page progress summary** (from the class progress table).
+4. Offer the **licence + parent reports** for the next term, priced per learner.
+5. Use the pilot results as the sales story for the next schools.
+
+# 4. Features that unlock school revenue
+
+## 4.1 School admin role — 🧭 Next up
+
+- **What:** a head teacher / ICT coordinator account that sees all classes at their school, all teachers, and a school-wide progress summary. Can't see other schools.
+- **Needs:** `schools` table, link classes and teachers to a school, a "school admin" view in the dashboard.
+- **Effort:** M.
+
+## 4.2 Parent reports — 🧭 Next up
+
+See 3.3. Also useful for family accounts (a weekly "what your child did" email).
+
+## 4.3 Certificates and badges — 💡 Idea
+
+- **What:** printable certificate (PDF) when a child completes a level, track, Circuit Lab, or a challenge; badges on the child's profile.
+- **Needs:** completion rules, a certificate template, a "certificates" list per child; teachers can print a whole class's certificates.
+- **Effort:** M.
+
+## 4.4 School-wide leaderboards — 💡 Idea
+
+- **What:** class and school leaderboards by stars or challenge scores, nickname only, opt-in by the school.
+- **Needs:** aggregated scores (database view/function), leaderboard page, privacy setting per class.
+- **Effort:** S–M.
+
+## 4.5 Link a class child to a parent account — 💡 Idea
+
+- **What:** a parent enters a link code from the teacher so the child's school progress continues at home (and parent reports can be sent).
+- **Needs:** link codes, consent step, merge logic.
+- **Effort:** M.
+
+# 5. Other platform ideas
+
+## 5.1 Automatic mobile money payments — 🧭 Next up
+
+- **What:** parents (or schools) pay on the site; the child is enrolled instantly — no manual step.
+- **Needs:** a payment provider that supports mobile money (e.g. Flutterwave or Pesapal); a payment page; a Supabase Edge Function that receives the payment confirmation and creates the enrollment.
+- **Effort:** M–L. **Note:** provider fees and paperwork apply.
+
+## 5.2 Online class sign-ups (term registration) — 💡 Idea
+
+- **What:** parents register a child for a term/hub online, with places available and a waiting list, instead of the contact form.
+- **Needs:** terms/sessions table, registration form, admin list, optional payment (5.1).
+- **Effort:** M.
+
+## 5.3 Shop order records — 💡 Idea
+
+- **What:** keep a record of each kit order (and its status) alongside the WhatsApp message; school bundle orders.
+- **Effort:** S–M.
+
+## 5.4 Teacher Training portal — 💡 Idea
+
+- **What:** the 10-module certification online: module pages, progress, quizzes, final certificate; admin sees who's certified.
+- **Effort:** L.
+
+## 5.5 Weekly challenges for families — 💡 Idea
+
+- **What:** a new mini-challenge each week (e.g. "land on Mars with 50% fuel left"), streaks and badges.
+- **Effort:** S–M.
+
+## 5.6 Project showcase gallery — 💡 Idea
+
+- **What:** children share photos of their builds; parent consent and admin approval before anything is shown.
+- **Risk:** children's photos — needs careful consent, no faces by default, moderation.
+- **Effort:** M.
+
+## 5.7 Online Lessons (minimaker hub 1–3) — 🧪 In the tracker
+
+- **What:** the hub lessons delivered online for enrolled families, using the Online Lessons layout already on the test page.
+- **Needs:** lesson content from the "MiniMakers Online" folder, connection to enrollments.
+- **Effort:** L (mostly content).
+
+## 5.8 More ESP32 Lab lessons — 🧪 In the tracker
+
+Fridge alarm, Wi-Fi, Sound; then move ESP32 Lab into Learn › Labs as a 10+ lab.
+
+# 6. Suggested order (as of December 2026)
+
+1. Finish testing and approving what's on the test page (paid tracks, class codes, dashboard).
+2. **School admin role** (4.1) + **parent reports** (3.3 / 4.2) — what schools will pay for.
+3. **Pilot with 2–3 schools** (3.8).
+4. **Automatic mobile money payments** (5.1).
+5. **Certificates** (4.3) and **inter-school challenge** (3.5).
+
+Revisit this order after the pilot — let real school feedback decide.
+
+# 7. Template for a new idea
+
+Copy this block into the right section:
+
+> **Idea name — 💡 Idea**
+>
+> - **What:** one or two sentences.
+> - **Who it's for / who pays:**
+> - **Why it matters:** revenue, time saved, or learning value.
+> - **Needs:** what has to be built or set up (pages, database, outside services, content).
+> - **Effort:** S / M / L
+> - **Risks / privacy:** especially anything involving children's data or photos.
+> - **Status / date:**
+
+# 8. Idea log
+
+| Date | Idea | Decision |
+|---|---|---|
+| 2026-12-15 | Document started with school revenue ideas, enabling features and platform ideas | — |
