@@ -372,6 +372,25 @@
   .acct-menu .danger { color: #b91c1c; }
   .ac-ro { background: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: .92rem; color: #334155; margin-top: 4px; word-break: break-all; }
   .ac-back { margin-bottom: 12px; }
+  .enr-badge { display: inline-block; background: #dcfce7; border: 1px solid #86efac; color: #166534; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 5px 14px; margin: 0 0 16px; }
+  .adm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .adm-stats div { background: #fff; border-radius: 14px; padding: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .adm-stats b { display: block; font-size: 1.4rem; color: #c2410c; }
+  .adm-stats span { font-size: .75rem; color: #64748b; font-weight: 700; }
+  .adm-search { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font: inherit; margin-bottom: 12px; }
+  .adm-fam { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .adm-parent b { display: block; color: #123; }
+  .adm-parent span { font-size: .8rem; color: #64748b; word-break: break-all; }
+  .adm-kid { border-top: 1px dashed #e2e8f0; margin-top: 10px; padding-top: 10px; }
+  .adm-kname span { font-size: .78rem; color: #64748b; }
+  .adm-tracks { display: grid; gap: 6px; margin-top: 8px; }
+  .adm-chip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #f8fafc; border-radius: 10px; padding: 6px 8px; font-size: .82rem; color: #475569; }
+  .adm-chip span { flex: 1; min-width: 140px; }
+  .adm-chip.main { background: #fff7ed; }
+  .adm-chip.on { background: #f0fdf4; color: #166534; font-weight: 600; }
+  .adm-chip button { background: #ff8c00; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: .78rem; font-weight: 700; }
+  .adm-chip.on button { background: #16a34a; }
+  .adm-chip button.del { background: #fee2e2; color: #b91c1c; }
   .ac-page { max-width: 560px; }
   .ac-card { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 3px 12px rgba(0,0,0,.06); margin-bottom: 14px; }
   .ac-card h3 { font-size: 1rem; color: #123; margin-bottom: 8px; }
@@ -431,63 +450,22 @@
 <script>
 /* ================= DATA ================= */
 var LESSONS = [
-  { emoji:"🤖", title:"What is a Robot?", age:"5+", level:1, video:"zBmWU-qEJBQ", track:"Mini-makers Track", color:"linear-gradient(90deg,#38bdf8,#0066cc)",
-    content:["A robot is a machine that can SENSE, THINK, and ACT! 🦾","👀 SENSE: Robots use sensors like cameras and touch buttons to see and feel the world.","🧠 THINK: A computer brain decides what to do.","🏃 ACT: Motors move wheels, arms, or legs to do the action!","You are a robot expert already — your body senses (eyes!), thinks (brain!), and acts (muscles!) the same way!"],
-    quiz:{ q:"Which part helps a robot 'think'?", options:["Its wheels","Its computer brain","Its battery"], answer:1,
-    fun:"Just like your brain tells your legs to run, a robot's computer tells its motors to spin!" } },
-  { emoji:"👁️", title:"Super Sensors", age:"7+", level:1, track:"Mega-makers Track", color:"linear-gradient(90deg,#0d9488,#0f766e)",
-    content:["Sensors are a robot's superpowers! 🦸","📷 Camera → helps robots see shapes, faces and colors.","📏 Distance (ultrasonic) sensor → works like bat echo! It bounces sound to measure how far a wall is.","🎛️ Touch sensor → feels bumps, like when you touch something hot and pull back!","🧭 Compass / gyroscope → tells the robot which way it is facing.","Robots use MANY sensors together, just like you use your eyes AND ears at the same time."],
-    quiz:{ q:"A bat-like sensor that measures distance is called…", options:["Ultrasonic sensor","Color sensor","Sound sensor"], answer:0,
-    fun:"Bats send out squeaks and listen for the echo. Ultrasonic sensors do exactly the same with sound waves!" } },
-  { emoji:"🔁", title:"Loops & Code Blocks", age:"8+", level:2, track:"Mega-makers & Sumo-makers", color:"linear-gradient(90deg,#ffb466,#ff8c00)",
-    content:["Computers follow instructions STEP BY STEP, like a recipe! 📝","A LOOP tells the computer: 'do this again and again!' 🔁","Instead of writing 'move forward' 4 times, we can say: repeat 4 [move forward].","This is how kid coders use Scratch and Blockly — colorful blocks that snap together like LEGO!","Try the Robot Coder zone to use REAL loops and drive a robot!"],
-    quiz:{ q:"How do you make code repeat 4 times the smart way?", options:["Write it 4 times","Use a repeat loop","Shout louder at the robot"], answer:1,
-    fun:"Programmers say: 'Don't Repeat Yourself!' Loops make code short, tidy and smart." } },
-  { emoji:"⚡", title:"Electricity Power!", age:"6+", level:1, track:"Mega-makers Track", color:"linear-gradient(90deg,#facc15,#f59e0b)",
-    content:["Robots need ENERGY to move. Where does it come from? Electricity! ⚡","A circuit is a loop that electricity travels around, like a race track! 🏁","Battery ⚡ → wire → motor → wire → back to battery. If the loop breaks, the robot stops!","A SWITCH is like a drawbridge on the road — open it and cars (electrons) stop!","Motors turn electricity into SPINNING motion. That's how robot wheels turn!"],
-    quiz:{ q:"What happens if you break the loop in a circuit?", options:["Electricity flows faster","Electricity stops flowing","The robot dances"], answer:1,
-    fun:"Electricity always needs a complete path from + to −. No loop, no power!" } },
-  { emoji:"⚙️", title:"Gears & Simple Machines", age:"8+", level:2, track:"Mini-makers Track", color:"linear-gradient(90deg,#4f9cf9,#123a6b)",
-    content:["Robots are built from simple machines — the same ones the ancient Egyptians used! 🏗️","⚙️ GEAR: a spiky wheel. Big gear + small gear = speed or power!","🔩 SCREW, 🪜 ramp, ⚖️ LEVER, 🔧 WHEEL & AXLE, ⚓ PULLEY.","Robotic arms use levers. Robotic grippers use gears and pulleys.","Fun fact: a bicycle is a simple machine robot you power with your legs!"],
-    quiz:{ q:"Which simple machine is a spiky wheel?", options:["A pulley","A lever","A gear"], answer:2,
-    fun:"Gears mesh like teeth! When one turns clockwise, its neighbor turns the opposite way!" } },
-  { emoji:"🏗️", title:"Think Like an Engineer", age:"9+", level:1, track:"Sumo-makers Track", color:"linear-gradient(90deg,#f472b6,#db2777)",
-    content:["Engineers solve problems with the DESIGN CYCLE: 🔁","1️⃣ ASK: What is the problem? 2️⃣ IMAGINE: brainstorm wild ideas!","3️⃣ PLAN: sketch the best idea. 4️⃣ CREATE: build it!","5️⃣ TEST: does it work? 6️⃣ IMPROVE: fix what failed and try again!","Failing is FINE — every real robot failed MANY times before it worked. Engineers say: fail, learn, improve! 💪"],
-    quiz:{ q:"What should you do after a test fails?", options:["Give up","Improve and try again","Hide the robot"], answer:1,
-    fun:"NASA's Mars rovers were tested for YEARS on Earth before launch. Failing is part of the plan!" } },
-
-  { emoji:"🧪", title:"What is STEM?", age:"5+", level:1, track:"Mini-makers Track", color:"linear-gradient(90deg,#34d399,#22c55e)",
-    content:["STEM = Science, Technology, Engineering, Math — the superpowers behind every robot! 🚀","🔬 Science asks WHY things happen. 💻 Technology builds tools that help people.","🏗️ Engineering solves problems by designing and building. 🔢 Math measures and counts it all.","Technology helps people every day: wheelchairs, hearing aids, phones, even farming tools!","Try it: invent your own robot game or build challenge — you are the engineer today!"],
-    quiz:{ q:"What does the 'E' in STEM stand for?", options:["Electricity","Engineering","Energy"], answer:1,
-    fun:"Engineers designed the water filter, the bicycle, and even your pencil. Engineering is everywhere!" } },
-  { emoji:"🎈", title:"Energy, Motion & Machines", age:"5+", level:2, track:"Mini-makers Track", color:"linear-gradient(90deg,#f472b6,#ec4899)",
-    content:["Everything that moves needs ENERGY — pushes and pulls are called FORCES! 💪","Air power is real energy: a balloon car zooms because escaping air pushes it forward!","Stored energy waits to be used — like a stretched rubber band or a wound-up spring.","Wheels reduce friction, so things roll further than they slide. That's why cars have wheels!","Wiggle bots and push cars show how energy becomes MOTION. Try racing yours with a friend!"],
-    quiz:{ q:"Why does a balloon car move forward?", options:["Magic air fairies","Air rushes out backward and pushes the car forward","The balloon gets scared and runs"], answer:1,
-    fun:"It's Newton's 3rd law: every push has an equal push back. Real rockets launch with the same rule!" } },
-  { emoji:"🏗️", title:"Strong Structures", age:"5+", level:3, track:"Mini-makers Track", color:"linear-gradient(90deg,#60a5fa,#3b82f6)",
-    content:["Engineers build with SHAPES — and the triangle is the strongest of all! 🔺","A wide, heavy base makes towers stable. That's why tall towers are wider at the bottom.","Bridges carry weight across gaps using strong shapes and support columns.","Clay and skewers can become amazing towers — if you test, fail, and improve!","Stability means not falling over. Test yours: can it survive a gentle table shake?"],
-    quiz:{ q:"Which shape makes the strongest frame?", options:["Square","Triangle","Circle"], answer:1,
-    fun:"The Eiffel Tower is made of thousands of triangles — that's why it has stood for over 130 years!" } },
-  { emoji:"🔌", title:"Electronics: Circuits & LEDs", age:"7+", level:2, track:"Mega-makers Track", color:"linear-gradient(90deg,#fbbf24,#f59e0b)",
-    content:["Electronics is about controlling electricity to do useful jobs — like lighting an LED! 💡","Every circuit needs a POWER SOURCE (battery) and a complete loop for current to flow.","INPUTS sense (a button), OUTPUTS act (a light or buzzer). Input → brain → output!","Conductors let electricity pass (metals). Insulators block it (plastic, wood, rubber).","Cardboard circuits and breadboards let you build real light-up projects safely!"],
-    quiz:{ q:"Which material lets electricity pass through it?", options:["Plastic ruler","Metal spoon","Wooden stick"], answer:1,
-    fun:"The copper inside wires is a great conductor — that's why nearly all wires use copper!" } },
-  { emoji:"👀", title:"Sensors & Smart Systems", age:"7+", level:2, track:"Mega-makers Track", color:"linear-gradient(90deg,#2dd4bf,#0d9488)",
-    content:["A SMART SYSTEM senses something, then reacts automatically — no human needed! 🤖","Robots 'see' with sensors: touch (a bump), light (bright/dark), and distance (how far).","Obstacle detection: a distance sensor tells the robot 'wall ahead!' so it can turn away.","It works like IF-THEN thinking: IF something is close, THEN turn. Sensors + rules = automation!","Automatic doors and street lights use the same idea: sense → decide → act."],
-    quiz:{ q:"How does an automatic door 'know' to open?", options:["It hears your voice","A sensor detects you approaching","It opens every 5 seconds"], answer:1,
-    fun:"Self-driving cars use dozens of sensors doing exactly this — millions of IF-THEN decisions every second!" } },
-  { emoji:"💻", title:"Coding & Computational Thinking", age:"8+", level:3, track:"Mega-makers & Sumo-makers", color:"linear-gradient(90deg,#818cf8,#6366f1)",
-    content:["An ALGORITHM is a step-by-step recipe for a computer. Computers follow it exactly! 📝","SEQUENCING matters: brush teeth → apply paste is very different from paste → brush!","EVENTS make programs interactive: 'when flag clicked' or 'when space key pressed'.","Scratch lets you snap colorful blocks together to move sprites and build games.","When code doesn't work, you DEBUG it — read carefully, find the bug, fix it, test again!"],
-    quiz:{ q:"Finding and fixing an error in your code is called…", options:["Debugging","Deleting","Doodling"], answer:0,
-    fun:"In 1947, engineers found a real moth stuck in a computer — they taped it in the logbook and called it a 'bug'!" } },
-  { emoji:"🤖", title:"Robotics & Automation", age:"10+", level:2, track:"Sumo-makers Track", color:"linear-gradient(90deg,#f97316,#ea580c)",
-    content:["A TRUE robot combines SENSORS (sense) + a BRAIN (decide) + ACTUATORS (act) in one system!","Motors are actuators — they turn electricity into spinning wheels and moving arms.","AUTOMATION means machines do repetitive jobs by themselves: sorting, packing, welding.","Sumo robots use distance sensors to FIND an opponent and motors to PUSH it out of the ring! 🥋","Build a simple robotic system: a touch sensor that stops the motor the moment it bumps a wall."],
-    quiz:{ q:"What makes a machine a TRUE robot?", options:["Sensors + brain + actuators working together","It looks like a human","It just has wheels"], answer:0,
-    fun:"Car factory arms repeat their exact movement thousands of times a day — automation at work!" } },
-  { emoji:"🎨", title:"Invent & Innovate", age:"10+", level:3, track:"Sumo-makers Track", color:"linear-gradient(90deg,#c084fc,#a855f7)",
-    content:["Inventors start with a PROBLEM, not a product: what annoys people? What could be easier?","Innovation = taking an idea, prototyping it fast, testing it, and improving it again and again.","Great inventions come from TEAMS — sharing ideas, dividing jobs, building together.","Every project ends with a SHOWCASE: present your build, explain your choices, celebrate! 🎤","Your first version should be rough and quick. Real inventors call this a MVP — Minimum Viable Product!"],
-    quiz:{ q:"What is the best FIRST step when inventing something new?", options:["Buy the most expensive parts","Ask what problem you are solving","Keep the idea secret"], answer:1,
-    fun:"The Wright brothers built a wind tunnel out of a box to test 200+ wing shapes before their first flight!" } }
+  // Level 1 lessons are free and fully in this file. Level 2–3 (premium) lessons are only listed here (title etc.);
+  // their content lives in the Supabase "lessons" table and is sent only to enrolled children (see guide 9B).
+  {"emoji":"🤖","title":"What is a Robot?","age":"5+","level":1,"video":"zBmWU-qEJBQ","track":"Mini-makers Track","color":"linear-gradient(90deg,#38bdf8,#0066cc)","content":["A robot is a machine that can SENSE, THINK, and ACT! 🦾","👀 SENSE: Robots use sensors like cameras and touch buttons to see and feel the world.","🧠 THINK: A computer brain decides what to do.","🏃 ACT: Motors move wheels, arms, or legs to do the action!","You are a robot expert already — your body senses (eyes!), thinks (brain!), and acts (muscles!) the same way!"],"quiz":{"q":"Which part helps a robot 'think'?","options":["Its wheels","Its computer brain","Its battery"],"answer":1,"fun":"Just like your brain tells your legs to run, a robot's computer tells its motors to spin!"}},
+  {"emoji":"👁️","title":"Super Sensors","age":"7+","level":1,"track":"Mega-makers Track","color":"linear-gradient(90deg,#0d9488,#0f766e)","content":["Sensors are a robot's superpowers! 🦸","📷 Camera → helps robots see shapes, faces and colors.","📏 Distance (ultrasonic) sensor → works like bat echo! It bounces sound to measure how far a wall is.","🎛️ Touch sensor → feels bumps, like when you touch something hot and pull back!","🧭 Compass / gyroscope → tells the robot which way it is facing.","Robots use MANY sensors together, just like you use your eyes AND ears at the same time."],"quiz":{"q":"A bat-like sensor that measures distance is called…","options":["Ultrasonic sensor","Color sensor","Sound sensor"],"answer":0,"fun":"Bats send out squeaks and listen for the echo. Ultrasonic sensors do exactly the same with sound waves!"}},
+  {"emoji":"🔁","title":"Loops & Code Blocks","age":"8+","level":2,"track":"Mega-makers & Sumo-makers","color":"linear-gradient(90deg,#ffb466,#ff8c00)","pid":"mega-loops-and-code-blocks"},
+  {"emoji":"⚡","title":"Electricity Power!","age":"6+","level":1,"track":"Mega-makers Track","color":"linear-gradient(90deg,#facc15,#f59e0b)","content":["Robots need ENERGY to move. Where does it come from? Electricity! ⚡","A circuit is a loop that electricity travels around, like a race track! 🏁","Battery ⚡ → wire → motor → wire → back to battery. If the loop breaks, the robot stops!","A SWITCH is like a drawbridge on the road — open it and cars (electrons) stop!","Motors turn electricity into SPINNING motion. That's how robot wheels turn!"],"quiz":{"q":"What happens if you break the loop in a circuit?","options":["Electricity flows faster","Electricity stops flowing","The robot dances"],"answer":1,"fun":"Electricity always needs a complete path from + to −. No loop, no power!"}},
+  {"emoji":"⚙️","title":"Gears & Simple Machines","age":"8+","level":2,"track":"Mini-makers Track","color":"linear-gradient(90deg,#4f9cf9,#123a6b)","pid":"mini-gears-and-simple-machines"},
+  {"emoji":"🏗️","title":"Think Like an Engineer","age":"9+","level":1,"track":"Sumo-makers Track","color":"linear-gradient(90deg,#f472b6,#db2777)","content":["Engineers solve problems with the DESIGN CYCLE: 🔁","1️⃣ ASK: What is the problem? 2️⃣ IMAGINE: brainstorm wild ideas!","3️⃣ PLAN: sketch the best idea. 4️⃣ CREATE: build it!","5️⃣ TEST: does it work? 6️⃣ IMPROVE: fix what failed and try again!","Failing is FINE — every real robot failed MANY times before it worked. Engineers say: fail, learn, improve! 💪"],"quiz":{"q":"What should you do after a test fails?","options":["Give up","Improve and try again","Hide the robot"],"answer":1,"fun":"NASA's Mars rovers were tested for YEARS on Earth before launch. Failing is part of the plan!"}},
+  {"emoji":"🧪","title":"What is STEM?","age":"5+","level":1,"track":"Mini-makers Track","color":"linear-gradient(90deg,#34d399,#22c55e)","content":["STEM = Science, Technology, Engineering, Math — the superpowers behind every robot! 🚀","🔬 Science asks WHY things happen. 💻 Technology builds tools that help people.","🏗️ Engineering solves problems by designing and building. 🔢 Math measures and counts it all.","Technology helps people every day: wheelchairs, hearing aids, phones, even farming tools!","Try it: invent your own robot game or build challenge — you are the engineer today!"],"quiz":{"q":"What does the 'E' in STEM stand for?","options":["Electricity","Engineering","Energy"],"answer":1,"fun":"Engineers designed the water filter, the bicycle, and even your pencil. Engineering is everywhere!"}},
+  {"emoji":"🎈","title":"Energy, Motion & Machines","age":"5+","level":2,"track":"Mini-makers Track","color":"linear-gradient(90deg,#f472b6,#ec4899)","pid":"mini-energy-motion-and-machines"},
+  {"emoji":"🏗️","title":"Strong Structures","age":"5+","level":3,"track":"Mini-makers Track","color":"linear-gradient(90deg,#60a5fa,#3b82f6)","pid":"mini-strong-structures"},
+  {"emoji":"🔌","title":"Electronics: Circuits & LEDs","age":"7+","level":2,"track":"Mega-makers Track","color":"linear-gradient(90deg,#fbbf24,#f59e0b)","pid":"mega-electronics-circuits-and-leds"},
+  {"emoji":"👀","title":"Sensors & Smart Systems","age":"7+","level":2,"track":"Mega-makers Track","color":"linear-gradient(90deg,#2dd4bf,#0d9488)","pid":"mega-sensors-and-smart-systems"},
+  {"emoji":"💻","title":"Coding & Computational Thinking","age":"8+","level":3,"track":"Mega-makers & Sumo-makers","color":"linear-gradient(90deg,#818cf8,#6366f1)","pid":"mega-coding-and-computational-thinking"},
+  {"emoji":"🤖","title":"Robotics & Automation","age":"10+","level":2,"track":"Sumo-makers Track","color":"linear-gradient(90deg,#f97316,#ea580c)","pid":"sumo-robotics-and-automation"},
+  {"emoji":"🎨","title":"Invent & Innovate","age":"10+","level":3,"track":"Sumo-makers Track","color":"linear-gradient(90deg,#c084fc,#a855f7)","pid":"sumo-invent-and-innovate"}
 ];
 
 var CHALLENGES = [
@@ -583,7 +561,7 @@ function renderLearn(){
       var freeCount = LESSONS.filter(function(l){ return trackIdOf(l)===t.id && l.level===1; }).length;
       html += '<button class="card '+t.grad+'" data-track="'+t.id+'"><div class="big">'+t.emoji+'</div>'
         + '<h3>'+t.name+'</h3><p><b>'+t.ages+'</b> — '+t.desc+'</p>'
-        + '<span class="go">'+freeCount+' free lessons · '+count+' total →</span></button>';
+        + '<span class="go">'+(trackUnlocked(t.id) ? '✅ Enrolled · all '+count+' lessons →' : freeCount+' free lessons · '+count+' total →')+'</span></button>';
     });
     var labMissions = (typeof L !== "undefined" && L.done) ? Object.keys(L.done).length : 0;
     html += '</div><h2 class="page-title" style="margin-top:22px">🔬 Labs</h2>'
@@ -610,20 +588,22 @@ function renderLearn(){
   var html = '<div class="page"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">'
     + '<h2 class="page-title">'+track.emoji+' '+track.name+'</h2>'
     + '<button class="btn-primary" id="back-tracks" style="background:#123a6b">← All tracks</button></div>'
-    + '<p class="page-sub">'+track.ages+' — '+track.desc+'</p>';
+    + '<p class="page-sub">'+track.ages+' — '+track.desc+'</p>'
+    + (trackUnlocked(S.track) ? '<div class="enr-badge">✅ '+acEsc(AC.child.nickname)+' is enrolled in '+track.name+' until '+acDate(AC.enr[S.track])+'</div>' : '');
   LEVELS.forEach(function(L){
     var lvlLessons = trackLessons.filter(function(o){ return o.l.level===L.n; });
     html += '<div style="margin-bottom:22px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">'
       + '<span style="font-size:1.5rem">'+L.emoji+'</span><h3 style="font-weight:800;font-size:1.05rem;color:#123">'+L.name+'</h3>'
       + (L.free ? '<span style="background:#dcfce7;border:1px solid #4ade80;color:#166534;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">FREE</span>'
-                : '<span style="background:#fff3e0;border:1px solid #ffb466;color:#92400e;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">🔒 PREMIUM</span>')
+                : (trackUnlocked(S.track) ? '<span style="background:#dcfce7;border:1px solid #4ade80;color:#166534;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">✅ UNLOCKED</span>'
+                : '<span style="background:#fff3e0;border:1px solid #ffb466;color:#92400e;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">🔒 PREMIUM</span>'))
       + '<span style="color:#888;font-size:.75rem;font-weight:600">'+L.desc+'</span></div>';
-    if (!L.free && !S.unlocked){
+    if (!L.free && !trackUnlocked(S.track)){
       html += '<div class="lesson-card" style="padding:20px;text-align:center">'
         + '<div style="font-size:2.6rem;margin-bottom:6px">🔒</div>'
         + '<p style="font-weight:800;color:#123;margin-bottom:4px">Unlock Level '+L.n+' lessons</p>'
         + '<p style="color:#666;font-size:.85rem;margin-bottom:14px">'+lvlLessons.length+' exciting lessons: '+lvlLessons.map(function(o){ return o.l.title; }).join(" · ")+'</p>'
-        + '<a href="/#contact" class="btn-primary" style="text-decoration:none;display:inline-block">Enroll to unlock →</a></div>';
+        + enrLockHtml(track) + '</div>';
     } else {
       html += '<div class="lesson-pills">';
       lvlLessons.forEach(function(o){
@@ -635,7 +615,14 @@ function renderLearn(){
     html += '</div>';
   });
   var l = trackLessons[S.lesson] ? trackLessons[S.lesson].l : trackLessons[0].l;
-  if (l && (!l.level || l.level===1 || S.unlocked)){
+  var premLoading = false;
+  if (l && l.pid && trackUnlocked(S.track)){
+    if (AC.prem[l.pid]) l = AC.prem[l.pid];
+    else { premLoading = true; acFetchPremium(S.track); }
+  }
+  if (premLoading){
+    html += '<div class="lesson-card" style="padding:28px;text-align:center"><div style="font-size:2.4rem">⏳</div><p style="font-weight:800;color:#123;margin-top:6px">Loading your lesson…</p></div>';
+  } else if (l && (!l.level || l.level===1 || trackUnlocked(S.track))){
     html += '<div class="lesson-card"><div class="lesson-head" style="background:'+l.color+'">'
     + '<div class="big">'+l.emoji+'</div><h3>'+l.title+'</h3><span class="age-tag">Ages '+l.age+'</span>'+(l.track?' <span class="age-tag">🚩 '+l.track+'</span>':'')+(l.video?'<span class="video-badge">▶ VIDEO</span>':'')+'</div>'
     + '<div class="lesson-body">';
@@ -659,11 +646,12 @@ function renderLearn(){
     html += '<div class="lesson-card" style="padding:24px;text-align:center"><div style="font-size:2.6rem">🔒</div>'
       + '<p style="font-weight:800;color:#123;margin-top:6px">This is a premium lesson</p>'
       + '<p style="color:#666;font-size:.85rem;margin:6px 0 14px">Enroll in the '+track.name+' program to unlock Level '+l.level+'!</p>'
-      + '<a href="/#contact" class="btn-primary" style="text-decoration:none;display:inline-block">Enroll to unlock →</a></div>';
+      + enrLockHtml(track) + '</div>';
   }
   html += '</div>';
   var app = el("app"); app.innerHTML = html;
   el("back-tracks").onclick = function(){ S.track = null; S.picked = null; render(); };
+  app.querySelectorAll("[data-acgo]").forEach(function(b){ b.onclick = function(){ acGo(b.getAttribute("data-acgo")); }; });
   app.querySelectorAll("[data-l]").forEach(function(b){
     b.onclick = function(){ S.lesson = +b.getAttribute("data-l"); S.picked = null; render(); };
   });
@@ -675,12 +663,12 @@ function renderLearn(){
       render();
     };
   });
-  el("next-lesson").onclick = function(){
+  var nlb = el("next-lesson"); if (nlb) nlb.onclick = function(){
     S.picked = null;
     var n = (S.lesson+1)%trackLessons.length;
     // skip paid lessons unless unlocked
     var guard = 0;
-    while (!S.unlocked && trackLessons[n].l.level !== 1 && guard < trackLessons.length){ n = (n+1)%trackLessons.length; guard++; }
+    while (!trackUnlocked(S.track) && trackLessons[n].l.level !== 1 && guard < trackLessons.length){ n = (n+1)%trackLessons.length; guard++; }
     S.lesson = n; render();
   };
 }
@@ -3472,6 +3460,17 @@ var BUILDS = [
       { t:"Check on phone and PC", d:true },
       { t:"Copy to live learn/index.html", d:true }
     ] },
+  { id:"paid-tracks", title:"💳 Paid tracks (enrollments)", where:"Learn tab + 🛠️ Enrollments admin page (this page)", link:"#learn", status:"Testing", started:"2026-12-15",
+    notes:"Each child is enrolled in one track for a year. Premium lesson content now lives only in Supabase and is sent only to enrolled children. Admin page to enroll / extend / remove.",
+    checks:[
+      { t:"Database: enrollments, lessons, admins + access rules (13 checks passed)", d:true },
+      { t:"Premium lesson content moved out of the page into Supabase", d:true },
+      { t:"Lessons unlock for an enrolled child, with 'enrolled until' badge", d:true },
+      { t:"Admin Enrollments page: enroll (with payment ref), +1 year, remove, search", d:true },
+      { t:"Try it: enroll your own child from the admin page and open a Level 2 lesson", d:false },
+      { t:"Copy to live learn/index.html (also removes premium text from the live page)", d:false },
+      { t:"Later: automatic enrollment after mobile money payment", d:false }
+    ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
     checks:[
@@ -3595,7 +3594,7 @@ var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
 var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
 var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
-var AC = { sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
+var AC = { enr:{}, prem:{}, premLoading:{}, isAdmin:false, adm:null, admQ:"", sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
 
 function acGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function acSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -3634,7 +3633,7 @@ function acPill(){
   if (!el("acct-menu").hidden) acMenuRender();
 }
 function acParentName(){ return (AC.user && AC.user.user_metadata && AC.user.user_metadata.display_name) || (AC.user ? AC.user.email : ""); }
-function acGo(view){ acMenuClose(); S.tab = "account"; AC.view = view; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); }
+function acGo(view){ acMenuClose(); if (view === "admin") AC.adm = null; S.tab = "account"; AC.view = view; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); }
 async function acSignOut(){
   acMenuClose(); await acPush(); if (AC.sb) await AC.sb.auth.signOut();
   acClearLocal("👋 Signed out. This device is back to guest mode.");
@@ -3651,6 +3650,7 @@ function acMenuRender(){
       + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
       + '<button data-acm="details">⚙️ Account details</button>'
       + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
+      + (AC.isAdmin ? '<button data-acm="admin">🛠️ Enrollments <span class="ac-small">· admin</span></button>' : '')
       + '<div class="sep"></div><button data-acm="signout" class="danger">🚪 Sign out</button>';
   }
   m.innerHTML = h;
@@ -3674,6 +3674,111 @@ async function acLoadKids(){
     else if (AC.child){ var k = AC.kids.filter(function(k){ return k.id === AC.child.id; })[0]; AC.child = { id:k.id, nickname:k.nickname, avatar:k.avatar, age_group:k.age_group }; acSaveState(); }
   }
   acPill(); if (S.tab === "account") renderAccount();
+  acLoadEnrollments();
+  var ad = await AC.sb.rpc("is_admin"); AC.isAdmin = !ad.error && ad.data === true;
+}
+
+/* ---- Paid tracks: a child's enrollments (one track, valid for a year) ---- */
+function trackUnlocked(t){ return !!(AC.enr && AC.enr[t]); }
+function acDate(d){ return new Date(d).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }); }
+async function acLoadEnrollments(){
+  var had = JSON.stringify(AC.enr); AC.enr = {};
+  if (AC.sb && AC.user && AC.child){
+    var now = new Date().toISOString();
+    var r = await AC.sb.from("enrollments").select("track,starts_at,ends_at").eq("child_id", AC.child.id).lte("starts_at", now).gt("ends_at", now);
+    if (!r.error) r.data.forEach(function(e){ if (!AC.enr[e.track] || e.ends_at > AC.enr[e.track]) AC.enr[e.track] = e.ends_at; });
+  }
+  if (JSON.stringify(AC.enr) !== had && S.tab === "learn") render();
+}
+async function acFetchPremium(track){
+  if (!AC.sb || !AC.child || AC.premLoading[track]) return;
+  AC.premLoading[track] = true;
+  var r = await AC.sb.rpc("premium_lessons", { p_child: AC.child.id, p_track: track });
+  AC.premLoading[track] = false;
+  if (r.error){ acToast("Couldn't load the lesson — check your internet and try again."); return; }
+  r.data.forEach(function(row){ AC.prem[row.id] = row.data; });
+  if (!r.data.length) AC.enr[track] = null;   // enrollment no longer valid
+  if (S.tab === "learn") render();
+}
+function enrLockHtml(track){
+  var b = 'class="btn-primary" style="text-decoration:none;display:inline-block;border:none;cursor:pointer;margin:4px"';
+  if (!AC.user) return '<a href="/#contact" '+b+'>Enroll to unlock →</a><br><button '+b.replace('btn-primary"','btn-primary" ').replace('style="','style="background:#123a6b;')+' data-acgo="signin">Already enrolled? Sign in</button>';
+  if (!AC.child) return '<button '+b+' data-acgo="family">Choose who is playing →</button>';
+  return '<p style="color:#666;font-size:.82rem;margin:0 0 10px">'+acEsc(AC.child.nickname)+' isn\'t enrolled in '+acEsc(track.name)+' yet. Once you\'ve paid, we unlock the whole track for a year.</p><a href="/#contact" '+b+'>Enroll '+acEsc(AC.child.nickname)+' →</a>';
+}
+
+/* ---- Admin: manage enrollments (MiniMakers staff only; the database enforces this) ---- */
+var TRACK_NAMES = { mini:"Mini-makers", mega:"Mega-makers", sumo:"Sumo-makers" };
+async function acAdminLoad(){
+  var p = await AC.sb.from("profiles").select("id,display_name,email,created_at").order("created_at", { ascending:false });
+  var k = await AC.sb.from("children").select("id,parent_id,nickname,age_group,avatar,created_at").order("created_at");
+  var e = await AC.sb.from("enrollments").select("id,child_id,track,starts_at,ends_at,note,created_at").order("ends_at", { ascending:false });
+  if (p.error || k.error || e.error){ AC.adm = { err: (p.error || k.error || e.error).message }; }
+  else AC.adm = { profiles:p.data, kids:k.data, enr:e.data };
+  if (S.tab === "account" && AC.view === "admin") renderAccount();
+}
+function acAdminHtml(){
+  var h = '<button class="back-btn ac-back" data-acv="family">← My family</button><h2 class="page-title">🛠️ Enrollments</h2>'
+    + '<p class="page-sub">When a parent pays for a child, enroll that child in their track. It unlocks Level 2–3 lessons for one year.</p><div id="ac-status">'+acStatusHtml()+'</div>';
+  if (!AC.adm) return h + '<p class="ac-small">Loading families…</p>';
+  if (AC.adm.err) return h + '<div class="ac-err">⚠️ '+acEsc(AC.adm.err)+'</div>';
+  var now = new Date().toISOString(), A = AC.adm;
+  var active = A.enr.filter(function(e){ return e.starts_at <= now && e.ends_at > now; });
+  h += '<div class="adm-stats"><div><b>'+A.profiles.length+'</b><span>families</span></div><div><b>'+A.kids.length+'</b><span>children</span></div><div><b>'+active.length+'</b><span>active enrollments</span></div></div>'
+    + '<input class="adm-search" id="adm-q" placeholder="🔎 Search parent name, email or child nickname" value="'+acEsc(AC.admQ)+'">';
+  var q = AC.admQ.trim().toLowerCase(), shown = 0;
+  A.profiles.forEach(function(p){
+    var kids = A.kids.filter(function(c){ return c.parent_id === p.id; });
+    var hay = ((p.display_name||"") + " " + (p.email||"") + " " + kids.map(function(c){ return c.nickname; }).join(" ")).toLowerCase();
+    if (q && hay.indexOf(q) < 0) return;
+    shown++;
+    h += '<div class="adm-fam"><div class="adm-parent"><b>'+acEsc(p.display_name || "(no name)")+'</b><span>'+acEsc(p.email || "")+'</span></div>';
+    if (!kids.length) h += '<p class="ac-small">No children added yet.</p>';
+    kids.forEach(function(c){
+      h += '<div class="adm-kid"><div class="adm-kname">'+acEsc(c.avatar)+' <b>'+acEsc(c.nickname)+'</b> <span>'+AGE_GROUPS[c.age_group]+'</span></div><div class="adm-tracks">';
+      ["mini","mega","sumo"].forEach(function(t){
+        var es = A.enr.filter(function(e){ return e.child_id === c.id && e.track === t; });
+        var cur = es.filter(function(e){ return e.starts_at <= now && e.ends_at > now; })[0];
+        var past = es.filter(function(e){ return e.ends_at <= now; })[0];
+        if (cur){
+          h += '<div class="adm-chip on"><span>✅ '+TRACK_NAMES[t]+' until '+acDate(cur.ends_at)+(cur.note ? ' · <i>'+acEsc(cur.note)+'</i>' : '')+'</span>'
+            + '<button data-admx="'+cur.id+'">+1 year</button><button data-admdel="'+cur.id+'" class="del">Remove</button></div>';
+        } else {
+          h += '<div class="adm-chip'+(t === c.age_group ? ' main' : '')+'"><span>'+(past ? '⌛ '+TRACK_NAMES[t]+' ended '+acDate(past.ends_at) : TRACK_NAMES[t])+'</span>'
+            + '<button data-admadd="'+c.id+'|'+t+'">'+(past ? 'Renew 1 year' : 'Enroll 1 year')+'</button></div>';
+        }
+      });
+      h += '</div></div>';
+    });
+    h += '</div>';
+  });
+  if (!shown) h += '<p class="ac-small">No families match “'+acEsc(AC.admQ)+'”.</p>';
+  return h;
+}
+function acAdminWire(){
+  var q = el("adm-q"); if (q){ q.oninput = function(){ AC.admQ = q.value; var pos = q.selectionStart; renderAccount(); var n = el("adm-q"); n.focus(); n.setSelectionRange(pos, pos); }; }
+  document.querySelectorAll("[data-admadd]").forEach(function(b){ b.onclick = async function(){
+    var parts = b.getAttribute("data-admadd").split("|"), c = AC.adm.kids.filter(function(k){ return k.id === parts[0]; })[0];
+    var note = prompt("Enroll " + c.nickname + " in " + TRACK_NAMES[parts[1]] + " for 1 year.\n\nPayment reference (optional, e.g. mobile money transaction ID):", "");
+    if (note === null) return;
+    var r = await AC.sb.from("enrollments").insert({ child_id: parts[0], track: parts[1], note: note.trim().slice(0, 200) || null });
+    if (r.error) acStatus("", "Couldn't enroll: " + r.error.message); else acStatus("✔ " + c.nickname + " is enrolled in " + TRACK_NAMES[parts[1]] + " for a year.");
+    acAdminLoad(); acLoadEnrollments();
+  }; });
+  document.querySelectorAll("[data-admx]").forEach(function(b){ b.onclick = async function(){
+    var e = AC.adm.enr.filter(function(x){ return x.id === b.getAttribute("data-admx"); })[0];
+    var base = new Date(Math.max(new Date(e.ends_at).getTime(), Date.now())); base.setFullYear(base.getFullYear() + 1);
+    if (!confirm("Extend to " + acDate(base) + "?")) return;
+    var r = await AC.sb.from("enrollments").update({ ends_at: base.toISOString() }).eq("id", e.id);
+    if (r.error) acStatus("", "Couldn't extend: " + r.error.message); else acStatus("✔ Extended to " + acDate(base) + ".");
+    acAdminLoad(); acLoadEnrollments();
+  }; });
+  document.querySelectorAll("[data-admdel]").forEach(function(b){ b.onclick = async function(){
+    if (!confirm("Remove this enrollment? The child will lose access to the paid lessons straight away.")) return;
+    var r = await AC.sb.from("enrollments").delete().eq("id", b.getAttribute("data-admdel"));
+    if (r.error) acStatus("", "Couldn't remove: " + r.error.message); else acStatus("Enrollment removed.");
+    acAdminLoad(); acLoadEnrollments();
+  }; });
 }
 
 // Upload any progress that changed since the last sync
@@ -3761,6 +3866,9 @@ function renderAccount(){
     }
     h += '<div id="ac-status">'+acStatusHtml()+'</div></div>'
       + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
+  } else if (AC.view === "admin" && AC.isAdmin){
+    h += acAdminHtml() + '</div>';
+    if (!AC.adm) setTimeout(acAdminLoad, 0);
   } else if (AC.view === "details"){
     var since = AC.user.created_at ? new Date(AC.user.created_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" }) : "";
     var del = "mailto:minimakersug@gmail.com?subject=" + encodeURIComponent("Delete my MiniMakers family account") + "&body=" + encodeURIComponent("Please delete my MiniMakers family account and all my children's profiles and progress.\n\nAccount email: " + AC.user.email);
@@ -3808,6 +3916,7 @@ function renderAccount(){
     acStatus(k.nickname + " was removed."); acLoadKids();
   }; });
   var so2 = el("ac-signout2"); if (so2) so2.onclick = acSignOut;
+  if (AC.view === "admin") acAdminWire();
   var nf = el("ac-nameform"); if (nf) nf.onsubmit = async function(e){
     e.preventDefault(); var n = el("ac-dname").value.trim(); if (!n) return;
     var r = await AC.sb.auth.updateUser({ data: { display_name: n } });

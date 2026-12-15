@@ -237,7 +237,7 @@ The orange **"Coming soon"** banner at the very top is `id="devBanner"` in the H
 
 **To add a lesson:** copy an existing lesson entry, change the fields, keep the comma between entries. It appears automatically in the right track and level. The counts on the track cards ("2 free lessons · 5 total") update themselves.
 
-There is currently no real unlock for premium lessons — `S.unlocked` is always false. Real unlocking will need logins (a backend).
+On the test page premium lessons unlock per child through enrollments (section 9B). The live page still has the old lock (`S.unlocked` is always false) and still contains the premium text until 9B is copied to it.
 
 ## 6.4 Labs section and Circuit Lab
 
@@ -457,6 +457,56 @@ Code block "ACCOUNTS" in both `learn/index.html` and `learn/test.html` (keep the
 
 Follow the **👤 Family accounts** build in the Builds tracker. In short: Site URL + Redirect URLs set, tested by the owner on phone and PC, custom SMTP connected, a short privacy notice for parents, Pro plan, then copy the ACCOUNTS code, CSS, the header button, the `<script>` tag for the library, the `account` route and `#account` hash into `learn/index.html`.
 
+# 9B. Paid tracks — enrollments and premium lessons (test page; live page still uses the old lock)
+
+**The rule:** payment is **per child**, and one payment unlocks **one track** (Mini-makers, Mega-makers or Sumo-makers) **for one year**. Level 1 lessons stay free for everyone.
+
+## 9B.1 How it is protected
+
+- Premium (Level 2–3) lesson **content is not in the page**. In `learn/test.html` the `LESSONS` list only has their title, emoji, level, colour and a `pid` (lesson id). The text, video and quiz live in the Supabase **`lessons`** table.
+- The page gets premium lessons only by calling the database function **`premium_lessons(child, track)`**. It returns lessons only if the signed-in parent owns that child **and** the child has an enrollment for that track that is valid right now. Otherwise it returns nothing — viewing the page source or calling the database directly doesn't help.
+- Nobody except admins can read the `lessons` table directly, or create/change enrollments. These rules were tested: a paid child gets their track; a sibling, another family, an expired enrollment, a parent trying to enroll or extend themselves, or trying to make themselves admin — all blocked.
+
+## 9B.2 Database tables
+
+| Table | One row per | Columns |
+|---|---|---|
+| `enrollments` | paid child + track | `child_id`, `track` (`mini`/`mega`/`sumo`), `starts_at`, `ends_at` (default 1 year later), `note` (e.g. mobile money reference), `created_by`, `created_at` |
+| `lessons` | premium lesson | `id` (e.g. `mega-loops-and-code-blocks`), `track`, `level` (2–3), `sort`, `data` (the whole lesson: emoji, title, age, track, color, video, content, quiz) |
+| `admins` | MiniMakers staff login | `user_id`. Currently: minimakersug@gmail.com and sbethwell@gmail.com |
+
+`profiles` now also has `email` (copied from the login automatically) so admins can find families. Parents can only change their own `display_name`.
+
+Migration: `enrollments_lessons_admins`.
+
+## 9B.3 Enrolling a child (the everyday job)
+
+1. The parent pays (e.g. mobile money) and tells you their email and child's nickname. The parent must already have an account and have added the child.
+2. Sign in on Play & Learn with an admin account › account menu › **🛠️ Enrollments**.
+3. Search for the parent's name, email or child's nickname.
+4. On the child's track (the one matching their age group is highlighted) press **Enroll 1 year** and type the payment reference.
+5. The child's Level 2–3 lessons unlock immediately (the parent may need to refresh). The Learn page shows "✅ *Nickname* is enrolled in … until *date*".
+
+Other buttons: **+1 year** (extends from the current end date, or from today if already ended), **Remove** (locks immediately), **Renew 1 year** (for an ended enrollment). Expired enrollments lock automatically — nothing to do.
+
+You can also manage enrollments in Supabase › Table Editor › `enrollments`.
+
+**Adding another admin:** in Supabase › SQL Editor run `insert into public.admins (user_id) select id from auth.users where email = 'their@email';`. Remove with `delete from public.admins where user_id = (select id from auth.users where email = 'their@email');`. Admins can see every family's name, email and children — only give it to staff who need it.
+
+## 9B.4 Adding or editing a premium lesson
+
+1. In Supabase › Table Editor › `lessons`, add a row (or edit `data` of an existing one). `id`: lowercase words with dashes; `track`; `level` 2 or 3; `sort` (order); `data`: the lesson in the same shape as a free lesson in `LESSONS` (6.3).
+2. In `learn/test.html` and `learn/index.html`, add a stub line to `LESSONS` with the same `emoji`, `title`, `age`, `level`, `track`, `color` and `"pid": "<the id>"` (no content). This is what shows the lesson's name in the list.
+3. Never put premium lesson text back into the page files.
+
+## 9B.5 In the page
+
+Code: in the ACCOUNTS block — `trackUnlocked(track)`, `acLoadEnrollments()` (runs after sign-in and after admin changes), `acFetchPremium(track)` (loads and caches the active child's premium lessons), `enrLockHtml()` (the lock message: guests → "Enroll / Already enrolled? Sign in"; no child chosen → "Choose who is playing"; child not enrolled → "Enroll *Nickname*"), and the admin page (`acAdminLoad`, `acAdminHtml`, `acAdminWire`). In `renderLearn()` the old `S.unlocked` checks are replaced with `trackUnlocked(S.track)`.
+
+## 9B.6 Later: automatic enrollment
+
+When a mobile money payment provider is added, a Supabase Edge Function receiving the provider's payment confirmation will insert the `enrollments` row itself, so no manual step is needed.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -525,6 +575,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Test page: paid tracks — enrollments (per child, per track, 1 year), premium lessons moved into Supabase, admin Enrollments page; new tables enrollments/lessons/admins | `learn/test.html`, Supabase migration `enrollments_lessons_admins` |
 | 2026-12-15 | Account drop-down menu and Account details page went live | `learn/index.html` |
 | 2026-12-15 | Test page: account icon drop-down menu (Account details, My family, Sign out) and new Account details page | `learn/test.html` |
 | 2026-12-15 | Family accounts went live on the Play & Learn page (👤 Sign in button, Family account page, cloud progress) | `learn/index.html`, `learn/test.html` |
