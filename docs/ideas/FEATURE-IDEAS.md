@@ -143,6 +143,13 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 - **What:** parents (or schools) pay on the site; the child is enrolled instantly — no manual step.
 - **Needs:** a payment provider that supports mobile money (e.g. Flutterwave or Pesapal); a payment page; a Supabase Edge Function that receives the payment confirmation and creates the enrollment.
 - **Effort:** M–L. **Note:** provider fees and paperwork apply.
+- **Candidate provider — Nylon Pay** (nylonpay.com, by Nile Squad), found Dec 2026:
+  - MTN MoMo + Airtel Money in Uganda (cards and bank too); customer approves a USSD prompt; signed webhooks; sandbox for testing; ready-made **payment links** that need no code.
+  - Fees (Uganda): 3% per mobile money collection; payout to MoMo 1,500 UGX below 50K, then 3% / 2% / 1.5% by amount; bank payout 1% (min 5,000 UGX). No monthly fee listed.
+  - **Level 1 (no company registration mentioned):** national ID, a phone number in your name, product/business description; approval in about 1–2 business days; **10M UGX/month** limit.
+  - **Level 2 (100M UGX/month):** needs a Certificate of Incorporation, trading licence, memorandum, director ID, bank proof and 3 months of statements.
+  - To check first: their licensed partner / Bank of Uganda status, written confirmation that an individual can use Level 1, and compare fees with Pesapal / Flutterwave.
+  - Fit with our setup: a Supabase Edge Function holds the secret key and starts the payment; the webhook creates the `enrollments` row automatically. Add Nylon Pay to the Privacy Notice's provider list when it goes live.
 
 ## 5.2 Online class sign-ups (term registration) — 💡 Idea
 
@@ -209,4 +216,5 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-15 | Added Nylon Pay as a candidate for automatic mobile money payments (5.1) — can start without business registration at Level 1 | — |
 | 2026-12-15 | Document started with school revenue ideas, enabling features and platform ideas | — |
