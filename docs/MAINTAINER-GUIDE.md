@@ -430,9 +430,10 @@ Database changes are made as *migrations* (Supabase › Database › Migrations 
 
 Code block "ACCOUNTS" in both `learn/index.html` and `learn/test.html` (keep them identical); CSS starts at `/* Accounts */`.
 
-- **👤 button** in the header (`id="acct-pill"`) shows "Sign in", "My family", or the active child's avatar and nickname. It opens the account page (`S.tab = "account"`, link `#account`).
+- **Account icon** in the header (`id="acct-pill"`): a round avatar (👤, or the active child's emoji) plus a name on wider screens. On the **live page** it opens the account page directly. On the **test page** it opens a **drop-down menu** (`acMenuRender`): signed out → Sign in / Create account; signed in → the parent's name and email, who is playing, **⚙️ Account details**, **👨‍👩‍👧 My family** (switch child) and **🚪 Sign out**. The menu closes on a tap outside it or the Esc key, and opens towards whichever side of the screen has room.
+- **Account details** (test page, `AC.view = "details"`): change the parent's name (saved to the login and the `profiles` table), see the email and "member since", change password (asked twice), link to the Privacy Notice, and an "Email us a deletion request" link that opens an email to minimakersug@gmail.com.
 - **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name, the password twice (they must match; a "Show passwords" tick-box reveals them) and a tick-box "I am a parent or guardian, aged 18 or over, and I agree to the Privacy Notice (including storage outside Uganda)" — this is the parent consent the law requires for children's data. Supabase emails a confirmation link.
-- **Signed in:** list of children with **Play as …**, 🗑️ remove, an **Add a child** form (nickname, age group, avatar), and Sign out.
+- **Signed in (My family):** list of children with **Play as …**, 🗑️ remove, and an **Add a child** form (nickname, age group, avatar). On the test page Sign out lives in the account menu; on the live page it is still a button on this page until the menu goes live.
 - **Syncing** (`acPush`): every 20 seconds, and when the page is hidden or closed, any changed `SYNC_KEYS` values are uploaded for the active child.
 - **Play as** (`acUseChild`): saves the current child, downloads the chosen child's progress into the browser, then reloads the page so every game picks it up. The **first** time a child with no cloud data is chosen on a device that already has guest progress, that guest progress is kept and saved to the child.
 - **Sign out** saves, then clears the synced keys so the next person on the device starts fresh as a guest.
@@ -524,6 +525,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Test page: account icon drop-down menu (Account details, My family, Sign out) and new Account details page | `learn/test.html` |
 | 2026-12-15 | Family accounts went live on the Play & Learn page (👤 Sign in button, Family account page, cloud progress) | `learn/index.html`, `learn/test.html` |
 | 2026-12-15 | Privacy Notice approved: removed DRAFT banner and noindex | `learn/privacy.html` |
 | 2026-12-15 | Drafted Privacy Notice for Families and linked it from sign-up (consent tick-box) and the account page | `learn/privacy.html`, `learn/test.html` |
