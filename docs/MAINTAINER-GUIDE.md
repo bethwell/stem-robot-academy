@@ -483,7 +483,7 @@ Migration: `enrollments_lessons_admins`.
 ## 9B.3 Enrolling a child (the everyday job)
 
 1. The parent pays (e.g. mobile money) and tells you their email and child's nickname. The parent must already have an account and have added the child.
-2. Sign in on Play & Learn with an admin account › account menu › **🛠️ Enrollments**.
+2. Open the dashboard (9D) › **👨‍👩‍👧 Families & paid tracks**.
 3. Search for the parent's name, email or child's nickname.
 4. On the child's track (the one matching their age group is highlighted) press **Enroll 1 year** and type the payment reference.
 5. The child's Level 2–3 lessons unlock immediately (the parent may need to refresh). The Learn page shows "✅ *Nickname* is enrolled in … until *date*".
@@ -502,7 +502,7 @@ You can also manage enrollments in Supabase › Table Editor › `enrollments`.
 
 ## 9B.5 In the page
 
-Code: in the ACCOUNTS block — `trackUnlocked(track)`, `acLoadEnrollments()` (runs after sign-in and after admin changes), `acFetchPremium(track)` (loads and caches the active child's premium lessons), `enrLockHtml()` (the lock message: guests → "Enroll / Already enrolled? Sign in"; no child chosen → "Choose who is playing"; child not enrolled → "Enroll *Nickname*"), and the admin page (`acAdminLoad`, `acAdminHtml`, `acAdminWire`). In `renderLearn()` the old `S.unlocked` checks are replaced with `trackUnlocked(S.track)`.
+Code: in the ACCOUNTS block — `trackUnlocked(track)`, `acLoadEnrollments()` (runs after sign-in and after admin changes), `acFetchPremium(track)` (loads and caches the active child's premium lessons), `enrLockHtml()` (the lock message: guests → "Enroll / Already enrolled? Sign in"; no child chosen → "Choose who is playing"; child not enrolled → "Enroll *Nickname*"), (the admin enrollments page moved to the dashboard, 9D). In `renderLearn()` the old `S.unlocked` checks are replaced with `trackUnlocked(S.track)`.
 
 ## 9B.6 Later: automatic enrollment
 
@@ -516,15 +516,15 @@ For school clubs and classes. Children don't need a parent account or an email: 
 
 | Who | What they can do |
 |---|---|
-| **Admin** (MiniMakers) | Create classes (name, school, age group, teacher's email, consent tick), change the teacher, **enroll the whole class** in a track for a year, delete a class. Account menu › **🏫 Classes · admin**. |
-| **Teacher** (any account an admin assigns to a class) | Sees only their own classes. Adds children (one name per line), sees each child's picture password and progress, gives a child a new picture password (🔑), removes a child (🗑️), prints login cards. Account menu › **🏫 Classes** (appears once they teach a class). |
+| **Admin** (MiniMakers) | In the dashboard (9D): create classes (name, school, age group, teacher, consent tick), change the teacher, **enroll the whole class** in a track for a year, delete a class. |
+| **Teacher** (account created by an admin, 9D.2) | In the dashboard › **🏫 My classes**: sees only their own classes, adds children (one name per line), sees picture passwords and progress, 🔑 new picture password, 🗑️ remove, prints login cards. |
 | **Child** | On any device: 👤 › **🏫 Join my class** › type the code › tap their name › tap their 2 pictures in order. Their stars and progress save to their class profile; paid lessons unlock if their class is enrolled. Menu: **🔄 Switch** (another child on the same tablet) and **🚪 Log out of class**. |
 
-The teacher must create a free family account first (they don't need to add children to it); then an admin types their email on the class.
+Teachers get their accounts from an admin (9D.2).
 
 ## 9C.2 Starting a class (step by step)
 
-1. Admin: 🏫 Classes › **New class**: name (e.g. "Robotics Club — Wednesdays"), school, age group, teacher's email, tick that the school has parents' consent › **Create class**. A code like `K7P-3XM` is made automatically.
+1. Admin, in the dashboard: 🏫 Classes › **New class**: name (e.g. "Robotics Club — Wednesdays"), school, age group, teacher, tick that the school has parents' consent › **Create class**. A code like `K7P-3XM` is made automatically.
 2. Open the class › **Add children**: type first names/nicknames, one per line › **Add children**.
 3. **🖨️ Print login cards** — one card per child with their avatar, the class code and their 2 secret pictures. Cut out and hand out.
 4. If the school has paid: **💳 Enroll whole class** › type `mini`, `mega` or `sumo` › payment reference. Children already enrolled in that track are skipped.
@@ -553,7 +553,41 @@ Migrations: `classes_and_class_logins`, `fix_class_login_lockout`. Access rules 
 
 ## 9C.5 In the page
 
-ACCOUNTS block: `acStartJoin`, `acRenderJoin`, `acJoinLookup`, `acJoinTryPin` (child login), `acClassLogout`, `acClassLogoutThen` (switch child), `acRenderClasses`, `acClassesLoad`, `acClassLoad`, `acPrintCards`, `acProgSummary` (stars / circuit missions / experiments for the table). A logged-in class child is `AC.mode = "class"`, saved on the device as `miniMakersClassKid`; syncing (`acPush`), enrollments and premium lessons switch to the class functions automatically.
+Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `acJoinLookup`, `acJoinTryPin` (child login), `acClassLogout`, `acClassLogoutThen` (switch child). Teacher and admin pages are in the dashboard (`learn/admin.html`). A logged-in class child is `AC.mode = "class"`, saved on the device as `miniMakersClassKid`; syncing (`acPush`), enrollments and premium lessons switch to the class functions automatically.
+
+# 9D. Admin dashboard and teacher accounts
+
+**Address:** https://minimakers.me/learn/admin.html (not linked publicly, not shown to Google). Admins and teachers can also reach it from Play & Learn › account menu › **🛠️ Dashboard**. File: `learn/admin.html` — one self-contained page (HTML + CSS + JS), using the same Supabase project and the same database rules as Play & Learn.
+
+## 9D.1 What each person sees
+
+| Signed in as | Sidebar |
+|---|---|
+| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons |
+| **Teacher** | 🏫 My classes only (their own classes) |
+| Anyone else | "No access" |
+
+- **Overview:** totals (family accounts, children in families, children in classes, classes, teachers, active paid tracks, new accounts this week), paid tracks ending in the next 30 days (for renewals), newest family accounts.
+- **Families & paid tracks:** search a parent / email / child; per child and track: **Enroll 1 year** (with payment reference), **+1 year**, **Remove**, **Renew**.
+- **Classes:** create a class (name, school, age group, teacher from the list, consent tick); open a class to add children (one name per line), see picture passwords and progress, 🔑 new picture password, 🗑️ remove, 🖨️ print login cards; admins also **Enroll whole class**, change the teacher, delete the class.
+- **Teachers:** create teacher accounts, give a new temporary password, remove a teacher.
+- **Premium lessons:** read-only list of the Level 2–3 lessons in the database (edit them as in 9B.4).
+
+## 9D.2 Teacher accounts (created by MiniMakers)
+
+1. Dashboard › **Teachers** › **New teacher**: name + email › **Create teacher account**.
+2. A **temporary password** like `Kite-4821-Robot` is shown **once**, with a ready-made message to copy and send privately (WhatsApp/SMS). Each teacher gets their own random temporary password — never one shared password.
+3. The first time the teacher signs in (dashboard or Play & Learn) they must choose their own password before doing anything else.
+4. Assign them to a class (Classes › New class › Teacher, or the teacher drop-down inside a class).
+5. Forgotten password: **🔑 New temporary password** (same process). **Remove** takes them off their classes and removes the teacher role; their login stays as an ordinary account.
+- If the email already has an account (e.g. a parent who also teaches), it is just given the teacher role; its password doesn't change.
+
+## 9D.3 How it works behind the scenes
+
+- Creating logins and setting passwords needs Supabase's **secret key**, which must never be in a web page. So it runs in a Supabase **Edge Function** called `admin-teachers` (code kept in the repo at `supabase/functions/admin-teachers/index.ts`). It checks that the caller is signed in **and** is in the `admins` table before doing anything. To change it, edit that file and redeploy it in Supabase › Edge Functions (or ask Claude, which can deploy it).
+- Table `teachers` (`user_id`, `name`, `created_by`, `created_at`) marks who is a teacher. Function `user_id_by_email` is only callable by the Edge Function.
+- The "must change password" flag is `must_change_password` in the login's user metadata; it is cleared when the teacher saves a new password.
+- Migration: `teachers`.
 
 # 10. Other pages
 
@@ -623,6 +657,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | New admin dashboard `learn/admin.html` (overview, families & paid tracks, classes, teachers, premium lessons; teachers see My classes). Teacher accounts created by admins via Edge Function `admin-teachers` with one-time temporary passwords and forced change on first sign-in. Play & Learn test page: in-app admin/class pages replaced by a 🛠️ Dashboard link | `learn/admin.html`, `learn/test.html`, `supabase/functions/admin-teachers/`, migration `teachers` |
 | 2026-12-15 | Test page: class codes — admin Classes page, teacher roster/progress/login cards, child Join my class with picture password, enroll whole class (section 9C) | `learn/test.html`, Supabase migrations `classes_and_class_logins`, `fix_class_login_lockout` |
 | 2026-12-15 | Live hotfix: Add a child asks only for the columns parents may read (the picture-password column is hidden from parents) | `learn/index.html` |
 | 2026-12-15 | Test page: paid tracks — enrollments (per child, per track, 1 year), premium lessons moved into Supabase, admin Enrollments page; new tables enrollments/lessons/admins | `learn/test.html`, Supabase migration `enrollments_lessons_admins` |

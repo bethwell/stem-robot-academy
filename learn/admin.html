@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MiniMakers Dashboard</title>
+<meta name="robots" content="noindex, nofollow" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', Arial, sans-serif; background: #f5f8fc; color: #1e293b; line-height: 1.5; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input, select, textarea { font: inherit; }
+  a { color: #c2410c; }
+  .shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+  .side { background: linear-gradient(180deg,#071b33,#123a6b); color: #fff; padding: 18px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; }
+  .brand { font-weight: 800; font-size: 1.05rem; padding: 4px 10px 16px; }
+  .brand span { color: #ff8c00; display: block; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  .nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; color: #cbd5e1; padding: 10px 12px; border-radius: 12px; font-weight: 600; font-size: .92rem; }
+  .nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .nav button.on { background: #ff8c00; color: #fff; }
+  .side .who { margin-top: auto; font-size: .78rem; color: #94a3b8; padding: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+  .side .who b { color: #fff; display: block; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; }
+  .side .who button { margin-top: 8px; background: rgba(255,255,255,.12); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: .8rem; }
+  .side .who a { color: #fdba74; display: inline-block; margin-top: 6px; }
+  main { padding: 26px 30px 60px; max-width: 1100px; width: 100%; }
+  h1 { font-size: 1.5rem; color: #0a2a52; margin-bottom: 4px; }
+  .sub { color: #64748b; font-size: .9rem; margin-bottom: 18px; }
+  h2 { font-size: 1.05rem; color: #0a2a52; margin: 22px 0 10px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .stat { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+  .stat b { display: block; font-size: 1.8rem; color: #c2410c; line-height: 1.2; }
+  .stat span { font-size: .8rem; color: #64748b; font-weight: 600; }
+  .btn { background: #ff8c00; color: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: .86rem; }
+  .btn.blue { background: #123a6b; } .btn.light { background: #e0f2fe; color: #075985; } .btn.red { background: #fee2e2; color: #b91c1c; } .btn.green { background: #16a34a; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label { display: block; font-weight: 700; font-size: .82rem; color: #334155; margin: 10px 0 4px; }
+  .in { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 9px 12px; font-size: .92rem; background: #fff; }
+  .in:focus { outline: none; border-color: #ff8c00; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+  .check input { margin-top: 4px; accent-color: #ff8c00; }
+  .small { font-size: .8rem; color: #64748b; }
+  .msg { border-radius: 12px; padding: 10px 14px; font-size: .88rem; margin-bottom: 12px; }
+  .msg.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; } .msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .tw { overflow-x: auto; background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  th { text-align: left; background: #f8fafc; padding: 10px; font-size: .75rem; color: #475569; white-space: nowrap; }
+  td { padding: 9px 10px; border-top: 1px solid #eef2f7; vertical-align: middle; }
+  td .btn { padding: 5px 10px; font-size: .78rem; }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .74rem; font-weight: 700; }
+  .pill.g { background: #dcfce7; color: #166534; } .pill.o { background: #fff7ed; color: #9a3412; } .pill.s { background: #f1f5f9; color: #475569; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #c2410c; background: #fff7ed; border-radius: 8px; padding: 3px 8px; letter-spacing: .06em; }
+  .pin { font-size: 1.2rem; letter-spacing: 2px; }
+  .secret { background: #0f172a; color: #fde68a; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.2rem; padding: 10px 14px; border-radius: 12px; display: inline-block; margin: 6px 0; }
+  textarea.in { min-height: 120px; resize: vertical; }
+  .login { max-width: 420px; margin: 8vh auto; padding: 0 16px; }
+  .login .card { padding: 22px; }
+  .login .btn { width: 100%; margin-top: 14px; padding: 11px; }
+  .search { max-width: 420px; margin-bottom: 12px; }
+  .fam { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+  .fam .p b { color: #123; } .fam .p span { color: #64748b; font-size: .8rem; margin-left: 8px; }
+  .kid { border-top: 1px dashed #e2e8f0; margin-top: 10px; padding-top: 8px; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .chip { background: #f8fafc; border-radius: 10px; padding: 7px 9px; font-size: .8rem; display: flex; flex-direction: column; gap: 6px; }
+  .chip.on { background: #f0fdf4; color: #166534; font-weight: 600; } .chip.main { background: #fff7ed; }
+  .chip .row { gap: 6px; }
+  .chip .btn { padding: 4px 9px; font-size: .74rem; }
+  .burger { display: none; }
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+    .brand { padding: 4px 8px; flex: 1; }
+    .nav { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    .nav button { width: auto; padding: 7px 10px; font-size: .82rem; }
+    .side .who { width: 100%; margin-top: 6px; border-top: none; padding: 4px 8px; }
+    main { padding: 18px 14px 50px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .chips { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* MiniMakers Dashboard — admins manage families, enrollments, classes and teachers; teachers see their classes.
+   All permissions are enforced by the database (Row Level Security + functions) and the admin-teachers server function.
+   See docs/MAINTAINER-GUIDE.md section 9D. */
+var SB_URL = "https://dpkeejuafdxtlniixeke.supabase.co";
+var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
+var AGE = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
+var TRACK = { mini:"Mini-makers", mega:"Mega-makers", sumo:"Sumo-makers" };
+var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
+var D = { sb:null, user:null, isAdmin:false, isTeacher:false, view:"overview", msg:"", err:"", busy:false,
+          data:null, teachers:null, cls:null, roster:null, enr:{}, q:"", newPw:null };
+var sb = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function fdate(d){ return d ? new Date(d).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) : "—"; }
+function ago(d){
+  if (!d) return "never";
+  var s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 3600) return "just now"; if (s < 86400) return Math.round(s / 3600) + "h ago";
+  var n = Math.round(s / 86400); return n === 1 ? "yesterday" : n + " days ago";
+}
+function nowIso(){ return new Date().toISOString(); }
+function say(ok, err){ D.msg = ok || ""; D.err = err || ""; var m = $("msg"); if (m) m.innerHTML = msgHtml(); }
+function msgHtml(){ return (D.err ? '<div class="msg err">⚠️ '+esc(D.err)+'</div>' : '') + (D.msg ? '<div class="msg ok">'+esc(D.msg)+'</div>' : ''); }
+function needsNewPassword(){ return D.user && D.user.user_metadata && D.user.user_metadata.must_change_password; }
+
+/* ---------- start ---------- */
+function init(){
+  if (!window.supabase){ $("root").innerHTML = '<div class="login"><div class="card">The dashboard can\'t load. Check your internet connection and refresh.</div></div>'; return; }
+  sb = D.sb = supabase.createClient(SB_URL, SB_KEY);
+  sb.auth.onAuthStateChange(function(ev, session){
+    D.user = session ? session.user : null;
+    setTimeout(async function(){
+      if (D.user){
+        var a = await sb.rpc("is_admin"); D.isAdmin = !a.error && a.data === true;
+        var t = await sb.from("teachers").select("user_id").eq("user_id", D.user.id).maybeSingle();
+        var c = await sb.from("classes").select("id").limit(1);
+        D.isTeacher = (!t.error && !!t.data) || (!c.error && c.data.length > 0);
+        if (!D.isAdmin && D.view === "overview") D.view = "classes";
+      } else { D.isAdmin = D.isTeacher = false; }
+      draw();
+    }, 0);
+  });
+}
+
+/* ---------- screens ---------- */
+function draw(){
+  var r = $("root");
+  if (!D.user){ r.innerHTML = loginHtml(); wireLogin(); return; }
+  if (needsNewPassword()){ r.innerHTML = newPwHtml(); wireNewPw(); return; }
+  if (!D.isAdmin && !D.isTeacher){
+    r.innerHTML = '<div class="login"><div class="card"><h1>No access</h1><p class="sub">'+esc(D.user.email)+' isn\'t a MiniMakers admin or teacher.</p><div class="row"><a class="btn light" href="/learn/" style="text-decoration:none">← Play &amp; Learn</a><button class="btn blue" id="so">Sign out</button></div></div></div>';
+    $("so").onclick = signOut; return;
+  }
+  var nav = D.isAdmin
+    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"]]
+    : [["classes","🏫 My classes"]];
+  var cur = D.view === "class" ? "classes" : D.view;
+  r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
+    + nav.map(function(n){ return '<button data-nav="'+n[0]+'" class="'+(n[0] === cur ? "on" : "")+'">'+n[1]+'</button>'; }).join("")
+    + '</div><div class="who"><b>'+esc((D.user.user_metadata && D.user.user_metadata.display_name) || D.user.email)+'</b>'+esc(D.user.email)+'<br><button id="so">Sign out</button> <a href="/learn/">Play &amp; Learn →</a></div></aside><main id="main"></main></div>';
+  document.querySelectorAll("[data-nav]").forEach(function(b){ b.onclick = function(){ D.view = b.getAttribute("data-nav"); D.msg = D.err = ""; D.newPw = null; if (D.view === "classes") D.cls = null; draw(); }; });
+  $("so").onclick = signOut;
+  var m = $("main");
+  if (D.view === "overview") overview(m);
+  else if (D.view === "families") families(m);
+  else if (D.view === "classes") classes(m);
+  else if (D.view === "class") classPage(m);
+  else if (D.view === "teachers") teachers(m);
+  else if (D.view === "lessons") lessons(m);
+}
+async function signOut(){ await sb.auth.signOut(); D.data = D.teachers = D.cls = D.roster = null; D.view = "overview"; draw(); }
+
+function loginHtml(){
+  return '<div class="login"><div class="card"><h1>MiniMakers Dashboard</h1><p class="sub">For MiniMakers staff and teachers.</p><div id="msg">'+msgHtml()+'</div>'
+    + '<form id="lf"><label>Email<input class="in" type="email" id="le" required autocomplete="email"></label><label>Password<input class="in" type="password" id="lp" required autocomplete="current-password"></label>'
+    + '<button class="btn" type="submit">Sign in</button></form><p class="small" style="margin-top:12px">Forgot your password? Ask a MiniMakers admin to reset it, or use “Forgot your password?” on <a href="/learn/#account">Play &amp; Learn</a>.</p></div></div>';
+}
+function wireLogin(){
+  $("lf").onsubmit = async function(e){
+    e.preventDefault(); say("Signing in…");
+    var r = await sb.auth.signInWithPassword({ email: $("le").value.trim(), password: $("lp").value });
+    if (r.error) say("", /Invalid login/i.test(r.error.message) ? "That email and password don't match." : r.error.message); else say("");
+  };
+}
+function newPwHtml(){
+  return '<div class="login"><div class="card"><h1>🔑 Choose your own password</h1><p class="sub">Welcome'+(D.user.user_metadata.display_name ? ', '+esc(D.user.user_metadata.display_name) : '')+'! You signed in with a temporary password. Please choose your own before continuing.</p><div id="msg">'+msgHtml()+'</div>'
+    + '<form id="pf"><label>New password <span class="small">(at least 8 characters)</span><input class="in" type="password" id="p1" minlength="8" required autocomplete="new-password"></label>'
+    + '<label>Confirm new password<input class="in" type="password" id="p2" minlength="8" required autocomplete="new-password"></label>'
+    + '<label class="check"><input type="checkbox" id="ps"> Show passwords</label><button class="btn" type="submit">Save password</button></form></div></div>';
+}
+function wireNewPw(){
+  $("ps").onchange = function(){ ["p1","p2"].forEach(function(i){ $(i).type = $("ps").checked ? "text" : "password"; }); };
+  $("pf").onsubmit = async function(e){
+    e.preventDefault();
+    if ($("p1").value !== $("p2").value) return say("", "The two passwords don't match.");
+    var r = await sb.auth.updateUser({ password: $("p1").value, data: { must_change_password: false } });
+    if (r.error) return say("", r.error.message);
+    D.user = r.data.user; say("✔ Password saved."); draw();
+  };
+}
+
+/* ---------- data ---------- */
+async function loadAll(force){
+  if (D.data && !force) return D.data;
+  var q = await Promise.all([
+    sb.from("profiles").select("id,display_name,email,created_at").order("created_at", { ascending:false }),
+    sb.from("children").select("id,parent_id,nickname,age_group,avatar,created_at").order("created_at"),
+    sb.from("enrollments").select("id,child_id,track,starts_at,ends_at,note,created_at").order("ends_at", { ascending:false }),
+    sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false }),
+    sb.from("class_members").select("class_id,child_id"),
+    sb.rpc("class_teacher_emails")
+  ]);
+  var bad = q.filter(function(x){ return x.error; })[0];
+  if (bad){ D.err = bad.error.message; return null; }
+  var em = {}; q[5].data.forEach(function(x){ em[x.class_id] = x.email; });
+  D.data = { profiles:q[0].data, kids:q[1].data, enr:q[2].data, classes:q[3].data, members:q[4].data, temail:em };
+  return D.data;
+}
+async function teacherCall(body){
+  var r = await sb.functions.invoke("admin-teachers", { body: body });
+  if (r.error){
+    var m = r.error.message;
+    try { var j = await r.error.context.json(); if (j && j.error) m = j.error; } catch(e){}
+    return { error: m };
+  }
+  return r.data;
+}
+function activeEnr(cid, track){ var n = nowIso(); return D.data.enr.filter(function(e){ return e.child_id === cid && (!track || e.track === track) && e.starts_at <= n && e.ends_at > n; }); }
+
+/* ---------- overview ---------- */
+async function overview(m){
+  m.innerHTML = '<h1>📊 Overview</h1><p class="sub">Everything at a glance.</p><p class="small">Loading…</p>';
+  var d = await loadAll(true); if (!d){ m.innerHTML = '<div class="msg err">'+esc(D.err)+'</div>'; return; }
+  var t = await teacherCall({ action:"list" }); D.teachers = t.teachers || [];
+  var n = nowIso(), week = new Date(Date.now() - 7 * 864e5).toISOString(), month = Date.now() + 30 * 864e5;
+  var famKids = d.kids.filter(function(k){ return k.parent_id; }), classKids = d.kids.filter(function(k){ return !k.parent_id; });
+  var active = d.enr.filter(function(e){ return e.starts_at <= n && e.ends_at > n; });
+  var teacherIds = {}; D.teachers.forEach(function(x){ teacherIds[x.user_id] = 1; });
+  var families = d.profiles.filter(function(p){ return !teacherIds[p.id]; });
+  var expiring = active.filter(function(e){ return new Date(e.ends_at).getTime() < month; });
+  var kidName = {}; d.kids.forEach(function(k){ kidName[k.id] = k; });
+  var h = '<h1>📊 Overview</h1><p class="sub">Everything at a glance.</p><div class="stats">'
+    + [[families.length,"family accounts"],[famKids.length,"children in families"],[classKids.length,"children in classes"],[d.classes.length,"classes"],[D.teachers.length,"teachers"],[active.length,"active paid tracks"],
+       [d.profiles.filter(function(p){ return p.created_at > week; }).length,"new accounts this week"]]
+      .map(function(s){ return '<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'; }).join("") + '</div>';
+  h += '<h2>⏰ Paid tracks ending in the next 30 days</h2>';
+  if (!expiring.length) h += '<p class="small">None — nothing to renew this month.</p>';
+  else h += '<div class="tw"><table><tr><th>Child</th><th>Track</th><th>Ends</th><th>Note</th></tr>' + expiring.sort(function(a,b){ return a.ends_at < b.ends_at ? -1 : 1; }).map(function(e){
+      var k = kidName[e.child_id] || {}; return '<tr><td>'+esc(k.avatar)+' '+esc(k.nickname)+'</td><td>'+TRACK[e.track]+'</td><td>'+fdate(e.ends_at)+'</td><td class="small">'+esc(e.note || "")+'</td></tr>'; }).join("") + '</table></div>';
+  h += '<h2>🆕 Newest family accounts</h2><div class="tw"><table><tr><th>Parent</th><th>Email</th><th>Children</th><th>Joined</th></tr>'
+    + families.slice(0, 8).map(function(p){ var c = famKids.filter(function(k){ return k.parent_id === p.id; }); return '<tr><td>'+esc(p.display_name || "—")+'</td><td>'+esc(p.email)+'</td><td>'+c.map(function(k){ return esc(k.avatar)+' '+esc(k.nickname); }).join(", ")+'</td><td>'+fdate(p.created_at)+'</td></tr>'; }).join("")
+    + '</table></div>';
+  m.innerHTML = h;
+}
+
+/* ---------- families & paid tracks ---------- */
+async function families(m){
+  m.innerHTML = '<h1>👨‍👩‍👧 Families & paid tracks</h1><p class="small">Loading…</p>';
+  var d = await loadAll(); if (!d){ m.innerHTML = '<div class="msg err">'+esc(D.err)+'</div>'; return; }
+  var h = '<h1>👨‍👩‍👧 Families & paid tracks</h1><p class="sub">When a parent pays for a child, enroll the child in their track. It unlocks Level 2–3 lessons for one year.</p><div id="msg">'+msgHtml()+'</div>'
+    + '<input class="in search" id="q" placeholder="🔎 Search parent name, email or child nickname" value="'+esc(D.q)+'"><div id="fl"></div>';
+  m.innerHTML = h; drawFamilies();
+  $("q").oninput = function(){ D.q = $("q").value; drawFamilies(); };
+}
+function drawFamilies(){
+  var d = D.data, q = D.q.trim().toLowerCase(), h = "", shown = 0, n = nowIso();
+  d.profiles.forEach(function(p){
+    var kids = d.kids.filter(function(k){ return k.parent_id === p.id; });
+    var hay = ((p.display_name || "") + " " + (p.email || "") + " " + kids.map(function(k){ return k.nickname; }).join(" ")).toLowerCase();
+    if (q && hay.indexOf(q) < 0) return;
+    if (!kids.length && !q) return;  // hide accounts without children (e.g. teachers) unless searching
+    shown++;
+    h += '<div class="fam"><div class="p"><b>'+esc(p.display_name || "(no name)")+'</b><span>'+esc(p.email)+'</span></div>';
+    if (!kids.length) h += '<p class="small" style="margin-top:6px">No children added.</p>';
+    kids.forEach(function(k){
+      h += '<div class="kid"><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b> <span class="small">'+AGE[k.age_group]+'</span><div class="chips">';
+      ["mini","mega","sumo"].forEach(function(t){
+        var es = d.enr.filter(function(e){ return e.child_id === k.id && e.track === t; });
+        var cur = es.filter(function(e){ return e.starts_at <= n && e.ends_at > n; })[0], past = es.filter(function(e){ return e.ends_at <= n; })[0];
+        if (cur) h += '<div class="chip on">✅ '+TRACK[t]+' until '+fdate(cur.ends_at)+(cur.note ? ' · <i>'+esc(cur.note)+'</i>' : '')+'<div class="row"><button class="btn green" data-x="'+cur.id+'">+1 year</button><button class="btn red" data-del="'+cur.id+'">Remove</button></div></div>';
+        else h += '<div class="chip'+(t === k.age_group ? ' main' : '')+'">'+(past ? '⌛ '+TRACK[t]+' ended '+fdate(past.ends_at) : TRACK[t])+'<div class="row"><button class="btn" data-add="'+k.id+'|'+t+'">'+(past ? 'Renew 1 year' : 'Enroll 1 year')+'</button></div></div>';
+      });
+      h += '</div></div>';
+    });
+    h += '</div>';
+  });
+  if (!shown) h = '<p class="small">'+(q ? 'No families match “'+esc(D.q)+'”.' : 'No families with children yet.')+'</p>';
+  $("fl").innerHTML = h;
+  document.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = async function(){
+    var p = b.getAttribute("data-add").split("|"), k = D.data.kids.filter(function(x){ return x.id === p[0]; })[0];
+    var note = prompt("Enroll " + k.nickname + " in " + TRACK[p[1]] + " for 1 year.\n\nPayment reference (optional, e.g. mobile money transaction ID):", ""); if (note === null) return;
+    var r = await sb.from("enrollments").insert({ child_id:p[0], track:p[1], note: note.trim().slice(0,200) || null });
+    if (r.error) say("", "Couldn't enroll: " + r.error.message); else say("✔ " + k.nickname + " is enrolled in " + TRACK[p[1]] + " for a year.");
+    await loadAll(true); drawFamilies();
+  }; });
+  document.querySelectorAll("[data-x]").forEach(function(b){ b.onclick = async function(){
+    var e = D.data.enr.filter(function(x){ return x.id === b.getAttribute("data-x"); })[0];
+    var base = new Date(Math.max(new Date(e.ends_at).getTime(), Date.now())); base.setFullYear(base.getFullYear() + 1);
+    if (!confirm("Extend to " + fdate(base) + "?")) return;
+    var r = await sb.from("enrollments").update({ ends_at: base.toISOString() }).eq("id", e.id);
+    if (r.error) say("", "Couldn't extend: " + r.error.message); else say("✔ Extended to " + fdate(base) + ".");
+    await loadAll(true); drawFamilies();
+  }; });
+  document.querySelectorAll("[data-del]").forEach(function(b){ b.onclick = async function(){
+    if (!confirm("Remove this enrollment? The child loses the paid lessons straight away.")) return;
+    var r = await sb.from("enrollments").delete().eq("id", b.getAttribute("data-del"));
+    if (r.error) say("", "Couldn't remove: " + r.error.message); else say("Enrollment removed.");
+    await loadAll(true); drawFamilies();
+  }; });
+}
+
+/* ---------- classes ---------- */
+async function classes(m){
+  var title = D.isAdmin ? "🏫 Classes" : "🏫 My classes";
+  m.innerHTML = '<h1>'+title+'</h1><p class="small">Loading…</p>';
+  var d;
+  if (D.isAdmin){ d = await loadAll(true); if (D.isAdmin && !D.teachers){ var t = await teacherCall({ action:"list" }); D.teachers = t.teachers || []; } }
+  else {
+    var c = await sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false });
+    var mm = await sb.from("class_members").select("class_id,child_id");
+    d = { classes: c.data || [], members: mm.data || [], temail: {} };
+  }
+  if (!d){ m.innerHTML = '<div class="msg err">'+esc(D.err)+'</div>'; return; }
+  var h = '<h1>'+title+'</h1><p class="sub">'+(D.isAdmin ? 'Create a class, pick its teacher, then open it to add children, print login cards and see progress.' : 'Open a class to add children, print login cards and see how everyone is doing.')+'</p><div id="msg">'+msgHtml()+'</div>';
+  if (D.isAdmin){
+    h += '<div class="card"><h2 style="margin-top:0">➕ New class</h2><form id="nf"><div class="grid2"><div><label>Class name<input class="in" id="cn" maxlength="80" required placeholder="e.g. Robotics Club — Wednesdays"></label></div>'
+      + '<div><label>School <span class="small">(optional)</span><input class="in" id="cs" maxlength="80"></label></div>'
+      + '<div><label>Age group<select class="in" id="ca">'+Object.keys(AGE).map(function(g){ return '<option value="'+g+'">'+AGE[g]+'</option>'; }).join("")+'</select></label></div>'
+      + '<div><label>Teacher<select class="in" id="ct"><option value="">— choose later —</option>'+(D.teachers || []).map(function(t){ return '<option value="'+esc(t.email)+'">'+esc(t.name)+' ('+esc(t.email)+')</option>'; }).join("")+'</select></label><p class="small">Create teachers on the <a href="#" data-goto="teachers">Teachers</a> page.</p></div></div>'
+      + '<label class="check"><input type="checkbox" id="cc" required> <span>The school has parents\' consent for their children to use Play &amp; Learn (see the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>)</span></label>'
+      + '<button class="btn" type="submit" style="margin-top:12px">Create class</button></form></div>';
+  }
+  var cnt = {}; d.members.forEach(function(x){ cnt[x.class_id] = (cnt[x.class_id] || 0) + 1; });
+  if (!d.classes.length) h += '<p class="small">No classes yet.</p>';
+  else h += '<div class="tw"><table><tr><th>Class</th><th>School</th><th>Age group</th><th>Code</th>'+(D.isAdmin ? '<th>Teacher</th>' : '')+'<th>Children</th><th></th></tr>'
+    + d.classes.map(function(c){ return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.school || "—")+'</td><td>'+AGE[c.age_group]+'</td><td><span class="code">'+esc(c.code)+'</span></td>'
+        + (D.isAdmin ? '<td class="small">'+(d.temail[c.id] ? esc(d.temail[c.id]) : '<i>not set</i>')+'</td>' : '')
+        + '<td>'+(cnt[c.id] || 0)+'</td><td><button class="btn" data-open="'+c.id+'">Open →</button></td></tr>'; }).join("") + '</table></div>';
+  m.innerHTML = h;
+  D.classList = d;
+  document.querySelectorAll("[data-goto]").forEach(function(a){ a.onclick = function(e){ e.preventDefault(); D.view = a.getAttribute("data-goto"); draw(); }; });
+  document.querySelectorAll("[data-open]").forEach(function(b){ b.onclick = function(){ D.cls = d.classes.filter(function(c){ return c.id === b.getAttribute("data-open"); })[0]; D.cls.temail = d.temail[D.cls.id] || ""; D.roster = null; D.msg = D.err = ""; D.view = "class"; draw(); window.scrollTo(0,0); }; });
+  var nf = $("nf"); if (nf) nf.onsubmit = async function(e){
+    e.preventDefault();
+    var r = await sb.rpc("admin_create_class", { p_name:$("cn").value.trim(), p_school:$("cs").value.trim(), p_age_group:$("ca").value, p_teacher_email:$("ct").value, p_consent:$("cc").checked });
+    if (r.error) return say("", "Couldn't create class: " + r.error.message);
+    D.msg = "✔ Class created. Its code is " + r.data.code + "."; D.err = ""; classes(m);
+  };
+}
+function progSummary(p){
+  p = p || {};
+  var a = p.miniMakersAcademy || {}, c = (p.miniMakersCircuits || {}).done || {}, pr = p.miniMakersPractical || {}, e = (p.miniMakersEsp32 || {}).done || {};
+  var exps = 0; for (var k in pr){ if (pr[k] && pr[k].done) exps++; }
+  return { stars: a.stars || 0, circuits: Object.keys(c).length, exps: exps };
+}
+async function classPage(m){
+  var c = D.cls;
+  m.innerHTML = '<p class="small">Loading…</p>';
+  var r = await sb.rpc("class_roster", { p_class: c.id });
+  if (r.error){ m.innerHTML = '<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  D.roster = r.data; D.enr = {};
+  var ids = r.data.map(function(k){ return k.child_id; });
+  if (ids.length){
+    var n = nowIso(), e = await sb.from("enrollments").select("child_id,track,ends_at").in("child_id", ids).lte("starts_at", n).gt("ends_at", n);
+    if (!e.error) e.data.forEach(function(x){ (D.enr[x.child_id] = D.enr[x.child_id] || []).push(x); });
+  }
+  if (D.isAdmin && !D.teachers){ var t = await teacherCall({ action:"list" }); D.teachers = t.teachers || []; }
+  var h = '<button class="btn light" id="back">← All classes</button><h1 style="margin-top:12px">🏫 '+esc(c.name)+'</h1><p class="sub">'+(c.school ? esc(c.school)+' · ' : '')+AGE[c.age_group]+(c.temail ? ' · Teacher: '+esc(c.temail) : '')+'</p>'
+    + '<div class="card"><b>Class code</b> <span class="code" style="font-size:1.3rem">'+esc(c.code)+'</span><p class="small" style="margin-top:8px">Children go to <b>minimakers.me/learn</b>, tap 👤 → <b>Join my class</b>, type the code, tap their name and their 2 secret pictures. Or share the link <b>minimakers.me/learn/#join-'+esc(c.code)+'</b>.</p></div>'
+    + '<div id="msg">'+msgHtml()+'</div><div class="row" style="margin-bottom:12px"><button class="btn light" id="print">🖨️ Print login cards</button>'
+    + (D.isAdmin ? '<button class="btn light" id="enrollc">💳 Enroll whole class</button><select class="in" id="tsel" style="width:auto"><option value="">👩‍🏫 Teacher: none</option>'+(D.teachers || []).map(function(t){ return '<option value="'+esc(t.email)+'"'+(t.email === c.temail ? ' selected' : '')+'>👩‍🏫 '+esc(t.name)+'</option>'; }).join("")+'</select><button class="btn red" id="delc">Delete class</button>' : '') + '</div>'
+    + '<div class="tw"><table><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
+  if (!D.roster.length) h += '<tr><td colspan="8" class="small">No children yet — add their names below.</td></tr>';
+  D.roster.forEach(function(k){
+    var s = progSummary(k.progress), en = (D.enr[k.child_id] || []).map(function(e){ return '<span class="pill g">'+TRACK[e.track]+' · '+fdate(e.ends_at)+'</span>'; }).join(" ");
+    h += '<tr><td><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b></td><td class="pin">'+esc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.circuits+'/10</td><td>'+s.exps+'</td><td>'+(en || '<span class="small">—</span>')+'</td><td class="small">'+ago(k.last_active)+'</td>'
+      + '<td style="white-space:nowrap"><button class="btn light" title="New picture password" data-pin="'+k.child_id+'">🔑</button> <button class="btn red" title="Remove" data-rm="'+k.child_id+'">🗑️</button></td></tr>';
+  });
+  h += '</table></div><div class="card"><h2 style="margin-top:0">➕ Add children</h2><form id="af"><label>Names <span class="small">(first name or nickname only — one per line)</span><textarea class="in" id="names" required placeholder="Akello&#10;Brian&#10;Zuri"></textarea></label>'
+    + '<label>Age group<select class="in" id="kage" style="max-width:280px">'+Object.keys(AGE).map(function(g){ return '<option value="'+g+'"'+(g === c.age_group ? ' selected' : '')+'>'+AGE[g]+'</option>'; }).join("")+'</select></label>'
+    + '<button class="btn" type="submit" style="margin-top:12px">Add children</button></form><p class="small" style="margin-top:8px">Each child gets an avatar and a 2-picture secret password automatically. 🔑 gives a child a new one (and logs them out everywhere).</p></div>';
+  m.innerHTML = h;
+  $("back").onclick = function(){ D.view = "classes"; D.msg = D.err = ""; draw(); };
+  $("print").onclick = printCards;
+  $("af").onsubmit = async function(e){
+    e.preventDefault();
+    var names = $("names").value.split(/\n|,/).map(function(x){ return x.trim().slice(0, 30); }).filter(Boolean), added = 0, fail = "";
+    for (var i = 0; i < names.length; i++){
+      var r = await sb.rpc("class_add_child", { p_class:c.id, p_nickname:names[i], p_age_group:$("kage").value, p_avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)] });
+      if (r.error){ fail = r.error.message; break; } added++;
+    }
+    if (fail){ D.err = "Couldn't add " + names[added] + ": " + fail; D.msg = added ? "Added " + added + "." : ""; }
+    else { D.msg = "✔ Added " + added + " child" + (added === 1 ? "" : "ren") + "."; D.err = ""; }
+    classPage(m);
+  };
+  document.querySelectorAll("[data-pin]").forEach(function(b){ b.onclick = async function(){
+    var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-pin"); })[0];
+    if (!confirm("Give " + k.nickname + " a new picture password? The old one stops working.")) return;
+    var r = await sb.rpc("class_reset_pin", { p_class:c.id, p_child:k.child_id });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ " + k.nickname + "'s new picture password is " + r.data + "."; D.err = ""; }
+    classPage(m);
+  }; });
+  document.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = async function(){
+    var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-rm"); })[0];
+    if (!confirm("Remove " + k.nickname + " from this class? Their stars and progress will be deleted.")) return;
+    var r = await sb.rpc("class_remove_child", { p_class:c.id, p_child:k.child_id });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = k.nickname + " was removed."; D.err = ""; }
+    classPage(m);
+  }; });
+  var ec = $("enrollc"); if (ec) ec.onclick = async function(){
+    var t = prompt("Enroll every child in this class for 1 year.\n\nWhich track? Type mini, mega or sumo:", c.age_group); if (!t) return;
+    t = t.trim().toLowerCase(); if (!TRACK[t]){ say("", "Please type mini, mega or sumo."); return; }
+    var note = prompt("Payment reference (optional, e.g. school invoice number):", ""); if (note === null) return;
+    var r = await sb.rpc("enroll_class", { p_class:c.id, p_track:t, p_note:note });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ Enrolled " + r.data + " child" + (r.data === 1 ? "" : "ren") + " in " + TRACK[t] + " for a year" + (r.data < D.roster.length ? " (the rest were already enrolled)." : "."); D.err = ""; }
+    D.data = null; classPage(m);
+  };
+  var ts = $("tsel"); if (ts) ts.onchange = async function(){
+    var r = await sb.rpc("admin_set_class_teacher", { p_class:c.id, p_teacher_email: ts.value });
+    if (r.error){ say("", r.error.message); return; }
+    c.temail = ts.value; D.data = null; say("✔ Teacher updated.");
+  };
+  var dc = $("delc"); if (dc) dc.onclick = async function(){
+    if (!confirm("Delete the class “" + c.name + "”? Children who only belong to this class are deleted with their progress.")) return;
+    for (var i = 0; i < D.roster.length; i++) await sb.rpc("class_remove_child", { p_class:c.id, p_child:D.roster[i].child_id });
+    var r = await sb.from("classes").delete().eq("id", c.id);
+    if (r.error){ say("", "Couldn't delete: " + r.error.message); return; }
+    D.msg = "Class deleted."; D.view = "classes"; D.data = null; draw();
+  };
+}
+function printCards(){
+  var c = D.cls, cards = (D.roster || []).map(function(k){
+    return '<div class="card"><div class="top">MiniMakers <b>Play &amp; Learn</b></div><div class="av">'+esc(k.avatar)+'</div><div class="nm">'+esc(k.nickname)+'</div>'
+      + '<div class="row"><span>Class code</span><b>'+esc(c.code)+'</b></div><div class="row"><span>Secret pictures</span><b class="pin">'+esc(k.pin || "")+'</b></div>'
+      + '<div class="how">minimakers.me/learn → 👤 → Join my class</div></div>';
+  }).join("");
+  var w = window.open("", "_blank"); if (!w){ say("", "Please allow pop-ups to print the cards."); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Login cards — '+esc(c.name)+'</title><style>'
+    + 'body{font-family:Arial,sans-serif;margin:16px;color:#123}h1{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}'
+    + '.card{border:2px dashed #94a3b8;border-radius:14px;padding:12px;text-align:center;break-inside:avoid}.top{font-size:12px;color:#ff8c00}.av{font-size:40px;margin:6px 0 2px}.nm{font-size:20px;font-weight:bold;margin-bottom:8px}'
+    + '.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid #e2e8f0;padding:6px 2px}.row b{font-size:16px}.pin{font-size:24px!important;letter-spacing:4px}.how{font-size:10px;color:#64748b;margin-top:6px}'
+    + '@media print{body{margin:6mm}h1{display:none}}</style></head><body><h1>'+esc(c.name)+' — cut out and give each child their card</h1><div class="grid">'+cards+'</div>'
+    + '<script>setTimeout(function(){ window.print(); }, 300);<\/script></body></html>');
+  w.document.close();
+}
+
+/* ---------- teachers ---------- */
+async function teachers(m){
+  m.innerHTML = '<h1>👩‍🏫 Teachers</h1><p class="small">Loading…</p>';
+  var t = await teacherCall({ action:"list" });
+  if (t.error){ m.innerHTML = '<h1>👩‍🏫 Teachers</h1><div class="msg err">⚠️ '+esc(t.error)+'</div>'; return; }
+  D.teachers = t.teachers;
+  var d = await loadAll(true); var cls = {};
+  if (d) d.classes.forEach(function(c){ if (c.teacher_id) (cls[c.teacher_id] = cls[c.teacher_id] || []).push(c.name); });
+  var h = '<h1>👩‍🏫 Teachers</h1><p class="sub">Create an account for each teacher. They get a temporary password and must choose their own the first time they sign in.</p><div id="msg">'+msgHtml()+'</div>';
+  if (D.newPw) h += '<div class="card" style="border:2px solid #ff8c00"><h2 style="margin-top:0">🔑 Temporary password for '+esc(D.newPw.email)+'</h2><div class="secret" id="pwv">'+esc(D.newPw.password)+'</div>'
+    + '<p class="small">This is shown <b>only once</b>. Send it to the teacher privately (e.g. WhatsApp or SMS) — they\'ll be asked to change it when they first sign in.</p>'
+    + '<label>Message you can copy</label><textarea class="in" id="pwmsg" readonly style="min-height:110px">Hello '+esc(D.newPw.name || "")+', your MiniMakers teacher account is ready.\n\nSign in at: minimakers.me/learn/admin.html\nEmail: '+esc(D.newPw.email)+'\nTemporary password: '+esc(D.newPw.password)+'\n\nYou\'ll be asked to choose your own password the first time you sign in.</textarea>'
+    + '<div class="row" style="margin-top:8px"><button class="btn" id="copy">📋 Copy message</button><button class="btn light" id="hidepw">Done — hide password</button></div></div>';
+  h += '<div class="card"><h2 style="margin-top:0">➕ New teacher</h2><form id="tf"><div class="grid2"><div><label>Name<input class="in" id="tn" maxlength="80" required></label></div><div><label>Email<input class="in" id="te" type="email" required></label></div></div>'
+    + '<button class="btn" type="submit" style="margin-top:12px" id="tsub">Create teacher account</button></form><p class="small" style="margin-top:8px">If the email already has a Play &amp; Learn account (e.g. a parent who also teaches), it is simply made a teacher — their password doesn\'t change.</p></div>';
+  h += '<div class="tw"><table><tr><th>Name</th><th>Email</th><th>Classes</th><th>Status</th><th>Last sign-in</th><th></th></tr>'
+    + (D.teachers.length ? D.teachers.map(function(x){
+        return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.email)+'</td><td class="small">'+((cls[x.user_id] || []).map(esc).join(", ") || "—")+'</td>'
+          + '<td>'+(x.must_change_password ? '<span class="pill o">Waiting for first sign-in</span>' : '<span class="pill g">Active</span>')+'</td><td class="small">'+ago(x.last_sign_in_at)+'</td>'
+          + '<td style="white-space:nowrap"><button class="btn light" data-reset="'+x.user_id+'">🔑 New temporary password</button> <button class="btn red" data-trm="'+x.user_id+'">Remove</button></td></tr>';
+      }).join("") : '<tr><td colspan="6" class="small">No teachers yet.</td></tr>') + '</table></div>';
+  m.innerHTML = h;
+  var cp = $("copy"); if (cp) cp.onclick = function(){ var t = $("pwmsg"); t.select(); try { navigator.clipboard.writeText(t.value); } catch(e){ document.execCommand("copy"); } cp.textContent = "✔ Copied"; };
+  var hp = $("hidepw"); if (hp) hp.onclick = function(){ D.newPw = null; D.msg = ""; teachers(m); };
+  $("tf").onsubmit = async function(e){
+    e.preventDefault(); $("tsub").disabled = true; say("Creating…");
+    var name = $("tn").value.trim(), r = await teacherCall({ action:"create", name:name, email:$("te").value.trim() });
+    if (r.error){ $("tsub").disabled = false; return say("", r.error); }
+    D.err = "";
+    if (r.existing){ D.newPw = null; D.msg = "✔ " + r.email + " already had an account, so it is now a teacher account. Their password hasn't changed."; }
+    else { D.newPw = { email:r.email, password:r.password, name:name }; D.msg = "✔ Teacher account created."; }
+    teachers(m);
+  };
+  document.querySelectorAll("[data-reset]").forEach(function(b){ b.onclick = async function(){
+    var x = D.teachers.filter(function(t){ return t.user_id === b.getAttribute("data-reset"); })[0];
+    if (!confirm("Give " + x.name + " a new temporary password? Their current password stops working.")) return;
+    var r = await teacherCall({ action:"reset", user_id:x.user_id });
+    if (r.error) return say("", r.error);
+    D.newPw = { email:x.email, password:r.password, name:x.name }; D.msg = "✔ New temporary password made."; D.err = ""; teachers(m);
+  }; });
+  document.querySelectorAll("[data-trm]").forEach(function(b){ b.onclick = async function(){
+    var x = D.teachers.filter(function(t){ return t.user_id === b.getAttribute("data-trm"); })[0];
+    if (!confirm("Remove " + x.name + " as a teacher? They'll be taken off their classes. Their login stays (it becomes a normal family account).")) return;
+    var r = await teacherCall({ action:"remove", user_id:x.user_id });
+    if (r.error) return say("", r.error);
+    D.msg = x.name + " is no longer a teacher."; D.err = ""; D.newPw = null; teachers(m);
+  }; });
+}
+
+/* ---------- premium lessons (read-only list) ---------- */
+async function lessons(m){
+  m.innerHTML = '<h1>📚 Premium lessons</h1><p class="small">Loading…</p>';
+  var r = await sb.from("lessons").select("id,track,level,sort,data,updated_at").order("track").order("sort");
+  if (r.error){ m.innerHTML = '<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  var h = '<h1>📚 Premium lessons</h1><p class="sub">Level 2–3 lessons, stored safely in the database and only sent to enrolled children. To add or edit one, follow section 9B.4 of the maintainer guide.</p>'
+    + '<div class="tw"><table><tr><th>Track</th><th>Level</th><th>Lesson</th><th>Video</th><th>Quiz</th><th>Updated</th></tr>'
+    + r.data.map(function(l){ var d = l.data || {}; return '<tr><td>'+TRACK[l.track]+'</td><td>'+l.level+'</td><td>'+esc(d.emoji)+' <b>'+esc(d.title)+'</b><div class="small">'+esc(l.id)+'</div></td><td>'+(d.video ? '▶ yes' : '—')+'</td><td class="small">'+esc(d.quiz ? d.quiz.q : '—')+'</td><td class="small">'+fdate(l.updated_at)+'</td></tr>'; }).join("")
+    + '</table></div>';
+  m.innerHTML = h;
+}
+
+init();
+</script>
+</body>
+</html>

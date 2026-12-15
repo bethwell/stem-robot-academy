@@ -3514,6 +3514,15 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"admin-dashboard", title:"🛠️ Admin dashboard + teacher accounts", where:"learn/admin.html", link:"admin.html", status:"Testing", started:"2026-12-15",
+    notes:"One place to manage families, paid tracks, classes, teachers and premium lessons. Teachers are created by admins with a one-time temporary password and must set their own on first sign-in.",
+    checks:[
+      { t:"Dashboard: overview, families & paid tracks, classes, teachers, premium lessons", d:true },
+      { t:"Teacher accounts via secure server function (create, new temporary password, remove)", d:true },
+      { t:"Forced password change on first sign-in (dashboard and Play & Learn)", d:true },
+      { t:"Create your first real teacher and sign in as them", d:false },
+      { t:"Copy the Play & Learn side (Dashboard link, forced password change, Join my class) to live", d:false }
+    ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
     checks:[
@@ -3660,6 +3669,7 @@ function acInit(){
     // don't call Supabase directly inside this callback — defer it
     setTimeout(function(){
       if (ev === "PASSWORD_RECOVERY"){ AC.view = "newpass"; S.tab = "account"; render(); }
+      if (AC.user && AC.user.user_metadata && AC.user.user_metadata.must_change_password && AC.view !== "newpass"){ AC.view = "newpass"; AC.msg = "You signed in with a temporary password — please choose your own."; S.tab = "account"; render(); }
       if (!AC.user){ AC.kids = []; AC.kidsLoaded = false; }
       else if (AC.user.id !== was) acLoadKids();
       acPill();
@@ -3683,7 +3693,7 @@ function acPill(){
   if (!el("acct-menu").hidden) acMenuRender();
 }
 function acParentName(){ return (AC.user && AC.user.user_metadata && AC.user.user_metadata.display_name) || (AC.user ? AC.user.email : ""); }
-function acGo(view){ acMenuClose(); if (view === "admin") AC.adm = null; S.tab = "account"; AC.view = view; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); }
+function acGo(view){ acMenuClose(); S.tab = "account"; AC.view = view; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); }
 async function acSignOut(){
   acMenuClose(); await acPush(); if (AC.sb) await AC.sb.auth.signOut();
   acClearLocal("👋 Signed out. This device is back to guest mode.");
@@ -3705,8 +3715,7 @@ function acMenuRender(){
       + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
       + '<button data-acm="details">⚙️ Account details</button>'
       + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
-      + (AC.isAdmin || AC.hasClasses ? '<button data-acm="classes">🏫 Classes'+(AC.isAdmin ? ' <span class="ac-small">· admin</span>' : '')+'</button>' : '')
-      + (AC.isAdmin ? '<button data-acm="admin">🛠️ Enrollments <span class="ac-small">· admin</span></button>' : '')
+      + (AC.isAdmin || AC.hasClasses ? '<button data-acm="dash">🛠️ Dashboard <span class="ac-small">· '+(AC.isAdmin ? 'admin' : 'my classes')+'</span></button>' : '')
       + '<div class="sep"></div><button data-acm="signout" class="danger">🚪 Sign out</button>';
   }
   m.innerHTML = h;
@@ -3717,7 +3726,8 @@ function acMenuRender(){
     else if (a === "switchkid"){ acMenuClose(); acClassLogoutThen(AC.cls.code); }
     else if (a === "join") acStartJoin("");
     else if (a === "kid") acGo("kid");
-    else { if (a === "classes") CL.list = null; acGo(a); }
+    else if (a === "dash"){ acMenuClose(); location.href = "admin.html"; }
+    else acGo(a);
   }; });
 }
 function acMenuOpen(){ acMenuRender(); var mm = el("acct-menu"), r = el("acct-wrap").getBoundingClientRect(); if (r.left + r.width / 2 < window.innerWidth / 2){ mm.style.left = "0"; mm.style.right = "auto"; } else { mm.style.left = ""; mm.style.right = ""; } el("acct-menu").hidden = false; el("acct-pill").setAttribute("aria-expanded", "true"); var f = el("acct-menu").querySelector("button"); if (f) f.focus(); }
@@ -3738,7 +3748,8 @@ async function acLoadKids(){
   acPill(); if (S.tab === "account") renderAccount();
   acLoadEnrollments();
   var ad = await AC.sb.rpc("is_admin"); AC.isAdmin = !ad.error && ad.data === true;
-  var tc = await AC.sb.from("classes").select("id").limit(1); AC.hasClasses = AC.isAdmin || (!tc.error && tc.data.length > 0);
+  var tc = await AC.sb.from("classes").select("id").limit(1), tt = await AC.sb.from("teachers").select("user_id").eq("user_id", AC.user.id).maybeSingle();
+  AC.hasClasses = AC.isAdmin || (!tc.error && tc.data.length > 0) || (!tt.error && !!tt.data);
 }
 
 /* ---- Paid tracks: a child's enrollments (one track, valid for a year) ---- */
@@ -3776,79 +3787,7 @@ function enrLockHtml(track){
   return '<p style="color:#666;font-size:.82rem;margin:0 0 10px">'+acEsc(AC.child.nickname)+' isn\'t enrolled in '+acEsc(track.name)+' yet. Once you\'ve paid, we unlock the whole track for a year.</p><a href="/#contact" '+b+'>Enroll '+acEsc(AC.child.nickname)+' →</a>';
 }
 
-/* ---- Admin: manage enrollments (MiniMakers staff only; the database enforces this) ---- */
 var TRACK_NAMES = { mini:"Mini-makers", mega:"Mega-makers", sumo:"Sumo-makers" };
-async function acAdminLoad(){
-  var p = await AC.sb.from("profiles").select("id,display_name,email,created_at").order("created_at", { ascending:false });
-  var k = await AC.sb.from("children").select("id,parent_id,nickname,age_group,avatar,created_at").order("created_at");
-  var e = await AC.sb.from("enrollments").select("id,child_id,track,starts_at,ends_at,note,created_at").order("ends_at", { ascending:false });
-  if (p.error || k.error || e.error){ AC.adm = { err: (p.error || k.error || e.error).message }; }
-  else AC.adm = { profiles:p.data, kids:k.data, enr:e.data };
-  if (S.tab === "account" && AC.view === "admin") renderAccount();
-}
-function acAdminHtml(){
-  var h = '<button class="back-btn ac-back" data-acv="family">← My family</button><h2 class="page-title">🛠️ Enrollments</h2>'
-    + '<p class="page-sub">When a parent pays for a child, enroll that child in their track. It unlocks Level 2–3 lessons for one year.</p><div id="ac-status">'+acStatusHtml()+'</div>';
-  if (!AC.adm) return h + '<p class="ac-small">Loading families…</p>';
-  if (AC.adm.err) return h + '<div class="ac-err">⚠️ '+acEsc(AC.adm.err)+'</div>';
-  var now = new Date().toISOString(), A = AC.adm;
-  var active = A.enr.filter(function(e){ return e.starts_at <= now && e.ends_at > now; });
-  h += '<div class="adm-stats"><div><b>'+A.profiles.length+'</b><span>families</span></div><div><b>'+A.kids.length+'</b><span>children</span></div><div><b>'+active.length+'</b><span>active enrollments</span></div></div>'
-    + '<input class="adm-search" id="adm-q" placeholder="🔎 Search parent name, email or child nickname" value="'+acEsc(AC.admQ)+'">';
-  var q = AC.admQ.trim().toLowerCase(), shown = 0;
-  A.profiles.forEach(function(p){
-    var kids = A.kids.filter(function(c){ return c.parent_id === p.id; });
-    var hay = ((p.display_name||"") + " " + (p.email||"") + " " + kids.map(function(c){ return c.nickname; }).join(" ")).toLowerCase();
-    if (q && hay.indexOf(q) < 0) return;
-    shown++;
-    h += '<div class="adm-fam"><div class="adm-parent"><b>'+acEsc(p.display_name || "(no name)")+'</b><span>'+acEsc(p.email || "")+'</span></div>';
-    if (!kids.length) h += '<p class="ac-small">No children added yet.</p>';
-    kids.forEach(function(c){
-      h += '<div class="adm-kid"><div class="adm-kname">'+acEsc(c.avatar)+' <b>'+acEsc(c.nickname)+'</b> <span>'+AGE_GROUPS[c.age_group]+'</span></div><div class="adm-tracks">';
-      ["mini","mega","sumo"].forEach(function(t){
-        var es = A.enr.filter(function(e){ return e.child_id === c.id && e.track === t; });
-        var cur = es.filter(function(e){ return e.starts_at <= now && e.ends_at > now; })[0];
-        var past = es.filter(function(e){ return e.ends_at <= now; })[0];
-        if (cur){
-          h += '<div class="adm-chip on"><span>✅ '+TRACK_NAMES[t]+' until '+acDate(cur.ends_at)+(cur.note ? ' · <i>'+acEsc(cur.note)+'</i>' : '')+'</span>'
-            + '<button data-admx="'+cur.id+'">+1 year</button><button data-admdel="'+cur.id+'" class="del">Remove</button></div>';
-        } else {
-          h += '<div class="adm-chip'+(t === c.age_group ? ' main' : '')+'"><span>'+(past ? '⌛ '+TRACK_NAMES[t]+' ended '+acDate(past.ends_at) : TRACK_NAMES[t])+'</span>'
-            + '<button data-admadd="'+c.id+'|'+t+'">'+(past ? 'Renew 1 year' : 'Enroll 1 year')+'</button></div>';
-        }
-      });
-      h += '</div></div>';
-    });
-    h += '</div>';
-  });
-  if (!shown) h += '<p class="ac-small">No families match “'+acEsc(AC.admQ)+'”.</p>';
-  return h;
-}
-function acAdminWire(){
-  var q = el("adm-q"); if (q){ q.oninput = function(){ AC.admQ = q.value; var pos = q.selectionStart; renderAccount(); var n = el("adm-q"); n.focus(); n.setSelectionRange(pos, pos); }; }
-  document.querySelectorAll("[data-admadd]").forEach(function(b){ b.onclick = async function(){
-    var parts = b.getAttribute("data-admadd").split("|"), c = AC.adm.kids.filter(function(k){ return k.id === parts[0]; })[0];
-    var note = prompt("Enroll " + c.nickname + " in " + TRACK_NAMES[parts[1]] + " for 1 year.\n\nPayment reference (optional, e.g. mobile money transaction ID):", "");
-    if (note === null) return;
-    var r = await AC.sb.from("enrollments").insert({ child_id: parts[0], track: parts[1], note: note.trim().slice(0, 200) || null });
-    if (r.error) acStatus("", "Couldn't enroll: " + r.error.message); else acStatus("✔ " + c.nickname + " is enrolled in " + TRACK_NAMES[parts[1]] + " for a year.");
-    acAdminLoad(); acLoadEnrollments();
-  }; });
-  document.querySelectorAll("[data-admx]").forEach(function(b){ b.onclick = async function(){
-    var e = AC.adm.enr.filter(function(x){ return x.id === b.getAttribute("data-admx"); })[0];
-    var base = new Date(Math.max(new Date(e.ends_at).getTime(), Date.now())); base.setFullYear(base.getFullYear() + 1);
-    if (!confirm("Extend to " + acDate(base) + "?")) return;
-    var r = await AC.sb.from("enrollments").update({ ends_at: base.toISOString() }).eq("id", e.id);
-    if (r.error) acStatus("", "Couldn't extend: " + r.error.message); else acStatus("✔ Extended to " + acDate(base) + ".");
-    acAdminLoad(); acLoadEnrollments();
-  }; });
-  document.querySelectorAll("[data-admdel]").forEach(function(b){ b.onclick = async function(){
-    if (!confirm("Remove this enrollment? The child will lose access to the paid lessons straight away.")) return;
-    var r = await AC.sb.from("enrollments").delete().eq("id", b.getAttribute("data-admdel"));
-    if (r.error) acStatus("", "Couldn't remove: " + r.error.message); else acStatus("Enrollment removed.");
-    acAdminLoad(); acLoadEnrollments();
-  }; });
-}
 
 // Upload any progress that changed since the last sync
 async function acPush(){
@@ -3917,7 +3856,6 @@ function renderAccount(){
     el("app").innerHTML = h; return;
   }
   if (AC.mode === "class" || AC.view === "join"){ acRenderJoin(); return; }
-  if (AC.user && (AC.view === "classes" || AC.view === "class")){ acRenderClasses(); return; }
   if (AC.view === "newpass" && AC.user){
     h += '<h2 class="page-title">🔑 Choose a new password</h2><div class="ac-card"><form id="ac-form"><label>New password <span class="ac-small">(at least 8 characters)</span><input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label><label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show passwords</label><button class="btn-primary" type="submit">Save password</button></form><div id="ac-status">'+acStatusHtml()+'</div></div></div>';
   } else if (!AC.user){
@@ -3940,9 +3878,6 @@ function renderAccount(){
     }
     h += '<div id="ac-status">'+acStatusHtml()+'</div></div>'
       + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
-  } else if (AC.view === "admin" && AC.isAdmin){
-    h += acAdminHtml() + '</div>';
-    if (!AC.adm) setTimeout(acAdminLoad, 0);
   } else if (AC.view === "details"){
     var since = AC.user.created_at ? new Date(AC.user.created_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" }) : "";
     var del = "mailto:minimakersug@gmail.com?subject=" + encodeURIComponent("Delete my MiniMakers family account") + "&body=" + encodeURIComponent("Please delete my MiniMakers family account and all my children's profiles and progress.\n\nAccount email: " + AC.user.email);
@@ -3990,7 +3925,6 @@ function renderAccount(){
     acStatus(k.nickname + " was removed."); acLoadKids();
   }; });
   var so2 = el("ac-signout2"); if (so2) so2.onclick = acSignOut;
-  if (AC.view === "admin") acAdminWire();
   var nf = el("ac-nameform"); if (nf) nf.onsubmit = async function(e){
     e.preventDefault(); var n = el("ac-dname").value.trim(); if (!n) return;
     var r = await AC.sb.auth.updateUser({ data: { display_name: n } });
@@ -4015,7 +3949,8 @@ function renderAccount(){
     var back = location.origin + location.pathname + "#account", r;
     try {
       if (AC.view === "newpass" || AC.view === "details"){
-        r = await AC.sb.auth.updateUser({ password: el("ac-pass").value });
+        r = await AC.sb.auth.updateUser({ password: el("ac-pass").value, data: { must_change_password: false } });
+        if (!r.error && r.data && r.data.user) AC.user = r.data.user;
         if (!r.error){ if (AC.view === "newpass") AC.view = "family"; f.reset(); acStatus("✔ Password changed."); if (AC.view === "family") renderAccount(); }
       } else if (AC.view === "forgot"){
         r = await AC.sb.auth.resetPasswordForEmail(el("ac-email").value.trim(), { redirectTo: back });
@@ -4145,168 +4080,6 @@ async function acClassLogoutThen(code){
   location.hash = "join-" + code; location.reload();
 }
 
-/* ---- Teacher / admin: classes ---- */
-function acProgSummary(p){
-  p = p || {};
-  var a = p.miniMakersAcademy || {}, c = (p.miniMakersCircuits || {}).done || {}, pr = p.miniMakersPractical || {}, e = (p.miniMakersEsp32 || {}).done || {};
-  var exps = 0; for (var k in pr){ if (pr[k] && pr[k].done) exps++; }
-  return { stars: a.stars || 0, circuits: Object.keys(c).length, exps: exps, esp: Object.keys(e).length };
-}
-function acAgo(d){
-  if (!d) return "never";
-  var s = (Date.now() - new Date(d).getTime()) / 1000;
-  if (s < 3600) return "just now"; if (s < 86400) return Math.round(s / 3600) + "h ago";
-  var dd = Math.round(s / 86400); return dd === 1 ? "yesterday" : dd + " days ago";
-}
-async function acClassesLoad(){
-  var r = await AC.sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false });
-  if (r.error){ CL.err = r.error.message; CL.list = []; }
-  else {
-    CL.list = r.data;
-    var m = await AC.sb.from("class_members").select("class_id"); CL.counts = {};
-    if (!m.error) m.data.forEach(function(x){ CL.counts[x.class_id] = (CL.counts[x.class_id] || 0) + 1; });
-    var t = await AC.sb.rpc("class_teacher_emails"); CL.emails = {};
-    if (!t.error) t.data.forEach(function(x){ CL.emails[x.class_id] = x.email; });
-  }
-  AC.hasClasses = AC.isAdmin || CL.list.length > 0;
-  if (S.tab === "account" && AC.view === "classes") renderAccount();
-}
-async function acClassLoad(){
-  var r = await AC.sb.rpc("class_roster", { p_class: CL.cur.id });
-  if (r.error){ CL.err = r.error.message; CL.roster = []; }
-  else {
-    CL.roster = r.data; CL.enr = {};
-    var ids = r.data.map(function(k){ return k.child_id; });
-    if (ids.length){
-      var now = new Date().toISOString();
-      var e = await AC.sb.from("enrollments").select("child_id,track,ends_at").in("child_id", ids).lte("starts_at", now).gt("ends_at", now);
-      if (!e.error) e.data.forEach(function(x){ (CL.enr[x.child_id] = CL.enr[x.child_id] || []).push(x); });
-    }
-  }
-  if (S.tab === "account" && AC.view === "class") renderAccount();
-}
-function acRenderClasses(){
-  var h = '<div class="page ac-page'+(AC.view === "class" ? ' ac-wide' : '')+'">';
-  if (AC.view === "classes"){
-    h += '<button class="back-btn ac-back" data-acv="family">← My family</button><h2 class="page-title">🏫 Classes</h2>'
-      + '<p class="page-sub">'+(AC.isAdmin ? 'Create a class, add its teacher, and share the class code with the children.' : 'Your classes. Open one to add children, print login cards and see progress.')+'</p><div id="ac-status">'+acStatusHtml()+'</div>';
-    if (AC.isAdmin){
-      h += '<div class="ac-card"><h3>➕ New class</h3><form id="cl-new"><label>Class name<input id="cl-name" maxlength="80" required placeholder="e.g. Robotics Club — Wednesdays"></label>'
-        + '<label>School <span class="ac-small">(optional)</span><input id="cl-school" maxlength="80"></label>'
-        + '<label>Age group<select id="cl-age">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'">'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
-        + '<label>Teacher\'s email <span class="ac-small">(they need a free account first; you can add this later)</span><input id="cl-teacher" type="email"></label>'
-        + '<label class="ac-check"><input type="checkbox" id="cl-consent" required> <span>The school has parents\' consent for their children to use Play &amp; Learn (see our <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>)</span></label>'
-        + '<button class="btn-primary" type="submit">Create class</button></form></div>';
-    }
-    if (!CL.list) { h += '<p class="ac-small">Loading classes…</p>'; setTimeout(acClassesLoad, 0); }
-    else if (!CL.list.length) h += '<p class="ac-small">No classes yet.</p>';
-    else CL.list.forEach(function(c){
-      h += '<div class="cl-card"><div><b>'+acEsc(c.name)+'</b><span>'+(c.school ? acEsc(c.school)+' · ' : '')+AGE_GROUPS[c.age_group]+' · '+(CL.counts[c.id] || 0)+' children</span>'
-        + '<span>Teacher: '+(CL.emails[c.id] ? acEsc(CL.emails[c.id]) : '<i>not set</i>')+'</span></div>'
-        + '<div class="cl-code">'+acEsc(c.code)+'</div><button class="btn-primary" data-clopen="'+c.id+'">Open →</button></div>';
-    });
-    h += '</div>';
-  } else {
-    var c = CL.cur;
-    h += '<button class="back-btn ac-back" data-acgo2="classes">← All classes</button><h2 class="page-title">🏫 '+acEsc(c.name)+'</h2>'
-      + '<p class="page-sub">'+(c.school ? acEsc(c.school)+' · ' : '')+AGE_GROUPS[c.age_group]+(CL.emails[c.id] ? ' · Teacher: '+acEsc(CL.emails[c.id]) : '')+'</p>'
-      + '<div class="cl-join">Class code <b class="cl-big">'+acEsc(c.code)+'</b><span>Children go to <b>minimakers.me/learn</b>, tap 👤 → <b>Join my class</b>, type the code, tap their name and their 2 secret pictures.</span></div>'
-      + '<div id="ac-status">'+acStatusHtml()+'</div>'
-      + '<div class="es-ctrl"><button class="es-btn" id="cl-print">🖨️ Print login cards</button>'
-      + (AC.isAdmin ? '<button class="es-btn" id="cl-enroll">💳 Enroll whole class</button><button class="es-btn" id="cl-teach">👩‍🏫 Change teacher</button><button class="es-btn" id="cl-del" style="background:#fee2e2;color:#b91c1c">Delete class</button>' : '') + '</div>';
-    if (!CL.roster){ h += '<p class="ac-small">Loading children…</p>'; setTimeout(acClassLoad, 0); }
-    else {
-      h += '<div class="cl-table-wrap"><table class="cl-table"><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
-      if (!CL.roster.length) h += '<tr><td colspan="8" class="ac-small">No children yet — add their names below.</td></tr>';
-      CL.roster.forEach(function(k){
-        var s = acProgSummary(k.progress), en = (CL.enr[k.child_id] || []).map(function(e){ return TRACK_NAMES[e.track] + ' until ' + acDate(e.ends_at); }).join("<br>");
-        h += '<tr><td><span class="cl-av">'+acEsc(k.avatar)+'</span> <b>'+acEsc(k.nickname)+'</b></td><td class="cl-pin">'+acEsc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.circuits+'/10</td><td>'+s.exps+'</td><td class="ac-small">'+(en || "—")+'</td><td class="ac-small">'+acAgo(k.last_active)+'</td>'
-          + '<td class="cl-act"><button title="New picture password" data-clpin="'+k.child_id+'">🔑</button><button title="Remove from class" data-cldel="'+k.child_id+'">🗑️</button></td></tr>';
-      });
-      h += '</table></div>';
-      h += '<div class="ac-card"><h3>➕ Add children</h3><form id="cl-add"><label>Names <span class="ac-small">(first name or nickname only — one per line)</span><textarea id="cl-names" rows="5" required placeholder="Akello&#10;Brian&#10;Zuri"></textarea></label>'
-        + '<label>Age group<select id="cl-kage">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'"'+(g === c.age_group ? ' selected' : '')+'>'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
-        + '<button class="btn-primary" type="submit">Add children</button></form><p class="ac-small" style="text-align:left;margin-top:10px">Each child gets an avatar and a 2-picture secret password automatically. Use 🔑 to give a child a new one.</p></div>';
-    }
-    h += '</div>';
-  }
-  el("app").innerHTML = h;
-  document.querySelectorAll("[data-acv]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); AC.view = b.getAttribute("data-acv"); AC.msg = AC.err = ""; renderAccount(); }; });
-  document.querySelectorAll("[data-acgo2]").forEach(function(b){ b.onclick = function(){ CL.list = null; acGo("classes"); }; });
-  document.querySelectorAll("[data-clopen]").forEach(function(b){ b.onclick = function(){
-    CL.cur = CL.list.filter(function(x){ return x.id === b.getAttribute("data-clopen"); })[0]; CL.roster = null; AC.msg = AC.err = ""; AC.view = "class"; renderAccount(); window.scrollTo(0, 0);
-  }; });
-  var nf = el("cl-new"); if (nf) nf.onsubmit = async function(e){
-    e.preventDefault();
-    var r = await AC.sb.rpc("admin_create_class", { p_name: el("cl-name").value.trim(), p_school: el("cl-school").value.trim(), p_age_group: el("cl-age").value, p_teacher_email: el("cl-teacher").value.trim(), p_consent: el("cl-consent").checked });
-    if (r.error) return acStatus("", "Couldn't create class: " + r.error.message);
-    acStatus("✔ Class created. Its code is " + r.data.code + "."); CL.list = null; acClassesLoad();
-  };
-  var af = el("cl-add"); if (af) af.onsubmit = async function(e){
-    e.preventDefault();
-    var names = el("cl-names").value.split(/\n|,/).map(function(x){ return x.trim().slice(0, 30); }).filter(Boolean), age = el("cl-kage").value, added = 0, fail = "";
-    for (var i = 0; i < names.length; i++){
-      var r = await AC.sb.rpc("class_add_child", { p_class: CL.cur.id, p_nickname: names[i], p_age_group: age, p_avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)] });
-      if (r.error){ fail = r.error.message; break; } added++;
-    }
-    if (fail) acStatus(added ? "Added " + added + "." : "", "Couldn't add " + (names[added] || "") + ": " + fail);
-    else acStatus("✔ Added " + added + " child" + (added === 1 ? "" : "ren") + ".");
-    CL.roster = null; acClassLoad();
-  };
-  document.querySelectorAll("[data-clpin]").forEach(function(b){ b.onclick = async function(){
-    var k = CL.roster.filter(function(x){ return x.child_id === b.getAttribute("data-clpin"); })[0];
-    if (!confirm("Give " + k.nickname + " a new picture password? Their old one will stop working.")) return;
-    var r = await AC.sb.rpc("class_reset_pin", { p_class: CL.cur.id, p_child: k.child_id });
-    if (r.error) return acStatus("", "Couldn't change it: " + r.error.message);
-    acStatus("✔ " + k.nickname + "'s new picture password is " + r.data + "."); acClassLoad();
-  }; });
-  document.querySelectorAll("[data-cldel]").forEach(function(b){ b.onclick = async function(){
-    var k = CL.roster.filter(function(x){ return x.child_id === b.getAttribute("data-cldel"); })[0];
-    if (!confirm("Remove " + k.nickname + " from this class? Their stars and progress will be deleted.")) return;
-    var r = await AC.sb.rpc("class_remove_child", { p_class: CL.cur.id, p_child: k.child_id });
-    if (r.error) return acStatus("", "Couldn't remove: " + r.error.message);
-    acStatus(k.nickname + " was removed."); acClassLoad();
-  }; });
-  var pb = el("cl-print"); if (pb) pb.onclick = acPrintCards;
-  var eb = el("cl-enroll"); if (eb) eb.onclick = async function(){
-    var t = prompt("Enroll every child in this class for 1 year.\n\nWhich track? Type mini, mega or sumo:", CL.cur.age_group); if (!t) return;
-    t = t.trim().toLowerCase(); if (!TRACK_NAMES[t]) return acStatus("", "Please type mini, mega or sumo.");
-    var note = prompt("Payment reference (optional, e.g. school invoice number):", ""); if (note === null) return;
-    var r = await AC.sb.rpc("enroll_class", { p_class: CL.cur.id, p_track: t, p_note: note });
-    if (r.error) return acStatus("", "Couldn't enroll: " + r.error.message);
-    acStatus("✔ Enrolled " + r.data + " child" + (r.data === 1 ? "" : "ren") + " in " + TRACK_NAMES[t] + " for a year" + (r.data < CL.roster.length ? " (the rest were already enrolled)." : ".")); acClassLoad();
-  };
-  var tb = el("cl-teach"); if (tb) tb.onclick = async function(){
-    var em = prompt("Teacher's email (they need a free account). Leave empty to remove the teacher:", CL.emails[CL.cur.id] || ""); if (em === null) return;
-    var r = await AC.sb.rpc("admin_set_class_teacher", { p_class: CL.cur.id, p_teacher_email: em.trim() });
-    if (r.error) return acStatus("", r.error.message);
-    if (em.trim()) CL.emails[CL.cur.id] = em.trim(); else delete CL.emails[CL.cur.id];
-    acStatus("✔ Teacher updated."); renderAccount();
-  };
-  var db = el("cl-del"); if (db) db.onclick = async function(){
-    if (!confirm("Delete the class “" + CL.cur.name + "”? Children who only belong to this class will be deleted with their progress.")) return;
-    for (var i = 0; i < (CL.roster || []).length; i++) await AC.sb.rpc("class_remove_child", { p_class: CL.cur.id, p_child: CL.roster[i].child_id });
-    var r = await AC.sb.from("classes").delete().eq("id", CL.cur.id);
-    if (r.error) return acStatus("", "Couldn't delete: " + r.error.message);
-    AC.msg = "Class deleted."; CL.list = null; AC.view = "classes"; renderAccount();
-  };
-}
-function acPrintCards(){
-  var c = CL.cur, cards = (CL.roster || []).map(function(k){
-    return '<div class="card"><div class="top">MiniMakers <b>Play &amp; Learn</b></div><div class="av">'+acEsc(k.avatar)+'</div><div class="nm">'+acEsc(k.nickname)+'</div>'
-      + '<div class="row"><span>Class code</span><b>'+acEsc(c.code)+'</b></div><div class="row"><span>Secret pictures</span><b class="pin">'+acEsc(k.pin || "")+'</b></div>'
-      + '<div class="how">minimakers.me/learn → 👤 → Join my class</div></div>';
-  }).join("");
-  var w = window.open("", "_blank");
-  if (!w){ acStatus("", "Please allow pop-ups to print the cards."); return; }
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Login cards — '+acEsc(c.name)+'</title><style>'
-    + 'body{font-family:Arial,sans-serif;margin:16px;color:#123}h1{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}'
-    + '.card{border:2px dashed #94a3b8;border-radius:14px;padding:12px;text-align:center;break-inside:avoid}.top{font-size:12px;color:#ff8c00}.av{font-size:40px;margin:6px 0 2px}.nm{font-size:20px;font-weight:bold;margin-bottom:8px}'
-    + '.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid #e2e8f0;padding:6px 2px}.row b{font-size:16px}.pin{font-size:24px!important;letter-spacing:4px}.how{font-size:10px;color:#64748b;margin-top:6px}'
-    + '@media print{body{margin:6mm}h1{display:none}}</style></head><body><h1>'+acEsc(c.name)+' — cut out and give each child their card</h1><div class="grid">'+cards+'</div>'
-    + '<script>setTimeout(function(){ window.print(); }, 300);<\/script></body></html>');
-  w.document.close();
-}
 
 /* ================= ROUTER ================= */
 function render(){
