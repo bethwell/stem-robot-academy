@@ -30,11 +30,11 @@ If the Word copy in Drive and the copy in the repository ever disagree, **the re
 
 # 2. How the website works (the big picture)
 
-The site is a **static website**: it is only HTML, CSS and JavaScript files, and there is no server of our own to look after. Parent logins and cloud-saved progress use **Supabase**, a hosted database service (section 9A). For now this is on the test page only.
+The site is a **static website**: it is only HTML, CSS and JavaScript files, and there is no server of our own to look after. Parent logins and cloud-saved progress use **Supabase**, a hosted database service (section 9A).
 
 - **Hosting:** GitHub Pages serves the files in the `main` branch directly. The file `CNAME` tells GitHub the site's domain is `minimakers.me`.
 - **Publishing:** whenever a commit is pushed to `main`, GitHub Pages rebuilds the site automatically. Changes appear on minimakers.me within about 1–2 minutes. There is no separate "deploy" button.
-- **Kids' progress (stars, completed missions, etc.)** is saved in the visitor's own browser (`localStorage`). On the live page nothing is sent anywhere, so a guest who changes device or clears their browser loses their progress. On the test page, a signed-in parent's children also have their progress copied to Supabase (section 9A).
+- **Kids' progress (stars, completed missions, etc.)** is saved in the visitor's own browser (`localStorage`). For guests nothing is sent anywhere, so a guest who changes device or clears their browser loses their progress. When a parent is signed in, the active child's progress is also copied to Supabase (section 9A).
 - **Contact form** messages are sent by a free service called Web3Forms (see 4.4).
 - **Shop orders** are not paid online: the cart builds a WhatsApp message to the MiniMakers number (see section 5).
 - **Shop prices for supplier products** are refreshed every day by an automatic GitHub Action (see 5.3).
@@ -316,7 +316,7 @@ All browser storage keys used by the site:
 | `miniMakersLaunch` | Robot Launch |
 | `miniMakersEsp32` | ESP32 Lab (test page only for now) |
 | `miniMakersBuilds` | Builds tracker edits (test page only) |
-| `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (test page only, section 9A) |
+| `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (section 9A) |
 | `mmCart` | Shop cart |
 
 **Never rename an existing key** — every child would lose their progress.
@@ -330,7 +330,6 @@ Differences from the live page:
 - Its `<title>` starts with `TEST ·` and it has `<meta name="robots" content="noindex">` so Google doesn't list it.
 - It has a **🧪 Builds** tab (the pending builds tracker, section 8) and a shortcut card on its home screen.
 - It has the **📶 ESP32 Lab** tab and home card (section 9).
-- It has the **👤 Sign in** button in the header and the Family account page (section 9A), plus the Supabase library loaded in `<head>`.
 - Everything else should be **identical to the live page**. When you change the live page, make the same change on the test page so they don't drift apart.
 
 The test-only features check `IS_TEST` (true when the address ends in `test.html` or the title starts with `TEST`), so the Builds tab never shows on the live page even if the code is copied.
@@ -356,7 +355,7 @@ Builds at the time of writing:
 | Build | Status |
 |---|---|
 | 📶 ESP32 Lab | Testing |
-| 👤 Family accounts (Supabase) | Testing |
+| 👤 Family accounts (Supabase) | Live |
 | 🎓 Online Lessons layout | Testing |
 | ⚡ Circuit Lab → Learn tab | Live |
 | 🗂️ Top tabs: Learn + Games | Live |
@@ -387,7 +386,7 @@ The interpreter (`esCompile` / `esRun`) is deliberately tiny. It understands:
 
 It does **not** yet understand `if`, `for`, `while`, `digitalRead`, `analogRead` or functions — it shows a friendly "not in this lesson yet" message. New lessons that need sensors or buzzers will need the interpreter extended and new parts drawn in `esBoardSvg()`.
 
-# 9A. Family accounts and the backend (Supabase) — test page only for now
+# 9A. Family accounts and the backend (Supabase)
 
 Parents can create an account, add their children, and choose which child is playing on a device. Each child's stars and game progress are then saved to the cloud and follow them to any device. Children never have an email or password.
 
@@ -398,7 +397,7 @@ Parents can create an account, add their children, and choose which child is pla
 | Service | Supabase (hosted Postgres database + logins) — https://supabase.com/dashboard |
 | Project | **Minimakers**, region `eu-west-2` (London), project id `dpkeejuafdxtlniixeke` |
 | Plan | Free (see the warning in 9A.6) |
-| API address in the page | `SB_URL` in the ACCOUNTS block of `test.html` |
+| API address in the page | `SB_URL` in the ACCOUNTS block of `learn/index.html` and `learn/test.html` |
 | Public key in the page | `SB_KEY` (a *publishable* key — safe to be public) |
 | Library | `@supabase/supabase-js` loaded from cdn.jsdelivr.net in `<head>` (version pinned, e.g. `@2.120.0`) |
 
@@ -429,7 +428,7 @@ Database changes are made as *migrations* (Supabase › Database › Migrations 
 
 ## 9A.4 How it works in the page
 
-Code block "ACCOUNTS" in `test.html`; CSS starts at `/* Accounts */`.
+Code block "ACCOUNTS" in both `learn/index.html` and `learn/test.html` (keep them identical); CSS starts at `/* Accounts */`.
 
 - **👤 button** in the header (`id="acct-pill"`) shows "Sign in", "My family", or the active child's avatar and nickname. It opens the account page (`S.tab = "account"`, link `#account`).
 - **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name, the password twice (they must match; a "Show passwords" tick-box reveals them) and a tick-box "I am a parent or guardian, aged 18 or over, and I agree to the Privacy Notice (including storage outside Uganda)" — this is the parent consent the law requires for children's data. Supabase emails a confirmation link.
@@ -442,7 +441,7 @@ Code block "ACCOUNTS" in `test.html`; CSS starts at `/* Accounts */`.
 ## 9A.5 Supabase dashboard settings (must be set by the owner)
 
 - **Authentication › URL Configuration › Site URL:** `https://minimakers.me`
-- **Redirect URLs:** `https://minimakers.me/learn/test.html` (and later `https://minimakers.me/learn/`). Without these, confirmation and password-reset links won't come back to the site.
+- **Redirect URLs:** `https://minimakers.me/learn/**` (covers the live page and the test page). Without these, confirmation and password-reset links won't come back to the site.
 - **Email sending (Brevo):** login emails go through **Brevo** (free plan, 300 emails/day). Supabase › Authentication › Emails › SMTP Settings: custom SMTP on, sender `no-reply@minimakers.me` / `MiniMakers`, host `smtp-relay.brevo.com`, port `587`, username = the *Login* shown in Brevo › Settings › SMTP & API, password = a Brevo **SMTP key** (not an API key; never commit or share it). The minimakers.me domain must stay verified in Brevo (DNS records at the domain registrar) or emails go to spam. Sent emails can be checked in Brevo › Transactional › Logs.
 - **Email templates:** the branded "Confirm signup" and "Reset password" emails are kept in `docs/email-templates/` (subjects in its README). If you change them in Supabase, update those files too.
 - **Email rate limit:** Supabase › Authentication › Rate Limits controls how many auth emails can be sent per hour; raise it if many families sign up at once (Brevo's free plan allows 300/day).
@@ -525,6 +524,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Family accounts went live on the Play & Learn page (👤 Sign in button, Family account page, cloud progress) | `learn/index.html`, `learn/test.html` |
 | 2026-12-15 | Privacy Notice approved: removed DRAFT banner and noindex | `learn/privacy.html` |
 | 2026-12-15 | Drafted Privacy Notice for Families and linked it from sign-up (consent tick-box) and the account page | `learn/privacy.html`, `learn/test.html` |
 | 2026-12-15 | Owner tested sign-up from an outside email address through Brevo with the branded template — working | Builds tracker |

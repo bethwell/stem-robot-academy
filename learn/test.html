@@ -3427,7 +3427,7 @@ var BUILDS = [
       { t:"Check it on phone and PC", d:true },
       { t:"Copy to live learn/index.html", d:true }
     ] },
-  { id:"family-accounts", title:"👤 Family accounts (Supabase)", where:"👤 Sign in button in the header (this page)", link:"#account", status:"Testing", started:"2026-12-15",
+  { id:"family-accounts", title:"👤 Family accounts (Supabase)", where:"👤 Sign in button in the header (live + test)", link:"#account", status:"Live", started:"2026-12-15",
     notes:"Parents sign in; each child is a nickname profile; stars and game progress sync to the cloud per child. Backend: Supabase project Minimakers.",
     checks:[
       { t:"Database tables with privacy rules (each family sees only its own data)", d:true },
@@ -3442,7 +3442,7 @@ var BUILDS = [
       { t:"Owner approves privacy notice, then remove its DRAFT banner and noindex tag", d:true },
       { t:"Register with Uganda's Personal Data Protection Office (PDPO)", d:false },
       { t:"Move to the paid plan before real learners rely on it (free projects pause after 1 week unused)", d:false },
-      { t:"Copy to live learn/index.html", d:false }
+      { t:"Copy to live learn/index.html", d:true }
     ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
