@@ -432,7 +432,7 @@ Database changes are made as *migrations* (Supabase › Database › Migrations 
 Code block "ACCOUNTS" in `test.html`; CSS starts at `/* Accounts */`.
 
 - **👤 button** in the header (`id="acct-pill"`) shows "Sign in", "My family", or the active child's avatar and nickname. It opens the account page (`S.tab = "account"`, link `#account`).
-- **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name and a tick-box "I am a parent or guardian, aged 18 or over". Supabase emails a confirmation link.
+- **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name, the password twice (they must match; a "Show passwords" tick-box reveals them) and a tick-box "I am a parent or guardian, aged 18 or over". Supabase emails a confirmation link.
 - **Signed in:** list of children with **Play as …**, 🗑️ remove, an **Add a child** form (nickname, age group, avatar), and Sign out.
 - **Syncing** (`acPush`): every 20 seconds, and when the page is hidden or closed, any changed `SYNC_KEYS` values are uploaded for the active child.
 - **Play as** (`acUseChild`): saves the current child, downloads the chosen child's progress into the browser, then reloads the page so every game picks it up. The **first** time a child with no cloud data is chosen on a device that already has guest progress, that guest progress is kept and saved to the child.
@@ -524,6 +524,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Sign-up and new-password forms ask for the password twice and have a "Show passwords" option | `learn/test.html` |
 | 2026-12-15 | Connected Brevo as the email service (custom SMTP) and added branded confirm/reset email templates | `docs/email-templates/`, Supabase settings |
 | 2026-12-15 | Owner tested sign-up end to end (confirmation email, child profile, progress sync); Builds tracker steps ticked | `learn/test.html` |
 | 2026-12-15 | Added Supabase backend (project Minimakers): parent accounts, child profiles, cloud progress sync, privacy rules; Family account page and 👤 header button on the test page; Builds tracker entry | `learn/test.html`, Supabase migrations, `docs/MAINTAINER-GUIDE.md` |

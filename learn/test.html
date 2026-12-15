@@ -364,6 +364,7 @@
   .ac-card input:focus, .ac-card select:focus { outline: none; border-color: #ff8c00; }
   .ac-card .btn-primary { margin-top: 14px; width: 100%; border: none; cursor: pointer; }
   .ac-check { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 600 !important; }
+  .ac-show { margin-top: 6px !important; font-size: .8rem !important; color: #64748b !important; }
   .ac-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #ff8c00; }
   .ac-switch { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 6px; }
   .ac-switch button { flex: 1; border-radius: 9px; padding: 8px; font-weight: 800; background: none; color: #64748b; }
@@ -3679,7 +3680,7 @@ function renderAccount(){
     el("app").innerHTML = h; return;
   }
   if (AC.view === "newpass" && AC.user){
-    h += '<h2 class="page-title">🔑 Choose a new password</h2><div class="ac-card"><form id="ac-form"><label>New password<input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><button class="btn-primary" type="submit">Save password</button></form><div id="ac-status">'+acStatusHtml()+'</div></div></div>';
+    h += '<h2 class="page-title">🔑 Choose a new password</h2><div class="ac-card"><form id="ac-form"><label>New password <span class="ac-small">(at least 8 characters)</span><input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label><label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show passwords</label><button class="btn-primary" type="submit">Save password</button></form><div id="ac-status">'+acStatusHtml()+'</div></div></div>';
   } else if (!AC.user){
     var v = AC.view;
     h += '<h2 class="page-title">👤 Family account</h2><p class="page-sub">Parents: create a free account so your children\'s stars and progress are saved and follow them to any device.</p>'
@@ -3692,6 +3693,8 @@ function renderAccount(){
         + (v === "signup" ? '<label>Your name (parent or guardian)<input id="ac-name" maxlength="60" required autocomplete="name"></label>' : '')
         + '<label>Email<input type="email" id="ac-email" required autocomplete="email"></label>'
         + '<label>Password'+(v==="signup"?' <span class="ac-small">(at least 8 characters)</span>':'')+'<input type="password" id="ac-pass" minlength="'+(v==="signup"?8:1)+'" required autocomplete="'+(v==="signup"?"new-password":"current-password")+'"></label>'
+        + (v === "signup" ? '<label>Confirm password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label>' : '')
+        + '<label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show password'+(v==="signup"?"s":"")+'</label>'
         + (v === "signup" ? '<label class="ac-check"><input type="checkbox" id="ac-adult" required> I am a parent or guardian, aged 18 or over</label>' : '')
         + '<button class="btn-primary" type="submit">'+(v==="signup"?"Create account":"Sign in")+'</button></form>'
         + (v === "signin" ? '<p class="ac-small"><a href="#" data-acv="forgot">Forgot your password?</a></p>' : '');
@@ -3743,8 +3746,12 @@ function renderAccount(){
     if (r.error) return acStatus("", "Couldn't add child: " + r.error.message);
     AC.avatar = "🤖"; acStatus(nick + " was added! Tap “Play as " + nick + "” to start."); acLoadKids();
   };
+  var sp = el("ac-showpw"); if (sp) sp.onchange = function(){ ["ac-pass","ac-pass2"].forEach(function(id){ var i = el(id); if (i) i.type = sp.checked ? "text" : "password"; }); };
   var f = el("ac-form"); if (f) f.onsubmit = async function(e){
-    e.preventDefault(); if (AC.busy) return; AC.busy = true;
+    e.preventDefault(); if (AC.busy) return;
+    var p2 = el("ac-pass2");
+    if (p2 && p2.value !== el("ac-pass").value){ acStatus("", "The two passwords don't match. Please type them again."); p2.focus(); return; }
+    AC.busy = true;
     var btn = f.querySelector("button[type=submit]"); btn.disabled = true; acStatus("Please wait…");
     var back = location.origin + location.pathname + "#account", r;
     try {
