@@ -3438,7 +3438,9 @@ var BUILDS = [
       { t:"Try it with your own email on phone and PC", d:true },
       { t:"Connect an email-sending service (Brevo SMTP) so other parents get emails", d:true },
       { t:"Paste branded email templates into Supabase + test with an outside email", d:true },
-      { t:"Write a simple privacy notice for parents", d:false },
+      { t:"Draft privacy notice for parents (learn/privacy.html) + link from sign-up", d:true },
+      { t:"Owner approves privacy notice, then remove its DRAFT banner and noindex tag", d:false },
+      { t:"Register with Uganda's Personal Data Protection Office (PDPO)", d:false },
       { t:"Move to the paid plan before real learners rely on it (free projects pause after 1 week unused)", d:false },
       { t:"Copy to live learn/index.html", d:false }
     ] },
@@ -3695,12 +3697,12 @@ function renderAccount(){
         + '<label>Password'+(v==="signup"?' <span class="ac-small">(at least 8 characters)</span>':'')+'<input type="password" id="ac-pass" minlength="'+(v==="signup"?8:1)+'" required autocomplete="'+(v==="signup"?"new-password":"current-password")+'"></label>'
         + (v === "signup" ? '<label>Confirm password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label>' : '')
         + '<label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show password'+(v==="signup"?"s":"")+'</label>'
-        + (v === "signup" ? '<label class="ac-check"><input type="checkbox" id="ac-adult" required> I am a parent or guardian, aged 18 or over</label>' : '')
+        + (v === "signup" ? '<label class="ac-check"><input type="checkbox" id="ac-adult" required> <span>I am a parent or guardian, aged 18 or over, and I agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> (including storage outside Uganda)</span></label>' : '')
         + '<button class="btn-primary" type="submit">'+(v==="signup"?"Create account":"Sign in")+'</button></form>'
         + (v === "signin" ? '<p class="ac-small"><a href="#" data-acv="forgot">Forgot your password?</a></p>' : '');
     }
     h += '<div id="ac-status">'+acStatusHtml()+'</div></div>'
-      + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device.</div></div>';
+      + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
   } else {
     var name = (AC.user.user_metadata && AC.user.user_metadata.display_name) || AC.user.email;
     h += '<h2 class="page-title">👨‍👩‍👧 My family</h2><p class="page-sub">Hello '+acEsc(name)+'! Choose who is playing on this device. Their stars and progress save automatically.</p>'
@@ -3721,7 +3723,7 @@ function renderAccount(){
         + '<button class="btn-primary" type="submit">Add child</button></form></div>';
     }
     h += '<div class="es-ctrl"><button class="es-btn" id="ac-signout">Sign out</button></div>'
-      + '<div class="note">🔒 Only you can see your children\'s profiles and progress. We store a nickname, age group, avatar and game progress — nothing else about your child.</div></div>';
+      + '<div class="note">🔒 Only you can see your children\'s profiles and progress. We store a nickname, age group, avatar and game progress — nothing else about your child. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
   }
   el("app").innerHTML = h;
   acSyncLine();
