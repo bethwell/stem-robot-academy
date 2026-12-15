@@ -150,6 +150,18 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
   - **Level 2 (100M UGX/month):** needs a Certificate of Incorporation, trading licence, memorandum, director ID, bank proof and 3 months of statements.
   - To check first: their licensed partner / Bank of Uganda status, written confirmation that an individual can use Level 1, and compare fees with Pesapal / Flutterwave.
   - Fit with our setup: a Supabase Edge Function holds the secret key and starts the payment; the webhook creates the `enrollments` row automatically. Add Nylon Pay to the Privacy Notice's provider list when it goes live.
+- **Other options compared (Dec 2026), for starting without a registered business:**
+
+  | Option | Without registration? | Notes |
+  |---|---|---|
+  | **Manual MoMo + dashboard** | ✅ | Parent pays your MoMo/Airtel number; you enroll the child in the dashboard. Works today, no fees beyond normal MoMo charges; doesn't scale. |
+  | **Nylon Pay** | ✅ Level 1 (ID + phone, 10M UGX/month) | Easiest to integrate; check licensing partner. |
+  | **Flutterwave — Individual account** | ✅ | Bank of Uganda PSO licence. Needs ID, proof of address, bank reference letter, business address, a website/social page, estimated monthly sales. Fees not listed on the Uganda page — ask. |
+  | **MTN MoMo API (direct)** | Sandbox only | Free developer sandbox without registration; going live needs business verification; MTN only (no Airtel). |
+  | **Pesapal** | ❌ | Small limit until registration documents and a signed contract are submitted. |
+  | **Morzepay** | ❌ | Sole proprietors must add business registration documents. |
+
+  Registering as a sole proprietor (URSB, online) later unlocks Pesapal, Morzepay and business tiers, and helps with school invoices.
 
 ## 5.2 Online class sign-ups (term registration) — 💡 Idea
 
@@ -216,5 +228,6 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-15 | Compared payment options that work without business registration (manual MoMo, Nylon Pay, Flutterwave Individual, MTN API, Pesapal, Morzepay) | — |
 | 2026-12-15 | Added Nylon Pay as a candidate for automatic mobile money payments (5.1) — can start without business registration at Level 1 | — |
 | 2026-12-15 | Document started with school revenue ideas, enabling features and platform ideas | — |
