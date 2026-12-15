@@ -291,8 +291,24 @@
   .age-tag { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #123; font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
   .age-note { font-size: .8rem; color: #475569; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 12px; margin: -4px 0 14px; }
   /* Accounts */
-  .acct-pill { margin-left: 8px; background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: .85rem; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-  .acct-pill:hover { background: rgba(255,255,255,.3); }
+  .acct-wrap { position: relative; margin-left: 4px; }
+  .acct-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); color: #fff; border-radius: 999px; padding: 3px 10px 3px 3px; font-weight: 700; font-size: .85rem; }
+  .acct-btn:hover, .acct-btn[aria-expanded="true"] { background: rgba(255,255,255,.28); }
+  .acct-av { width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.05rem; }
+  .acct-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-caret { font-size: .7rem; opacity: .8; }
+  .acct-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 250px; background: #fff; color: #1e293b; border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.22); padding: 6px; z-index: 300; }
+  .acct-menu[hidden] { display: none; }
+  .acct-menu .mh { padding: 10px 12px 8px; border-bottom: 1px solid #eef2f7; margin-bottom: 4px; }
+  .acct-menu .mh b { display: block; color: #123; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-menu .mh span { display: block; font-size: .76rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-menu .mh .now { margin-top: 6px; color: #166534; font-weight: 700; }
+  .acct-menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; padding: 10px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; color: #1e293b; }
+  .acct-menu button:hover, .acct-menu button:focus-visible { background: #f1f5f9; outline: none; }
+  .acct-menu .sep { height: 1px; background: #eef2f7; margin: 4px 6px; }
+  .acct-menu .danger { color: #b91c1c; }
+  .ac-ro { background: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: .92rem; color: #334155; margin-top: 4px; word-break: break-all; }
+  .ac-back { margin-bottom: 12px; }
   .ac-page { max-width: 560px; }
   .ac-card { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 3px 12px rgba(0,0,0,.06); margin-bottom: 14px; }
   .ac-card h3 { font-size: 1rem; color: #123; margin-bottom: 8px; }
@@ -326,7 +342,7 @@
   .ac-avs { display: flex; flex-wrap: wrap; gap: 6px; }
   .ac-avs button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 2px solid transparent; }
   .ac-avs button.on { border-color: #ff8c00; background: #fff7ed; }
-  @media (max-width: 480px) { .ac-kid { flex-wrap: wrap; } .ac-del { order: 2; } .ac-play, .ac-now { order: 3; } .ac-play { width: 100%; } .acct-pill { max-width: 110px; } }
+  @media (max-width: 480px) { .ac-kid { flex-wrap: wrap; } .ac-del { order: 2; } .ac-play, .ac-now { order: 3; } .ac-play { width: 100%; } .acct-name { display: none; } .acct-menu { width: min(260px, calc(100vw - 24px)); } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -339,7 +355,10 @@
     <a class="back-link" href="/">← Back to MiniMakers</a>
     <div class="logo" id="logo-home" style="cursor:pointer" title="Play & Learn home">MiniMakers <span>Play &amp; Learn</span> 🤖</div>
     <div class="star-pill">⭐ <span id="star-count">0</span></div>
-    <button class="acct-pill" id="acct-pill" title="Family account">👤 Sign in</button>
+    <div class="acct-wrap" id="acct-wrap">
+      <button class="acct-btn" id="acct-pill" aria-haspopup="true" aria-expanded="false" title="Account"><span class="acct-av" id="acct-av">👤</span><span class="acct-name" id="acct-name">Sign in</span><span class="acct-caret">▾</span></button>
+      <div class="acct-menu" id="acct-menu" hidden></div>
+    </div>
   </div>
   <div class="tabs" id="tabs"></div>
 </div>
@@ -3122,12 +3141,42 @@ function acInit(){
 }
 
 function acPill(){
-  var p = el("acct-pill"); if (!p) return;
-  if (!AC.sb) { p.textContent = "👤 Offline"; return; }
-  if (!AC.user) p.textContent = "👤 Sign in";
-  else if (AC.child) p.textContent = AC.child.avatar + " " + AC.child.nickname;
-  else p.textContent = "👤 My family";
+  var av = el("acct-av"), nm = el("acct-name"); if (!av) return;
+  if (!AC.sb){ av.textContent = "👤"; nm.textContent = "Offline"; }
+  else if (!AC.user){ av.textContent = "👤"; nm.textContent = "Sign in"; }
+  else if (AC.child){ av.textContent = AC.child.avatar; nm.textContent = AC.child.nickname; }
+  else { av.textContent = "👤"; nm.textContent = acParentName().split(" ")[0]; }
+  if (!el("acct-menu").hidden) acMenuRender();
 }
+function acParentName(){ return (AC.user && AC.user.user_metadata && AC.user.user_metadata.display_name) || (AC.user ? AC.user.email : ""); }
+function acGo(view){ acMenuClose(); S.tab = "account"; AC.view = view; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); }
+async function acSignOut(){
+  acMenuClose(); await acPush(); if (AC.sb) await AC.sb.auth.signOut();
+  acClearLocal("👋 Signed out. This device is back to guest mode.");
+}
+function acMenuRender(){
+  var m = el("acct-menu"), h = "";
+  if (!AC.sb){
+    h = '<div class="mh"><b>Accounts are offline</b><span>Check your internet and refresh.</span></div>';
+  } else if (!AC.user){
+    h = '<div class="mh"><b>Family account</b><span>Save stars on any device</span></div>'
+      + '<button data-acm="signin">🔑 Sign in</button><button data-acm="signup">✨ Create account</button>';
+  } else {
+    h = '<div class="mh"><b>'+acEsc(acParentName())+'</b><span>'+acEsc(AC.user.email)+'</span>'
+      + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
+      + '<button data-acm="details">⚙️ Account details</button>'
+      + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
+      + '<div class="sep"></div><button data-acm="signout" class="danger">🚪 Sign out</button>';
+  }
+  m.innerHTML = h;
+  m.querySelectorAll("[data-acm]").forEach(function(b){ b.onclick = function(){
+    var a = b.getAttribute("data-acm"); if (a === "signout") acSignOut(); else acGo(a);
+  }; });
+}
+function acMenuOpen(){ acMenuRender(); var mm = el("acct-menu"), r = el("acct-wrap").getBoundingClientRect(); if (r.left + r.width / 2 < window.innerWidth / 2){ mm.style.left = "0"; mm.style.right = "auto"; } else { mm.style.left = ""; mm.style.right = ""; } el("acct-menu").hidden = false; el("acct-pill").setAttribute("aria-expanded", "true"); var f = el("acct-menu").querySelector("button"); if (f) f.focus(); }
+function acMenuClose(){ var m = el("acct-menu"); if (!m || m.hidden) return; m.hidden = true; el("acct-pill").setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", function(e){ var w = el("acct-wrap"); if (w && !w.contains(e.target)) acMenuClose(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") acMenuClose(); });
 
 async function acLoadKids(){
   if (!AC.user) return;
@@ -3227,6 +3276,18 @@ function renderAccount(){
     }
     h += '<div id="ac-status">'+acStatusHtml()+'</div></div>'
       + '<div class="note">🔒 Children never need an email or password. Parents add each child with a nickname only, and choose who is playing on this device. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
+  } else if (AC.view === "details"){
+    var since = AC.user.created_at ? new Date(AC.user.created_at).toLocaleDateString([], { day:"numeric", month:"long", year:"numeric" }) : "";
+    var del = "mailto:minimakersug@gmail.com?subject=" + encodeURIComponent("Delete my MiniMakers family account") + "&body=" + encodeURIComponent("Please delete my MiniMakers family account and all my children's profiles and progress.\n\nAccount email: " + AC.user.email);
+    h += '<button class="back-btn ac-back" data-acv="family">← My family</button><h2 class="page-title">⚙️ Account details</h2>'
+      + '<div id="ac-status">'+acStatusHtml()+'</div>'
+      + '<div class="ac-card"><h3>Your details</h3><form id="ac-nameform"><label>Your name<input id="ac-dname" maxlength="60" required value="'+acEsc(acParentName() === AC.user.email ? "" : acParentName())+'"></label><button class="btn-primary" type="submit">Save name</button></form>'
+      + '<label>Email</label><div class="ac-ro">'+acEsc(AC.user.email)+'</div>'
+      + (since ? '<p class="ac-small" style="margin-top:10px">Member since '+since+' · '+AC.kids.length+' child profile'+(AC.kids.length===1?'':'s')+'</p>' : '') + '</div>'
+      + '<div class="ac-card"><h3>Change password</h3><form id="ac-form"><label>New password <span class="ac-small">(at least 8 characters)</span><input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label><label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show passwords</label><button class="btn-primary" type="submit">Change password</button></form></div>'
+      + '<div class="ac-card"><h3>Your data</h3><p class="ac-small" style="text-align:left;margin:0 0 8px">Read how we look after your family\'s information in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>. Removing a child on the My family page deletes their progress straight away.</p>'
+      + '<p class="ac-small" style="text-align:left;margin:0">Want your whole account deleted? <a href="'+del+'">Email us a deletion request</a> from this email address and we\'ll delete everything within 30 days.</p></div>'
+      + '<div class="es-ctrl"><button class="es-btn" id="ac-signout2">🚪 Sign out</button></div></div>';
   } else {
     var name = (AC.user.user_metadata && AC.user.user_metadata.display_name) || AC.user.email;
     h += '<h2 class="page-title">👨‍👩‍👧 My family</h2><p class="page-sub">Hello '+acEsc(name)+'! Choose who is playing on this device. Their stars and progress save automatically.</p>'
@@ -3246,8 +3307,7 @@ function renderAccount(){
         + '<label>Pick an avatar</label><div class="ac-avs">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===AC.avatar?'on':'')+'" data-acav="'+a+'">'+a+'</button>'; }).join("") + '</div>'
         + '<button class="btn-primary" type="submit">Add child</button></form></div>';
     }
-    h += '<div class="es-ctrl"><button class="es-btn" id="ac-signout">Sign out</button></div>'
-      + '<div class="note">🔒 Only you can see your children\'s profiles and progress. We store a nickname, age group, avatar and game progress — nothing else about your child. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
+    h += '<div class="note">🔒 Only you can see your children\'s profiles and progress. We store a nickname, age group, avatar and game progress — nothing else about your child. <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a></div></div>';
   }
   el("app").innerHTML = h;
   acSyncLine();
@@ -3262,9 +3322,14 @@ function renderAccount(){
     if (AC.child && AC.child.id === id){ acClearLocal(k.nickname + " was removed."); return; }
     acStatus(k.nickname + " was removed."); acLoadKids();
   }; });
-  var so = el("ac-signout"); if (so) so.onclick = async function(){
-    await acPush(); await AC.sb.auth.signOut();
-    acClearLocal("👋 Signed out. This device is back to guest mode.");
+  var so2 = el("ac-signout2"); if (so2) so2.onclick = acSignOut;
+  var nf = el("ac-nameform"); if (nf) nf.onsubmit = async function(e){
+    e.preventDefault(); var n = el("ac-dname").value.trim(); if (!n) return;
+    var r = await AC.sb.auth.updateUser({ data: { display_name: n } });
+    if (r.error) return acStatus("", "Couldn't save: " + r.error.message);
+    await AC.sb.from("profiles").update({ display_name: n }).eq("id", AC.user.id);
+    if (r.data && r.data.user) AC.user = r.data.user;
+    acPill(); acStatus("✔ Name saved.");
   };
   var kf = el("ac-kidform"); if (kf) kf.onsubmit = async function(e){
     e.preventDefault(); var nick = el("ac-nick").value.trim(); if (!nick) return;
@@ -3281,9 +3346,9 @@ function renderAccount(){
     var btn = f.querySelector("button[type=submit]"); btn.disabled = true; acStatus("Please wait…");
     var back = location.origin + location.pathname + "#account", r;
     try {
-      if (AC.view === "newpass"){
+      if (AC.view === "newpass" || AC.view === "details"){
         r = await AC.sb.auth.updateUser({ password: el("ac-pass").value });
-        if (!r.error){ AC.view = "signin"; acStatus("✔ Password changed."); }
+        if (!r.error){ if (AC.view === "newpass") AC.view = "family"; f.reset(); acStatus("✔ Password changed."); if (AC.view === "family") renderAccount(); }
       } else if (AC.view === "forgot"){
         r = await AC.sb.auth.resetPasswordForEmail(el("ac-email").value.trim(), { redirectTo: back });
         if (!r.error) acStatus("📧 If that email has an account, a reset link is on its way. Check your inbox.");
@@ -3336,7 +3401,7 @@ if (location.hash === "#leds") S.tab = "leds";
 if (location.hash === "#lander") S.tab = "lander";
 if (location.hash === "#binary") S.tab = "binary";
 if (location.hash === "#launch") S.tab = "launch";
-el("acct-pill").onclick = function(){ S.tab = "account"; AC.msg = AC.err = ""; render(); window.scrollTo(0, 0); };
+el("acct-pill").onclick = function(e){ e.stopPropagation(); if (el("acct-menu").hidden) acMenuOpen(); else acMenuClose(); };
 acInit();
 el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };
 render();

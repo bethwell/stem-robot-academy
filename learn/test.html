@@ -3463,14 +3463,14 @@ var BUILDS = [
       { t:"Move to the paid plan before real learners rely on it (free projects pause after 1 week unused)", d:false },
       { t:"Copy to live learn/index.html", d:true }
     ] },
-  { id:"account-menu", title:"👤 Account menu + Account details", where:"Header account icon (this page)", link:"#account", status:"Testing", started:"2026-12-15",
+  { id:"account-menu", title:"👤 Account menu + Account details", where:"Header account icon (live + test)", link:"#account", status:"Live", started:"2026-12-15",
     notes:"Account icon in the header opens a drop-down: Account details, My family (switch child), Sign out. Account details page: change name, change password, privacy + deletion request.",
     checks:[
       { t:"Drop-down menu (signed in / signed out), closes on outside tap or Esc", d:true },
       { t:"Account details page: name, email, change password, your data", d:true },
       { t:"Sign out moved into the menu (and Account details)", d:true },
-      { t:"Check on phone and PC", d:false },
-      { t:"Copy to live learn/index.html", d:false }
+      { t:"Check on phone and PC", d:true },
+      { t:"Copy to live learn/index.html", d:true }
     ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
