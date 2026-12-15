@@ -524,6 +524,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Owner tested sign-up from an outside email address through Brevo with the branded template — working | Builds tracker |
 | 2026-12-15 | Sign-up and new-password forms ask for the password twice and have a "Show passwords" option | `learn/test.html` |
 | 2026-12-15 | Connected Brevo as the email service (custom SMTP) and added branded confirm/reset email templates | `docs/email-templates/`, Supabase settings |
 | 2026-12-15 | Owner tested sign-up end to end (confirmation email, child profile, progress sync); Builds tracker steps ticked | `learn/test.html` |
