@@ -462,7 +462,7 @@ Follow the **👤 Family accounts** build in the Builds tracker. In short: Site 
 | Page | Address | Notes |
 |---|---|---|
 | LED Designer guide | /learn/led-designer-guide.html | Help page linked from the LED Designer. Plain HTML; edit text directly. |
-| Privacy Notice for Families | /learn/privacy.html | Explains what family accounts store and parents' rights; linked from the sign-up tick-box and the account page. **Currently a DRAFT** (yellow banner + `noindex`). Update it whenever what we collect, our providers (Supabase, Brevo) or where data is stored changes. Contact for data requests: minimakersug@gmail.com. |
+| Privacy Notice for Families | /learn/privacy.html | Explains what family accounts store and parents' rights; linked from the sign-up tick-box and the account page. Approved by the owner on 15 Dec 2026. Update it whenever what we collect, our providers (Supabase, Brevo) or where data is stored changes. Contact for data requests: minimakersug@gmail.com. |
 | Online Lessons (test) | /learn/lessons-test.html | Layout prototype for future paid online lessons: learner dashboard, a lesson page ("Instructing the Robot"), and a parent progress view. Uses made-up sample data (learner "Amani"). Not linked from anywhere; `noindex`. Needs a backend (logins, payments) before going live. |
 
 # 11. Common tasks — step by step
@@ -525,6 +525,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Privacy Notice approved: removed DRAFT banner and noindex | `learn/privacy.html` |
 | 2026-12-15 | Drafted Privacy Notice for Families and linked it from sign-up (consent tick-box) and the account page | `learn/privacy.html`, `learn/test.html` |
 | 2026-12-15 | Owner tested sign-up from an outside email address through Brevo with the branded template — working | Builds tracker |
 | 2026-12-15 | Sign-up and new-password forms ask for the password twice and have a "Show passwords" option | `learn/test.html` |
