@@ -3333,7 +3333,7 @@ function renderAccount(){
   };
   var kf = el("ac-kidform"); if (kf) kf.onsubmit = async function(e){
     e.preventDefault(); var nick = el("ac-nick").value.trim(); if (!nick) return;
-    var r = await AC.sb.from("children").insert({ nickname:nick, age_group:el("ac-group").value, avatar:AC.avatar }).select().single();
+    var r = await AC.sb.from("children").insert({ nickname:nick, age_group:el("ac-group").value, avatar:AC.avatar }).select("id,nickname,age_group,avatar").single();
     if (r.error) return acStatus("", "Couldn't add child: " + r.error.message);
     AC.avatar = "🤖"; acStatus(nick + " was added! Tap “Play as " + nick + "” to start."); acLoadKids();
   };

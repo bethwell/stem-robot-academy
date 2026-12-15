@@ -317,6 +317,7 @@ All browser storage keys used by the site:
 | `miniMakersEsp32` | ESP32 Lab (test page only for now) |
 | `miniMakersBuilds` | Builds tracker edits (test page only) |
 | `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (section 9A) |
+| `miniMakersClassKid` | A class child logged in on this device: login token, name, class, sync bookkeeping (test page, section 9C) |
 | `mmCart` | Shop cart |
 
 **Never rename an existing key** — every child would lose their progress.
@@ -507,6 +508,53 @@ Code: in the ACCOUNTS block — `trackUnlocked(track)`, `acLoadEnrollments()` (r
 
 When a mobile money payment provider is added, a Supabase Edge Function receiving the provider's payment confirmation will insert the `enrollments` row itself, so no manual step is needed.
 
+# 9C. Class codes — schools and clubs (test page)
+
+For school clubs and classes. Children don't need a parent account or an email: they log in with a **class code**, their **name** and a **2-picture secret password**.
+
+## 9C.1 Who does what
+
+| Who | What they can do |
+|---|---|
+| **Admin** (MiniMakers) | Create classes (name, school, age group, teacher's email, consent tick), change the teacher, **enroll the whole class** in a track for a year, delete a class. Account menu › **🏫 Classes · admin**. |
+| **Teacher** (any account an admin assigns to a class) | Sees only their own classes. Adds children (one name per line), sees each child's picture password and progress, gives a child a new picture password (🔑), removes a child (🗑️), prints login cards. Account menu › **🏫 Classes** (appears once they teach a class). |
+| **Child** | On any device: 👤 › **🏫 Join my class** › type the code › tap their name › tap their 2 pictures in order. Their stars and progress save to their class profile; paid lessons unlock if their class is enrolled. Menu: **🔄 Switch** (another child on the same tablet) and **🚪 Log out of class**. |
+
+The teacher must create a free family account first (they don't need to add children to it); then an admin types their email on the class.
+
+## 9C.2 Starting a class (step by step)
+
+1. Admin: 🏫 Classes › **New class**: name (e.g. "Robotics Club — Wednesdays"), school, age group, teacher's email, tick that the school has parents' consent › **Create class**. A code like `K7P-3XM` is made automatically.
+2. Open the class › **Add children**: type first names/nicknames, one per line › **Add children**.
+3. **🖨️ Print login cards** — one card per child with their avatar, the class code and their 2 secret pictures. Cut out and hand out.
+4. If the school has paid: **💳 Enroll whole class** › type `mini`, `mega` or `sumo` › payment reference. Children already enrolled in that track are skipped.
+5. Children log in as in 9C.1. A link like `minimakers.me/learn/#join-K7P-3XM` opens the join screen with the code filled in.
+
+## 9C.3 Safety
+
+- Children are stored with **nickname, age group, avatar and picture password only**. The teacher confirms parents' consent when the class is created (the database refuses a class without it).
+- After **8 wrong picture-password tries** a child's login is locked for **10 minutes**. A teacher can give a new picture password (🔑), which also logs that child out on every device.
+- A child's device keeps a random login token; the database stores only a scrambled (hashed) copy. All class-child reading and saving goes through database functions that check that token.
+- Parents can't see the picture-password column; teachers see only their own classes; class children's progress is visible to their teacher and admins.
+
+## 9C.4 Database
+
+| Table / function | Purpose |
+|---|---|
+| `classes` | `name`, `school`, `age_group`, `code` (unique, made by `gen_class_code()`), `teacher_id`, `consent_confirmed`, `created_by` |
+| `class_members` | which children are in which class |
+| `children` (new columns) | `pin` (the 2 emoji), `pin_fails`, `pin_locked_until`; `parent_id` is empty for class-only children |
+| `child_tokens` | hashed login tokens for class children (no direct access) |
+| `admin_create_class`, `admin_set_class_teacher`, `enroll_class` | admin only |
+| `class_add_child`, `class_remove_child`, `class_reset_pin`, `class_roster` | the class's teacher or an admin |
+| `class_lookup`, `class_login`, `class_logout`, `class_progress_get/put`, `class_enrollments`, `class_premium_lessons` | used by the child's device (work without an account; protected by the class code, picture password and token) |
+
+Migrations: `classes_and_class_logins`, `fix_class_login_lockout`. Access rules were tested with pretend admin, teacher, other teacher, parent and signed-out users (28 checks).
+
+## 9C.5 In the page
+
+ACCOUNTS block: `acStartJoin`, `acRenderJoin`, `acJoinLookup`, `acJoinTryPin` (child login), `acClassLogout`, `acClassLogoutThen` (switch child), `acRenderClasses`, `acClassesLoad`, `acClassLoad`, `acPrintCards`, `acProgSummary` (stars / circuit missions / experiments for the table). A logged-in class child is `AC.mode = "class"`, saved on the device as `miniMakersClassKid`; syncing (`acPush`), enrollments and premium lessons switch to the class functions automatically.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -575,6 +623,8 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Test page: class codes — admin Classes page, teacher roster/progress/login cards, child Join my class with picture password, enroll whole class (section 9C) | `learn/test.html`, Supabase migrations `classes_and_class_logins`, `fix_class_login_lockout` |
+| 2026-12-15 | Live hotfix: Add a child asks only for the columns parents may read (the picture-password column is hidden from parents) | `learn/index.html` |
 | 2026-12-15 | Test page: paid tracks — enrollments (per child, per track, 1 year), premium lessons moved into Supabase, admin Enrollments page; new tables enrollments/lessons/admins | `learn/test.html`, Supabase migration `enrollments_lessons_admins` |
 | 2026-12-15 | Account drop-down menu and Account details page went live | `learn/index.html` |
 | 2026-12-15 | Test page: account icon drop-down menu (Account details, My family, Sign out) and new Account details page | `learn/test.html` |

@@ -372,6 +372,37 @@
   .acct-menu .danger { color: #b91c1c; }
   .ac-ro { background: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: .92rem; color: #334155; margin-top: 4px; word-break: break-all; }
   .ac-back { margin-bottom: 12px; }
+  .ac-page.ac-wide { max-width: 920px; }
+  .ac-card .btn-primary + .btn-primary { margin-top: 10px; }
+  .jn-code { font-size: 1.6rem !important; letter-spacing: .2em; text-align: center; text-transform: uppercase; font-weight: 800 !important; }
+  .jn-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .jn-kid { background: #fff; border-radius: 16px; padding: 14px 8px; font-weight: 800; color: #123; box-shadow: 0 3px 10px rgba(0,0,0,.07); font-size: .95rem; }
+  .jn-kid span { display: block; font-size: 2.2rem; margin-bottom: 4px; }
+  .jn-kid:hover { box-shadow: 0 0 0 3px #ff8c00; }
+  .jn-dots { display: flex; gap: 12px; justify-content: center; margin: 6px 0 14px; }
+  .jn-dots span { width: 64px; height: 64px; border-radius: 16px; background: #fff; border: 3px dashed #cbd5e1; display: grid; place-items: center; font-size: 2rem; }
+  .jn-pins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 330px; margin: 0 auto 16px; }
+  .jn-pins button { font-size: 2.4rem; background: #fff; border-radius: 18px; padding: 12px 0; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .jn-pins button:active { transform: scale(.94); background: #fff7ed; }
+  .cl-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .cl-card > div:first-child { flex: 1; min-width: 180px; }
+  .cl-card b { display: block; color: #123; }
+  .cl-card span { display: block; font-size: .8rem; color: #64748b; }
+  .cl-card .btn-primary { border: none; cursor: pointer; padding: 8px 14px; }
+  .cl-code, .cl-join .cl-big { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #c2410c; background: #fff7ed; border-radius: 10px; padding: 6px 10px; letter-spacing: .08em; }
+  .cl-join { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.05); font-weight: 700; color: #123; }
+  .cl-join .cl-big { font-size: 1.3rem; margin-left: 6px; }
+  .cl-join span { display: block; font-size: .8rem; color: #64748b; font-weight: 400; margin-top: 8px; }
+  .cl-table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 14px; }
+  .cl-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 640px; }
+  .cl-table th { text-align: left; background: #f8fafc; padding: 9px 8px; font-size: .75rem; color: #475569; white-space: nowrap; }
+  .cl-table td { padding: 8px; border-top: 1px solid #eef2f7; vertical-align: middle; }
+  .cl-av { font-size: 1.2rem; }
+  .cl-pin { font-size: 1.3rem; letter-spacing: 2px; }
+  .cl-act { white-space: nowrap; }
+  .cl-act button { background: none; font-size: 1rem; padding: 4px; opacity: .7; }
+  .cl-act button:hover { opacity: 1; }
+  #cl-names { display: block; width: 100%; margin-top: 4px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font: inherit; resize: vertical; }
   .enr-badge { display: inline-block; background: #dcfce7; border: 1px solid #86efac; color: #166534; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 5px 14px; margin: 0 0 16px; }
   .adm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .adm-stats div { background: #fff; border-radius: 14px; padding: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
@@ -3471,6 +3502,18 @@ var BUILDS = [
       { t:"Copy to live learn/index.html (also removes premium text from the live page)", d:false },
       { t:"Later: automatic enrollment after mobile money payment", d:false }
     ] },
+  { id:"class-codes", title:"🏫 Class codes (schools & clubs)", where:"Account menu › 🏫 Classes, and 🏫 Join my class (this page)", link:"#account", status:"Testing", started:"2026-12-15",
+    notes:"Admins create classes (code + teacher). Teacher types names; each child gets a 2-picture secret password. Children join with code + name + pictures, no email. Teacher sees progress; admin can enroll the whole class.",
+    checks:[
+      { t:"Database: classes, members, child logins + access rules (28 checks passed)", d:true },
+      { t:"Admin: create class, change teacher, enroll whole class, delete", d:true },
+      { t:"Teacher: add children (one per line), progress table, new picture password, remove", d:true },
+      { t:"Printable login cards", d:true },
+      { t:"Child: Join my class → code → name → 2 pictures; progress + paid lessons", d:true },
+      { t:"Try it with a real class on tablets", d:false },
+      { t:"Copy to live learn/index.html", d:false },
+      { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
     checks:[
@@ -3594,16 +3637,20 @@ var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
 var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
 var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
-var AC = { enr:{}, prem:{}, premLoading:{}, isAdmin:false, adm:null, admQ:"", sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
+var AC = { mode:null, token:null, cls:null, hasClasses:false, enr:{}, prem:{}, premLoading:{}, isAdmin:false, adm:null, admQ:"", sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
 
 function acGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function acSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function acEsc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-function acSaveState(){ acSet("miniMakersActiveChild", AC.child ? { child:AC.child, last:AC.last } : null); }
+function acSaveState(){
+  if (AC.mode === "class"){ acSet("miniMakersClassKid", AC.child ? { token:AC.token, child:AC.child, cls:AC.cls, last:AC.last } : null); return; }
+  acSet("miniMakersActiveChild", AC.child ? { child:AC.child, last:AC.last } : null);
+}
 
 function acInit(){
-  var st = acGet("miniMakersActiveChild");
-  if (st && st.child){ AC.child = st.child; AC.last = st.last || {}; }
+  var ck = acGet("miniMakersClassKid");
+  if (ck && ck.token){ AC.mode = "class"; AC.token = ck.token; AC.cls = ck.cls; AC.child = ck.child; AC.last = ck.last || {}; }
+  else { var st = acGet("miniMakersActiveChild"); if (st && st.child){ AC.child = st.child; AC.last = st.last || {}; } }
   var note = sessionStorage.getItem("mmAcctNote"); if (note){ sessionStorage.removeItem("mmAcctNote"); setTimeout(function(){ acToast(note); }, 400); }
   if (!window.supabase || !supabase.createClient){ acPill(); return; }
   AC.sb = supabase.createClient(SB_URL, SB_KEY);
@@ -3619,6 +3666,8 @@ function acInit(){
       if (S.tab === "account") renderAccount();
     }, 0);
   });
+  if (AC.mode === "class") acLoadEnrollments();
+  var jm = /^#join(?:-([A-Za-z0-9-]+))?$/.exec(location.hash); if (jm && AC.mode !== "class") setTimeout(function(){ acStartJoin(jm[1] || ""); }, 0);
   setInterval(acPush, 20000);
   document.addEventListener("visibilitychange", function(){ if (document.hidden) acPush(); });
   window.addEventListener("pagehide", function(){ acPush(); });
@@ -3627,6 +3676,7 @@ function acInit(){
 function acPill(){
   var av = el("acct-av"), nm = el("acct-name"); if (!av) return;
   if (!AC.sb){ av.textContent = "👤"; nm.textContent = "Offline"; }
+  else if (AC.mode === "class" && AC.child){ av.textContent = AC.child.avatar; nm.textContent = AC.child.nickname; }
   else if (!AC.user){ av.textContent = "👤"; nm.textContent = "Sign in"; }
   else if (AC.child){ av.textContent = AC.child.avatar; nm.textContent = AC.child.nickname; }
   else { av.textContent = "👤"; nm.textContent = acParentName().split(" ")[0]; }
@@ -3642,20 +3692,32 @@ function acMenuRender(){
   var m = el("acct-menu"), h = "";
   if (!AC.sb){
     h = '<div class="mh"><b>Accounts are offline</b><span>Check your internet and refresh.</span></div>';
+  } else if (AC.mode === "class" && AC.child){
+    h = '<div class="mh"><b>'+acEsc(AC.child.avatar)+' '+acEsc(AC.child.nickname)+'</b><span>'+acEsc(AC.cls.name)+'</span></div>'
+      + '<button data-acm="kid">🏫 My class</button><button data-acm="switchkid">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button>'
+      + '<div class="sep"></div><button data-acm="kidout" class="danger">🚪 Log out of class</button>';
   } else if (!AC.user){
     h = '<div class="mh"><b>Family account</b><span>Save stars on any device</span></div>'
-      + '<button data-acm="signin">🔑 Sign in</button><button data-acm="signup">✨ Create account</button>';
+      + '<button data-acm="signin">🔑 Sign in</button><button data-acm="signup">✨ Create account</button>'
+      + '<div class="sep"></div><button data-acm="join">🏫 Join my class <span class="ac-small">· school code</span></button>';
   } else {
     h = '<div class="mh"><b>'+acEsc(acParentName())+'</b><span>'+acEsc(AC.user.email)+'</span>'
       + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
       + '<button data-acm="details">⚙️ Account details</button>'
       + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
+      + (AC.isAdmin || AC.hasClasses ? '<button data-acm="classes">🏫 Classes'+(AC.isAdmin ? ' <span class="ac-small">· admin</span>' : '')+'</button>' : '')
       + (AC.isAdmin ? '<button data-acm="admin">🛠️ Enrollments <span class="ac-small">· admin</span></button>' : '')
       + '<div class="sep"></div><button data-acm="signout" class="danger">🚪 Sign out</button>';
   }
   m.innerHTML = h;
   m.querySelectorAll("[data-acm]").forEach(function(b){ b.onclick = function(){
-    var a = b.getAttribute("data-acm"); if (a === "signout") acSignOut(); else acGo(a);
+    var a = b.getAttribute("data-acm");
+    if (a === "signout") acSignOut();
+    else if (a === "kidout"){ acMenuClose(); acClassLogout(); }
+    else if (a === "switchkid"){ acMenuClose(); acClassLogoutThen(AC.cls.code); }
+    else if (a === "join") acStartJoin("");
+    else if (a === "kid") acGo("kid");
+    else { if (a === "classes") CL.list = null; acGo(a); }
   }; });
 }
 function acMenuOpen(){ acMenuRender(); var mm = el("acct-menu"), r = el("acct-wrap").getBoundingClientRect(); if (r.left + r.width / 2 < window.innerWidth / 2){ mm.style.left = "0"; mm.style.right = "auto"; } else { mm.style.left = ""; mm.style.right = ""; } el("acct-menu").hidden = false; el("acct-pill").setAttribute("aria-expanded", "true"); var f = el("acct-menu").querySelector("button"); if (f) f.focus(); }
@@ -3676,6 +3738,7 @@ async function acLoadKids(){
   acPill(); if (S.tab === "account") renderAccount();
   acLoadEnrollments();
   var ad = await AC.sb.rpc("is_admin"); AC.isAdmin = !ad.error && ad.data === true;
+  var tc = await AC.sb.from("classes").select("id").limit(1); AC.hasClasses = AC.isAdmin || (!tc.error && tc.data.length > 0);
 }
 
 /* ---- Paid tracks: a child's enrollments (one track, valid for a year) ---- */
@@ -3683,7 +3746,11 @@ function trackUnlocked(t){ return !!(AC.enr && AC.enr[t]); }
 function acDate(d){ return new Date(d).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }); }
 async function acLoadEnrollments(){
   var had = JSON.stringify(AC.enr); AC.enr = {};
-  if (AC.sb && AC.user && AC.child){
+  if (AC.sb && AC.mode === "class" && AC.token){
+    var cr = await AC.sb.rpc("class_enrollments", { p_token: AC.token });
+    if (acClassTokenError(cr)) return;
+    if (!cr.error) cr.data.forEach(function(e){ AC.enr[e.track] = e.ends_at; });
+  } else if (AC.sb && AC.user && AC.child){
     var now = new Date().toISOString();
     var r = await AC.sb.from("enrollments").select("track,starts_at,ends_at").eq("child_id", AC.child.id).lte("starts_at", now).gt("ends_at", now);
     if (!r.error) r.data.forEach(function(e){ if (!AC.enr[e.track] || e.ends_at > AC.enr[e.track]) AC.enr[e.track] = e.ends_at; });
@@ -3693,7 +3760,8 @@ async function acLoadEnrollments(){
 async function acFetchPremium(track){
   if (!AC.sb || !AC.child || AC.premLoading[track]) return;
   AC.premLoading[track] = true;
-  var r = await AC.sb.rpc("premium_lessons", { p_child: AC.child.id, p_track: track });
+  var r = AC.mode === "class" ? await AC.sb.rpc("class_premium_lessons", { p_token: AC.token, p_track: track })
+                              : await AC.sb.rpc("premium_lessons", { p_child: AC.child.id, p_track: track });
   AC.premLoading[track] = false;
   if (r.error){ acToast("Couldn't load the lesson — check your internet and try again."); return; }
   r.data.forEach(function(row){ AC.prem[row.id] = row.data; });
@@ -3702,6 +3770,7 @@ async function acFetchPremium(track){
 }
 function enrLockHtml(track){
   var b = 'class="btn-primary" style="text-decoration:none;display:inline-block;border:none;cursor:pointer;margin:4px"';
+  if (AC.mode === "class") return '<p style="color:#666;font-size:.82rem;margin:0">Ask your teacher about unlocking '+acEsc(track.name)+' for your class!</p>';
   if (!AC.user) return '<a href="/#contact" '+b+'>Enroll to unlock →</a><br><button '+b.replace('btn-primary"','btn-primary" ').replace('style="','style="background:#123a6b;')+' data-acgo="signin">Already enrolled? Sign in</button>';
   if (!AC.child) return '<button '+b+' data-acgo="family">Choose who is playing →</button>';
   return '<p style="color:#666;font-size:.82rem;margin:0 0 10px">'+acEsc(AC.child.nickname)+' isn\'t enrolled in '+acEsc(track.name)+' yet. Once you\'ve paid, we unlock the whole track for a year.</p><a href="/#contact" '+b+'>Enroll '+acEsc(AC.child.nickname)+' →</a>';
@@ -3783,7 +3852,7 @@ function acAdminWire(){
 
 // Upload any progress that changed since the last sync
 async function acPush(){
-  if (!AC.sb || !AC.user || !AC.child || AC.pushing) return;
+  if (!AC.sb || !AC.child || AC.pushing || (AC.mode !== "class" && !AC.user)) return;
   var rows = [], vals = {};
   SYNC_KEYS.forEach(function(k){
     var v = localStorage.getItem(k);
@@ -3791,8 +3860,11 @@ async function acPush(){
   });
   if (!rows.length) return;
   AC.pushing = true;
-  var r = await AC.sb.from("progress").upsert(rows);
+  var r = AC.mode === "class"
+    ? await AC.sb.rpc("class_progress_put", { p_token: AC.token, p_rows: rows.map(function(x){ return { key:x.key, data:x.data }; }) })
+    : await AC.sb.from("progress").upsert(rows);
   AC.pushing = false;
+  if (AC.mode === "class" && acClassTokenError(r)) return;
   if (r.error){ AC.syncErr = true; }
   else { AC.syncErr = false; AC.syncedAt = new Date(); for (var k in vals) AC.last[k] = vals[k]; acSaveState(); }
   if (S.tab === "account") acSyncLine();
@@ -3844,6 +3916,8 @@ function renderAccount(){
     h += '<h2 class="page-title">👤 Family account</h2><div class="ac-card"><p>Accounts can\'t load right now. Check your internet connection and refresh the page.</p></div></div>';
     el("app").innerHTML = h; return;
   }
+  if (AC.mode === "class" || AC.view === "join"){ acRenderJoin(); return; }
+  if (AC.user && (AC.view === "classes" || AC.view === "class")){ acRenderClasses(); return; }
   if (AC.view === "newpass" && AC.user){
     h += '<h2 class="page-title">🔑 Choose a new password</h2><div class="ac-card"><form id="ac-form"><label>New password <span class="ac-small">(at least 8 characters)</span><input type="password" id="ac-pass" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" id="ac-pass2" minlength="8" required autocomplete="new-password"></label><label class="ac-check ac-show"><input type="checkbox" id="ac-showpw"> Show passwords</label><button class="btn-primary" type="submit">Save password</button></form><div id="ac-status">'+acStatusHtml()+'</div></div></div>';
   } else if (!AC.user){
@@ -3927,7 +4001,7 @@ function renderAccount(){
   };
   var kf = el("ac-kidform"); if (kf) kf.onsubmit = async function(e){
     e.preventDefault(); var nick = el("ac-nick").value.trim(); if (!nick) return;
-    var r = await AC.sb.from("children").insert({ nickname:nick, age_group:el("ac-group").value, avatar:AC.avatar }).select().single();
+    var r = await AC.sb.from("children").insert({ nickname:nick, age_group:el("ac-group").value, avatar:AC.avatar }).select("id,nickname,age_group,avatar").single();
     if (r.error) return acStatus("", "Couldn't add child: " + r.error.message);
     AC.avatar = "🤖"; acStatus(nick + " was added! Tap “Play as " + nick + "” to start."); acLoadKids();
   };
@@ -3966,6 +4040,273 @@ function acNiceError(m){
   return m;
 }
 function acToast(msg){ var t = el("toast"); if (!t) return; t.textContent = msg; t.style.display = "block"; clearTimeout(t._tm); t._tm = setTimeout(function(){ t.style.display = "none"; }, 3800); }
+
+/* ---- Classes: children log in with a class code + picture password (no account); teachers and admins manage classes ---- */
+var PIN_EMOJI = ["🦁","🐘","🦒","🐢","🐸","🐝","🚀","⚽","🌟"];
+var JN = { step:"code", code:"", cls:null, kids:[], kid:null, pin:[], err:"" };   // join-flow state
+var CL = { list:null, emails:{}, counts:{}, cur:null, roster:null, enr:{}, err:"" }; // teacher/admin state
+
+function acStartJoin(code){ JN = { step:"code", code:(code || "").toUpperCase(), cls:null, kids:[], kid:null, pin:[], err:"" }; acGo("join"); if (code) acJoinLookup(); }
+async function acJoinLookup(){
+  var code = JN.code.trim().toUpperCase().replace(/\s+/g, "");
+  if (code.length === 6 && code.indexOf("-") < 0) code = code.slice(0, 3) + "-" + code.slice(3);
+  JN.code = code; JN.err = "";
+  var r = await AC.sb.rpc("class_lookup", { p_code: code });
+  if (r.error){ JN.err = "Something went wrong — check your internet and try again."; }
+  else if (!r.data.length){ JN.err = "We can't find a class with the code " + code + ". Check it with your teacher."; }
+  else {
+    JN.cls = { id: r.data[0].class_id, name: r.data[0].class_name, code: code };
+    JN.kids = r.data.filter(function(x){ return x.child_id; });
+    JN.step = "name";
+  }
+  renderAccount();
+}
+async function acJoinTryPin(){
+  var r = await AC.sb.rpc("class_login", { p_code: JN.cls.code, p_child: JN.kid.child_id, p_pin: JN.pin.join("") });
+  if (r.error || !r.data){ JN.err = "Something went wrong — try again."; JN.pin = []; renderAccount(); return; }
+  if (!r.data.ok){
+    JN.pin = [];
+    JN.err = r.data.error === "locked" ? "Too many tries. Ask your teacher, or wait 10 minutes and try again." : "Oops, that's not your picture password. Try again!";
+    renderAccount(); return;
+  }
+  // Fresh start on this device for this child: clear any guest progress, load theirs
+  SYNC_KEYS.forEach(function(k){ localStorage.removeItem(k); });
+  var p = await AC.sb.rpc("class_progress_get", { p_token: r.data.token });
+  AC.last = {};
+  if (!p.error) p.data.forEach(function(row){ var s = JSON.stringify(row.data); localStorage.setItem(row.key, s); AC.last[row.key] = s; });
+  AC.mode = "class"; AC.token = r.data.token; AC.cls = r.data.class; AC.child = r.data.child;
+  acSaveState();
+  sessionStorage.setItem("mmAcctNote", AC.child.avatar + " Hi " + AC.child.nickname + "! Your stars will be saved.");
+  location.hash = ""; location.reload();
+}
+async function acClassLogout(note){
+  await acPush();
+  if (AC.sb && AC.token) await AC.sb.rpc("class_logout", { p_token: AC.token });
+  AC.mode = null; AC.token = null; AC.cls = null; acSet("miniMakersClassKid", null);
+  acClearLocal(note || "👋 Logged out. This device is back to guest mode.");
+}
+function acClassTokenError(r){
+  if (r && r.error && /not_signed_in/.test(r.error.message || "")){ acClassLogout("Please log in to your class again."); return true; }
+  return false;
+}
+
+function acRenderJoin(){
+  var h = '<div class="page ac-page">';
+  if (AC.mode === "class"){
+    h += '<h2 class="page-title">'+acEsc(AC.child.avatar)+' Hi '+acEsc(AC.child.nickname)+'!</h2><p class="page-sub">You\'re logged in to <b>'+acEsc(AC.cls.name)+'</b>. Your stars and progress save automatically.</p>'
+      + '<div class="ac-sync" id="ac-sync"></div>'
+      + '<div class="ac-card"><button class="btn-primary" data-jgo="play">🎮 Let\'s play!</button><button class="btn-primary" style="background:#123a6b" data-jgo="switch">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button><button class="btn-primary" style="background:#e2e8f0;color:#334155" data-jgo="logout">🚪 Log out of class</button></div></div>';
+    el("app").innerHTML = h; acSyncLine();
+    document.querySelectorAll("[data-jgo]").forEach(function(b){ b.onclick = function(){
+      var a = b.getAttribute("data-jgo");
+      if (a === "play"){ S.tab = "home"; render(); }
+      else if (a === "switch"){ var c = AC.cls.code; acClassLogoutThen(c); }
+      else acClassLogout();
+    }; });
+    return;
+  }
+  if (AC.user){
+    h += '<h2 class="page-title">🏫 Join my class</h2><div class="ac-card"><p>You\'re signed in as a parent on this device. To let a child log in to their class here, sign out first.</p><button class="btn-primary" id="jn-so">🚪 Sign out</button></div></div>';
+    el("app").innerHTML = h; el("jn-so").onclick = acSignOut; return;
+  }
+  h += '<h2 class="page-title">🏫 Join my class</h2>';
+  if (JN.step === "code"){
+    h += '<p class="page-sub">Type the class code your teacher gave you.</p><div class="ac-card"><form id="jn-form"><label>Class code<input id="jn-code" class="jn-code" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC-123" value="'+acEsc(JN.code)+'" required></label><button class="btn-primary" type="submit">Next →</button></form>'
+      + (JN.err ? '<div class="ac-err">⚠️ '+acEsc(JN.err)+'</div>' : '') + '</div>';
+  } else if (JN.step === "name"){
+    h += '<p class="page-sub"><b>'+acEsc(JN.cls.name)+'</b> — tap your name.</p>';
+    if (!JN.kids.length) h += '<div class="ac-card"><p>This class has no names yet. Ask your teacher to add you.</p></div>';
+    h += '<div class="jn-kids">' + JN.kids.map(function(k, i){ return '<button class="jn-kid" data-jk="'+i+'"><span>'+acEsc(k.avatar)+'</span>'+acEsc(k.nickname)+'</button>'; }).join("") + '</div>'
+      + '<button class="back-btn" data-jb="code">← Different class code</button>';
+  } else {
+    h += '<p class="page-sub">'+acEsc(JN.kid.avatar)+' <b>'+acEsc(JN.kid.nickname)+'</b>, tap your <b>2 secret pictures</b> in order.</p>'
+      + '<div class="jn-dots">' + [0,1].map(function(i){ return '<span>'+(JN.pin[i] || "")+'</span>'; }).join("") + '</div>'
+      + (JN.err ? '<div class="ac-err">⚠️ '+acEsc(JN.err)+'</div>' : '')
+      + '<div class="jn-pins">' + PIN_EMOJI.map(function(e){ return '<button data-jp="'+e+'">'+e+'</button>'; }).join("") + '</div>'
+      + '<button class="back-btn" data-jb="name">← That\'s not me</button>';
+  }
+  h += '</div>';
+  el("app").innerHTML = h;
+  var f = el("jn-form"); if (f){ var ci = el("jn-code"); ci.focus(); f.onsubmit = function(e){ e.preventDefault(); JN.code = ci.value; acJoinLookup(); }; }
+  document.querySelectorAll("[data-jk]").forEach(function(b){ b.onclick = function(){ JN.kid = JN.kids[+b.getAttribute("data-jk")]; JN.pin = []; JN.err = ""; JN.step = "pin"; renderAccount(); }; });
+  document.querySelectorAll("[data-jb]").forEach(function(b){ b.onclick = function(){ JN.step = b.getAttribute("data-jb"); JN.pin = []; JN.err = ""; renderAccount(); }; });
+  document.querySelectorAll("[data-jp]").forEach(function(b){ b.onclick = function(){
+    if (JN.pin.length >= 2) return;
+    JN.pin.push(b.getAttribute("data-jp")); JN.err = ""; renderAccount();
+    if (JN.pin.length === 2) setTimeout(acJoinTryPin, 250);
+  }; });
+}
+async function acClassLogoutThen(code){
+  await acPush();
+  if (AC.sb && AC.token) await AC.sb.rpc("class_logout", { p_token: AC.token });
+  AC.mode = null; AC.token = null; AC.cls = null; acSet("miniMakersClassKid", null);
+  SYNC_KEYS.forEach(function(k){ localStorage.removeItem(k); });
+  AC.child = null; AC.last = {};
+  location.hash = "join-" + code; location.reload();
+}
+
+/* ---- Teacher / admin: classes ---- */
+function acProgSummary(p){
+  p = p || {};
+  var a = p.miniMakersAcademy || {}, c = (p.miniMakersCircuits || {}).done || {}, pr = p.miniMakersPractical || {}, e = (p.miniMakersEsp32 || {}).done || {};
+  var exps = 0; for (var k in pr){ if (pr[k] && pr[k].done) exps++; }
+  return { stars: a.stars || 0, circuits: Object.keys(c).length, exps: exps, esp: Object.keys(e).length };
+}
+function acAgo(d){
+  if (!d) return "never";
+  var s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 3600) return "just now"; if (s < 86400) return Math.round(s / 3600) + "h ago";
+  var dd = Math.round(s / 86400); return dd === 1 ? "yesterday" : dd + " days ago";
+}
+async function acClassesLoad(){
+  var r = await AC.sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false });
+  if (r.error){ CL.err = r.error.message; CL.list = []; }
+  else {
+    CL.list = r.data;
+    var m = await AC.sb.from("class_members").select("class_id"); CL.counts = {};
+    if (!m.error) m.data.forEach(function(x){ CL.counts[x.class_id] = (CL.counts[x.class_id] || 0) + 1; });
+    var t = await AC.sb.rpc("class_teacher_emails"); CL.emails = {};
+    if (!t.error) t.data.forEach(function(x){ CL.emails[x.class_id] = x.email; });
+  }
+  AC.hasClasses = AC.isAdmin || CL.list.length > 0;
+  if (S.tab === "account" && AC.view === "classes") renderAccount();
+}
+async function acClassLoad(){
+  var r = await AC.sb.rpc("class_roster", { p_class: CL.cur.id });
+  if (r.error){ CL.err = r.error.message; CL.roster = []; }
+  else {
+    CL.roster = r.data; CL.enr = {};
+    var ids = r.data.map(function(k){ return k.child_id; });
+    if (ids.length){
+      var now = new Date().toISOString();
+      var e = await AC.sb.from("enrollments").select("child_id,track,ends_at").in("child_id", ids).lte("starts_at", now).gt("ends_at", now);
+      if (!e.error) e.data.forEach(function(x){ (CL.enr[x.child_id] = CL.enr[x.child_id] || []).push(x); });
+    }
+  }
+  if (S.tab === "account" && AC.view === "class") renderAccount();
+}
+function acRenderClasses(){
+  var h = '<div class="page ac-page'+(AC.view === "class" ? ' ac-wide' : '')+'">';
+  if (AC.view === "classes"){
+    h += '<button class="back-btn ac-back" data-acv="family">← My family</button><h2 class="page-title">🏫 Classes</h2>'
+      + '<p class="page-sub">'+(AC.isAdmin ? 'Create a class, add its teacher, and share the class code with the children.' : 'Your classes. Open one to add children, print login cards and see progress.')+'</p><div id="ac-status">'+acStatusHtml()+'</div>';
+    if (AC.isAdmin){
+      h += '<div class="ac-card"><h3>➕ New class</h3><form id="cl-new"><label>Class name<input id="cl-name" maxlength="80" required placeholder="e.g. Robotics Club — Wednesdays"></label>'
+        + '<label>School <span class="ac-small">(optional)</span><input id="cl-school" maxlength="80"></label>'
+        + '<label>Age group<select id="cl-age">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'">'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
+        + '<label>Teacher\'s email <span class="ac-small">(they need a free account first; you can add this later)</span><input id="cl-teacher" type="email"></label>'
+        + '<label class="ac-check"><input type="checkbox" id="cl-consent" required> <span>The school has parents\' consent for their children to use Play &amp; Learn (see our <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>)</span></label>'
+        + '<button class="btn-primary" type="submit">Create class</button></form></div>';
+    }
+    if (!CL.list) { h += '<p class="ac-small">Loading classes…</p>'; setTimeout(acClassesLoad, 0); }
+    else if (!CL.list.length) h += '<p class="ac-small">No classes yet.</p>';
+    else CL.list.forEach(function(c){
+      h += '<div class="cl-card"><div><b>'+acEsc(c.name)+'</b><span>'+(c.school ? acEsc(c.school)+' · ' : '')+AGE_GROUPS[c.age_group]+' · '+(CL.counts[c.id] || 0)+' children</span>'
+        + '<span>Teacher: '+(CL.emails[c.id] ? acEsc(CL.emails[c.id]) : '<i>not set</i>')+'</span></div>'
+        + '<div class="cl-code">'+acEsc(c.code)+'</div><button class="btn-primary" data-clopen="'+c.id+'">Open →</button></div>';
+    });
+    h += '</div>';
+  } else {
+    var c = CL.cur;
+    h += '<button class="back-btn ac-back" data-acgo2="classes">← All classes</button><h2 class="page-title">🏫 '+acEsc(c.name)+'</h2>'
+      + '<p class="page-sub">'+(c.school ? acEsc(c.school)+' · ' : '')+AGE_GROUPS[c.age_group]+(CL.emails[c.id] ? ' · Teacher: '+acEsc(CL.emails[c.id]) : '')+'</p>'
+      + '<div class="cl-join">Class code <b class="cl-big">'+acEsc(c.code)+'</b><span>Children go to <b>minimakers.me/learn</b>, tap 👤 → <b>Join my class</b>, type the code, tap their name and their 2 secret pictures.</span></div>'
+      + '<div id="ac-status">'+acStatusHtml()+'</div>'
+      + '<div class="es-ctrl"><button class="es-btn" id="cl-print">🖨️ Print login cards</button>'
+      + (AC.isAdmin ? '<button class="es-btn" id="cl-enroll">💳 Enroll whole class</button><button class="es-btn" id="cl-teach">👩‍🏫 Change teacher</button><button class="es-btn" id="cl-del" style="background:#fee2e2;color:#b91c1c">Delete class</button>' : '') + '</div>';
+    if (!CL.roster){ h += '<p class="ac-small">Loading children…</p>'; setTimeout(acClassLoad, 0); }
+    else {
+      h += '<div class="cl-table-wrap"><table class="cl-table"><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
+      if (!CL.roster.length) h += '<tr><td colspan="8" class="ac-small">No children yet — add their names below.</td></tr>';
+      CL.roster.forEach(function(k){
+        var s = acProgSummary(k.progress), en = (CL.enr[k.child_id] || []).map(function(e){ return TRACK_NAMES[e.track] + ' until ' + acDate(e.ends_at); }).join("<br>");
+        h += '<tr><td><span class="cl-av">'+acEsc(k.avatar)+'</span> <b>'+acEsc(k.nickname)+'</b></td><td class="cl-pin">'+acEsc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.circuits+'/10</td><td>'+s.exps+'</td><td class="ac-small">'+(en || "—")+'</td><td class="ac-small">'+acAgo(k.last_active)+'</td>'
+          + '<td class="cl-act"><button title="New picture password" data-clpin="'+k.child_id+'">🔑</button><button title="Remove from class" data-cldel="'+k.child_id+'">🗑️</button></td></tr>';
+      });
+      h += '</table></div>';
+      h += '<div class="ac-card"><h3>➕ Add children</h3><form id="cl-add"><label>Names <span class="ac-small">(first name or nickname only — one per line)</span><textarea id="cl-names" rows="5" required placeholder="Akello&#10;Brian&#10;Zuri"></textarea></label>'
+        + '<label>Age group<select id="cl-kage">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'"'+(g === c.age_group ? ' selected' : '')+'>'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
+        + '<button class="btn-primary" type="submit">Add children</button></form><p class="ac-small" style="text-align:left;margin-top:10px">Each child gets an avatar and a 2-picture secret password automatically. Use 🔑 to give a child a new one.</p></div>';
+    }
+    h += '</div>';
+  }
+  el("app").innerHTML = h;
+  document.querySelectorAll("[data-acv]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); AC.view = b.getAttribute("data-acv"); AC.msg = AC.err = ""; renderAccount(); }; });
+  document.querySelectorAll("[data-acgo2]").forEach(function(b){ b.onclick = function(){ CL.list = null; acGo("classes"); }; });
+  document.querySelectorAll("[data-clopen]").forEach(function(b){ b.onclick = function(){
+    CL.cur = CL.list.filter(function(x){ return x.id === b.getAttribute("data-clopen"); })[0]; CL.roster = null; AC.msg = AC.err = ""; AC.view = "class"; renderAccount(); window.scrollTo(0, 0);
+  }; });
+  var nf = el("cl-new"); if (nf) nf.onsubmit = async function(e){
+    e.preventDefault();
+    var r = await AC.sb.rpc("admin_create_class", { p_name: el("cl-name").value.trim(), p_school: el("cl-school").value.trim(), p_age_group: el("cl-age").value, p_teacher_email: el("cl-teacher").value.trim(), p_consent: el("cl-consent").checked });
+    if (r.error) return acStatus("", "Couldn't create class: " + r.error.message);
+    acStatus("✔ Class created. Its code is " + r.data.code + "."); CL.list = null; acClassesLoad();
+  };
+  var af = el("cl-add"); if (af) af.onsubmit = async function(e){
+    e.preventDefault();
+    var names = el("cl-names").value.split(/\n|,/).map(function(x){ return x.trim().slice(0, 30); }).filter(Boolean), age = el("cl-kage").value, added = 0, fail = "";
+    for (var i = 0; i < names.length; i++){
+      var r = await AC.sb.rpc("class_add_child", { p_class: CL.cur.id, p_nickname: names[i], p_age_group: age, p_avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)] });
+      if (r.error){ fail = r.error.message; break; } added++;
+    }
+    if (fail) acStatus(added ? "Added " + added + "." : "", "Couldn't add " + (names[added] || "") + ": " + fail);
+    else acStatus("✔ Added " + added + " child" + (added === 1 ? "" : "ren") + ".");
+    CL.roster = null; acClassLoad();
+  };
+  document.querySelectorAll("[data-clpin]").forEach(function(b){ b.onclick = async function(){
+    var k = CL.roster.filter(function(x){ return x.child_id === b.getAttribute("data-clpin"); })[0];
+    if (!confirm("Give " + k.nickname + " a new picture password? Their old one will stop working.")) return;
+    var r = await AC.sb.rpc("class_reset_pin", { p_class: CL.cur.id, p_child: k.child_id });
+    if (r.error) return acStatus("", "Couldn't change it: " + r.error.message);
+    acStatus("✔ " + k.nickname + "'s new picture password is " + r.data + "."); acClassLoad();
+  }; });
+  document.querySelectorAll("[data-cldel]").forEach(function(b){ b.onclick = async function(){
+    var k = CL.roster.filter(function(x){ return x.child_id === b.getAttribute("data-cldel"); })[0];
+    if (!confirm("Remove " + k.nickname + " from this class? Their stars and progress will be deleted.")) return;
+    var r = await AC.sb.rpc("class_remove_child", { p_class: CL.cur.id, p_child: k.child_id });
+    if (r.error) return acStatus("", "Couldn't remove: " + r.error.message);
+    acStatus(k.nickname + " was removed."); acClassLoad();
+  }; });
+  var pb = el("cl-print"); if (pb) pb.onclick = acPrintCards;
+  var eb = el("cl-enroll"); if (eb) eb.onclick = async function(){
+    var t = prompt("Enroll every child in this class for 1 year.\n\nWhich track? Type mini, mega or sumo:", CL.cur.age_group); if (!t) return;
+    t = t.trim().toLowerCase(); if (!TRACK_NAMES[t]) return acStatus("", "Please type mini, mega or sumo.");
+    var note = prompt("Payment reference (optional, e.g. school invoice number):", ""); if (note === null) return;
+    var r = await AC.sb.rpc("enroll_class", { p_class: CL.cur.id, p_track: t, p_note: note });
+    if (r.error) return acStatus("", "Couldn't enroll: " + r.error.message);
+    acStatus("✔ Enrolled " + r.data + " child" + (r.data === 1 ? "" : "ren") + " in " + TRACK_NAMES[t] + " for a year" + (r.data < CL.roster.length ? " (the rest were already enrolled)." : ".")); acClassLoad();
+  };
+  var tb = el("cl-teach"); if (tb) tb.onclick = async function(){
+    var em = prompt("Teacher's email (they need a free account). Leave empty to remove the teacher:", CL.emails[CL.cur.id] || ""); if (em === null) return;
+    var r = await AC.sb.rpc("admin_set_class_teacher", { p_class: CL.cur.id, p_teacher_email: em.trim() });
+    if (r.error) return acStatus("", r.error.message);
+    if (em.trim()) CL.emails[CL.cur.id] = em.trim(); else delete CL.emails[CL.cur.id];
+    acStatus("✔ Teacher updated."); renderAccount();
+  };
+  var db = el("cl-del"); if (db) db.onclick = async function(){
+    if (!confirm("Delete the class “" + CL.cur.name + "”? Children who only belong to this class will be deleted with their progress.")) return;
+    for (var i = 0; i < (CL.roster || []).length; i++) await AC.sb.rpc("class_remove_child", { p_class: CL.cur.id, p_child: CL.roster[i].child_id });
+    var r = await AC.sb.from("classes").delete().eq("id", CL.cur.id);
+    if (r.error) return acStatus("", "Couldn't delete: " + r.error.message);
+    AC.msg = "Class deleted."; CL.list = null; AC.view = "classes"; renderAccount();
+  };
+}
+function acPrintCards(){
+  var c = CL.cur, cards = (CL.roster || []).map(function(k){
+    return '<div class="card"><div class="top">MiniMakers <b>Play &amp; Learn</b></div><div class="av">'+acEsc(k.avatar)+'</div><div class="nm">'+acEsc(k.nickname)+'</div>'
+      + '<div class="row"><span>Class code</span><b>'+acEsc(c.code)+'</b></div><div class="row"><span>Secret pictures</span><b class="pin">'+acEsc(k.pin || "")+'</b></div>'
+      + '<div class="how">minimakers.me/learn → 👤 → Join my class</div></div>';
+  }).join("");
+  var w = window.open("", "_blank");
+  if (!w){ acStatus("", "Please allow pop-ups to print the cards."); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Login cards — '+acEsc(c.name)+'</title><style>'
+    + 'body{font-family:Arial,sans-serif;margin:16px;color:#123}h1{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}'
+    + '.card{border:2px dashed #94a3b8;border-radius:14px;padding:12px;text-align:center;break-inside:avoid}.top{font-size:12px;color:#ff8c00}.av{font-size:40px;margin:6px 0 2px}.nm{font-size:20px;font-weight:bold;margin-bottom:8px}'
+    + '.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid #e2e8f0;padding:6px 2px}.row b{font-size:16px}.pin{font-size:24px!important;letter-spacing:4px}.how{font-size:10px;color:#64748b;margin-top:6px}'
+    + '@media print{body{margin:6mm}h1{display:none}}</style></head><body><h1>'+acEsc(c.name)+' — cut out and give each child their card</h1><div class="grid">'+cards+'</div>'
+    + '<script>setTimeout(function(){ window.print(); }, 300);<\/script></body></html>');
+  w.document.close();
+}
 
 /* ================= ROUTER ================= */
 function render(){
