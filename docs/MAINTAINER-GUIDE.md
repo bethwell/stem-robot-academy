@@ -522,6 +522,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Owner tested sign-up end to end (confirmation email, child profile, progress sync); Builds tracker steps ticked | `learn/test.html` |
 | 2026-12-15 | Added Supabase backend (project Minimakers): parent accounts, child profiles, cloud progress sync, privacy rules; Family account page and 👤 header button on the test page; Builds tracker entry | `learn/test.html`, Supabase migrations, `docs/MAINTAINER-GUIDE.md` |
 | 2026-12-08 | Created this Maintainer Guide; added `CLAUDE.md` reminding that the guide must be updated with every change | `docs/MAINTAINER-GUIDE.md`, `CLAUDE.md` |
 | 2026-12-08 | STEM Games cards show minimum-age tags (5+/7+) with a note that older makers are welcome | `learn/index.html`, `learn/test.html` |
