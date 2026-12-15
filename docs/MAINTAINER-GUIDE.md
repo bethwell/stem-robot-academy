@@ -443,7 +443,9 @@ Code block "ACCOUNTS" in `test.html`; CSS starts at `/* Accounts */`.
 
 - **Authentication › URL Configuration › Site URL:** `https://minimakers.me`
 - **Redirect URLs:** `https://minimakers.me/learn/test.html` (and later `https://minimakers.me/learn/`). Without these, confirmation and password-reset links won't come back to the site.
-- **Email sending:** Supabase's built-in email only sends to members of the Supabase team and is heavily rate-limited — fine for testing with your own address, **not** for real parents. Before going live, connect a transactional email service under Authentication › Emails › SMTP settings, and customise the email templates with MiniMakers wording.
+- **Email sending (Brevo):** login emails go through **Brevo** (free plan, 300 emails/day). Supabase › Authentication › Emails › SMTP Settings: custom SMTP on, sender `no-reply@minimakers.me` / `MiniMakers`, host `smtp-relay.brevo.com`, port `587`, username = the *Login* shown in Brevo › Settings › SMTP & API, password = a Brevo **SMTP key** (not an API key; never commit or share it). The minimakers.me domain must stay verified in Brevo (DNS records at the domain registrar) or emails go to spam. Sent emails can be checked in Brevo › Transactional › Logs.
+- **Email templates:** the branded "Confirm signup" and "Reset password" emails are kept in `docs/email-templates/` (subjects in its README). If you change them in Supabase, update those files too.
+- **Email rate limit:** Supabase › Authentication › Rate Limits controls how many auth emails can be sent per hour; raise it if many families sign up at once (Brevo's free plan allows 300/day).
 
 ## 9A.6 Costs, pausing and moving later
 
@@ -522,6 +524,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-15 | Connected Brevo as the email service (custom SMTP) and added branded confirm/reset email templates | `docs/email-templates/`, Supabase settings |
 | 2026-12-15 | Owner tested sign-up end to end (confirmation email, child profile, progress sync); Builds tracker steps ticked | `learn/test.html` |
 | 2026-12-15 | Added Supabase backend (project Minimakers): parent accounts, child profiles, cloud progress sync, privacy rules; Family account page and 👤 header button on the test page; Builds tracker entry | `learn/test.html`, Supabase migrations, `docs/MAINTAINER-GUIDE.md` |
 | 2026-12-08 | Created this Maintainer Guide; added `CLAUDE.md` reminding that the guide must be updated with every change | `docs/MAINTAINER-GUIDE.md`, `CLAUDE.md` |
