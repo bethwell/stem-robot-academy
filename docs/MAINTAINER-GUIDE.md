@@ -619,6 +619,7 @@ Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlo
 - **Secrets** (Supabase › Edge Functions › Secrets): `NYLONPAY_API_KEY`, `NYLONPAY_API_SECRET` (sandbox keys start `npk_test_` / `nps_test_`), and optional `NYLONPAY_PRICE_UGX` — the price of one track for one child for a year. In sandbox the price defaults to 1,000 UGX; **in live mode payments refuse to start until `NYLONPAY_PRICE_UGX` is set** (minimum 500).
 - Sandbox only: the pay window shows a "Sandbox result" choice (succeed / fail) and nothing is charged. With live keys that choice disappears automatically.
 - Phone numbers are accepted as 07…, 7…, 256… or +256… and stored as 2567XXXXXXXX. A second Pay tap for the same child and track within 3 minutes reuses the waiting payment instead of sending another prompt.
+- If the pay window says "Payments aren't set up yet", it names the missing secret(s) and any similar names it found (names only, never values). Fix the name in Supabase › Edge Functions › Secrets; no redeploy needed.
 - Problems: Supabase › Edge Functions › `nylonpay-start` › Logs shows Nylon Pay's raw replies ("collect …", "nylon auth failed …").
 
 ## 9E.3 Tables
@@ -702,6 +703,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | `nylonpay-start`: "not set up" message now names the missing secrets (9E.2b) | `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Nylon Pay sandbox: 💳 Pay with Mobile Money button and pay window on the test page; new Edge Function `nylonpay-start` (section 9E.2b) | `learn/test.html`, `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Nylon Pay sandbox: `payments` and `webhook_deliveries` tables; `nylonpay-webhook` Edge Function (signature-checked; auto-enrolls on successful payment) (section 9E) | `supabase/functions/nylonpay-webhook/`, migration `payments` |
 | 2026-12-16 | Database hardening: removed unused TRUNCATE/REFERENCES/TRIGGER permissions from the website roles; explained "API DISABLED" labels (9A.3) | Supabase migration `revoke_unused_table_privileges` |
