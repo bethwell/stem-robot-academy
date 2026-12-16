@@ -618,6 +618,7 @@ Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlo
 - Code: `supabase/functions/nylonpay-start/index.ts`. Deployed with verify_jwt off because its `check` action is open; every other action checks the parent's login itself and that the child belongs to them (admins may pay for any child).
 - Actions: `check` (says which secrets are set — true/false only — and test/live mode), `quote` (price), `start` (create row + send prompt), `status` (asks Nylon Pay for the latest status; the pay window uses it after 40 s).
 - **Secrets** (Supabase › Edge Functions › Secrets): `NYLONPAY_API_KEY`, `NYLONPAY_API_SECRET` (sandbox keys start `npk_test_` / `nps_test_`), and optional `NYLONPAY_PRICE_UGX` — the price of one track for one child for a year. In sandbox the price defaults to 1,000 UGX; **in live mode payments refuse to start until `NYLONPAY_PRICE_UGX` is set** (minimum 500).
+- **Test or live?** Worked out from the API key (sandbox keys start `npk_test_`; extra spaces are ignored). To force it, add the secret `NYLONPAY_MODE` = `test` or `live`. If a key isn't recognised as sandbox and no price is set, the pay window says so and shows the start of the key (the label only, never the secret part).
 - Sandbox only: the pay window shows a "Sandbox result" choice (succeed / fail) and nothing is charged. With live keys that choice disappears automatically.
 - Phone numbers are accepted as 07…, 7…, 256… or +256… and stored as 2567XXXXXXXX. A second Pay tap for the same child and track within 3 minutes reuses the waiting payment instead of sending another prompt.
 - If the pay window says "Payments aren't set up yet", it names the missing secret(s) and any similar names it found (names only, never values). Fix the name in Supabase › Edge Functions › Secrets; no redeploy needed.
@@ -735,6 +736,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | `nylonpay-start`: sandbox detection ignores spaces, accepts other test prefixes, optional `NYLONPAY_MODE` override; clearer message (9E.2b) | `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Fix: gave the server role (`service_role`, used by Edge Functions) access to the tables — it had none, so server functions couldn't read or write (9E.2b). Activity log stays append-only | migration `grant_service_role` |
 | 2026-12-16 | New 🕒 Activity log: `activity_log` table filled by database triggers and the `admin-teachers` function; admin-only dashboard tab (section 9F) | migration `activity_log`, `learn/admin.html`, `supabase/functions/admin-teachers/`, `learn/test.html` (tracker) |
 | 2026-12-16 | Fix: all three Edge Functions (`admin-teachers`, `nylonpay-start`, `nylonpay-webhook`) now send the new `sb_secret_` server key only on the `apikey` header — Supabase rejects it as a Bearer token, which made the functions' database reads fail (wrongly answering "not an admin" / "child isn't in your family"). See 9E.2b | `supabase/functions/*` |

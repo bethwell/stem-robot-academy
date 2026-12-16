@@ -36,9 +36,16 @@ const CORS = {
 const out = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const apiKey = () => Deno.env.get("NYLONPAY_API_KEY") ?? "";
-const apiSecret = () => Deno.env.get("NYLONPAY_API_SECRET") ?? "";
-const isTest = () => apiKey().startsWith("npk_test_");
+const apiKey = () => (Deno.env.get("NYLONPAY_API_KEY") ?? "").trim();
+const apiSecret = () => (Deno.env.get("NYLONPAY_API_SECRET") ?? "").trim();
+// Sandbox keys: npk_test_… (docs). Also accept other test-looking prefixes, or force with secret NYLONPAY_MODE=test|live.
+const isTest = () => {
+  const m = (Deno.env.get("NYLONPAY_MODE") ?? "").trim().toLowerCase();
+  if (m === "test" || m === "live") return m === "test";
+  return /^npk_(test|sandbox|sbx|dev)_/i.test(apiKey());
+};
+// Only the label part of the key (e.g. "npk_test"), never the secret part
+const keyLabel = () => { const k = apiKey(); const m = k.match(/^([A-Za-z]+_[A-Za-z]+)_/); return m ? m[1] : (k ? k.slice(0, 3) + "… (" + k.length + " chars)" : "none"); };
 function price(): number | null {
   const p = Number(Deno.env.get("NYLONPAY_PRICE_UGX") ?? "");
   if (p >= 500) return Math.round(p);
@@ -95,7 +102,7 @@ Deno.serve(async (req) => {
         NYLONPAY_WEBHOOK_SECRET: !!Deno.env.get("NYLONPAY_WEBHOOK_SECRET"),
         NYLONPAY_PRICE_UGX: !!Deno.env.get("NYLONPAY_PRICE_UGX"),
       },
-      mode: !apiKey() ? "unknown" : isTest() ? "test" : "live",
+      mode: !apiKey() ? "unknown" : isTest() ? "test" : "live", key_label: keyLabel(),
       key_looks_right: !apiKey() || /^npk_(test|live)_/.test(apiKey()),
       secret_looks_right: !apiSecret() || /^nps_(test|live)_/.test(apiSecret()),
       price_ugx: price(),
@@ -126,7 +133,7 @@ Deno.serve(async (req) => {
     if (ce) { console.log("db read failed (children)", ce); return out(500, { ok: false, message: "Server couldn't read the database: " + ce.message }); }
     if (!child || (child.parent_id !== user.id && !isAdmin)) return out(403, { ok: false, message: "That child isn't in your family." });
     const amount = price();
-    if (!amount) return out(500, { ok: false, message: "Price not set (NYLONPAY_PRICE_UGX)." });
+    if (!amount) return out(500, { ok: false, message: "Your API key looks like a LIVE key (it starts \"" + keyLabel() + "\"), and live payments need a price: add the secret NYLONPAY_PRICE_UGX. If this is your sandbox key, tell Claude the start shown here, or add the secret NYLONPAY_MODE = test." });
     if (action === "quote") return out(200, { ok: true, amount, currency: "UGX", mode: isTest() ? "test" : "live", track_name: TRACKS[track] });
 
     const phone = normPhone(body.phone);
