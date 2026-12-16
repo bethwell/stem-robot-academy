@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 15 December 2026"
+date: "Last updated: 16 December 2026"
 ---
 
 # 1. Read this first
@@ -426,6 +426,8 @@ Every table has Row Level Security switched on:
 
 These rules were tested with two pretend parents: neither could see, edit or write anything of the other's. **Never switch RLS off** on these tables, and when adding a new table always add RLS policies before using it. After any database change, run Supabase › Advisors › Security Advisor (it should show no warnings).
 
+**About "API DISABLED" in Supabase › Authentication › Policies:** it is expected. Tables are not opened to the website automatically; each table only gets the exact permissions it needs (granted in the migrations), and the Row Level Security policies then decide which rows. `child_tokens` has no permissions at all on purpose — only database functions use it. Signed-out visitors (`anon`) have no table permissions; they only use the class-login functions.
+
 Database changes are made as *migrations* (Supabase › Database › Migrations shows them all): `accounts_children_progress`, `children_limit_trigger`, `grant_authenticated`.
 
 ## 9A.4 How it works in the page
@@ -588,7 +590,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 - Creating logins and setting passwords needs Supabase's **secret key**, which must never be in a web page. So it runs in a Supabase **Edge Function** called `admin-teachers` (code kept in the repo at `supabase/functions/admin-teachers/index.ts`). It checks that the caller is signed in **and** is in the `admins` table before doing anything. To change it, edit that file and redeploy it in Supabase › Edge Functions (or ask Claude, which can deploy it).
 - Table `teachers` (`user_id`, `name`, `created_by`, `created_at`) marks who is a teacher. Function `user_id_by_email` is only callable by the Edge Function.
 - The "must change password" flag is `must_change_password` in the login's user metadata; it is cleared when the teacher saves a new password.
-- Migration: `teachers`.
+- Migration: `teachers`. Later hardening: `revoke_unused_table_privileges` (removed unused TRUNCATE/REFERENCES/TRIGGER permissions from website roles).
 
 # 10. Other pages
 
@@ -658,6 +660,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | Database hardening: removed unused TRUNCATE/REFERENCES/TRIGGER permissions from the website roles; explained "API DISABLED" labels (9A.3) | Supabase migration `revoke_unused_table_privileges` |
 | 2026-12-15 | Started the Future Feature Ideas guide (`docs/ideas/FEATURE-IDEAS.md`) | docs |
 | 2026-12-15 | New admin dashboard `learn/admin.html` (overview, families & paid tracks, classes, teachers, premium lessons; teachers see My classes). Teacher accounts created by admins via Edge Function `admin-teachers` with one-time temporary passwords and forced change on first sign-in. Play & Learn test page: in-app admin/class pages replaced by a 🛠️ Dashboard link | `learn/admin.html`, `learn/test.html`, `supabase/functions/admin-teachers/`, migration `teachers` |
 | 2026-12-15 | Test page: class codes — admin Classes page, teacher roster/progress/login cards, child Join my class with picture password, enroll whole class (section 9C) | `learn/test.html`, Supabase migrations `classes_and_class_logins`, `fix_class_login_lockout` |
