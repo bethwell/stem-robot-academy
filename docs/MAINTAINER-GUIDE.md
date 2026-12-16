@@ -597,7 +597,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlocks automatically (section 9B), with no manual step.
 
-**Status (16 Dec 2026):** sandbox (test mode) **working end to end** — first dry run: Pay button → Nylon Pay sandbox → webhook → Mega-makers unlocked for one year, in about 15 seconds. The Pay button is on the **test page only** (`learn/test.html`); the live page still says "Enroll" and children are enrolled by hand in the dashboard.
+**Status (16 Dec 2026):** sandbox (test mode) **working end to end**; Nylon Pay KYC Level 1 **approved** (16 Dec), but kept on sandbox by choice until the owner decides to go live — first dry run: Pay button → Nylon Pay sandbox → webhook → Mega-makers unlocked for one year, in about 15 seconds. The Pay button is on the **test page only** (`learn/test.html`); the live page still says "Enroll" and children are enrolled by hand in the dashboard.
 
 ## 9E.1 How it fits together
 
@@ -736,6 +736,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | Nylon Pay KYC Level 1 approved; staying on sandbox for now (9E) | — |
 | 2026-12-16 | ✅ First Nylon Pay sandbox payment end to end (Pay button → webhook → track unlocked, logged in Activity log). Secret `NYLONPAY_MODE` = `test` added because the keys carry no test/live label (9E) | — |
 | 2026-12-16 | `nylonpay-start`: sandbox detection ignores spaces, accepts other test prefixes, optional `NYLONPAY_MODE` override; clearer message (9E.2b) | `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Fix: gave the server role (`service_role`, used by Edge Functions) access to the tables — it had none, so server functions couldn't read or write (9E.2b). Activity log stays append-only | migration `grant_service_role` |
