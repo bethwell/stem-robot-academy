@@ -11,7 +11,14 @@ try {
   const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
   if (k && k.default) SECRET = k.default;
 } catch (_) { /* use legacy key */ }
-const admin = createClient(URL, SECRET, { auth: { persistSession: false, autoRefreshToken: false } });
+// New sb_secret_ keys are not JWTs: send them only on the apikey header, never as "Authorization: Bearer"
+// (Supabase rejects that). A user's own JWT on Authorization (e.g. auth.getUser) is left alone.
+const keyOnlyFetch = (input: RequestInfo | URL, init?: RequestInit) => {
+  const h = new Headers(init?.headers);
+  if (SECRET.startsWith("sb_") && h.get("Authorization") === "Bearer " + SECRET) h.delete("Authorization");
+  return fetch(input, { ...init, headers: h });
+};
+const admin = createClient(URL, SECRET, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: keyOnlyFetch } });
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

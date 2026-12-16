@@ -17,7 +17,14 @@ try {
   const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
   if (k && k.default) SECRET_KEY = k.default;
 } catch (_) { /* legacy key */ }
-const db = createClient(SB_URL, SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+// New sb_secret_ keys are not JWTs: send them only on the apikey header, never as "Authorization: Bearer"
+// (Supabase rejects that). A user's own JWT on Authorization (e.g. auth.getUser) is left alone.
+const keyOnlyFetch = (input: RequestInfo | URL, init?: RequestInit) => {
+  const h = new Headers(init?.headers);
+  if (SECRET_KEY.startsWith("sb_") && h.get("Authorization") === "Bearer " + SECRET_KEY) h.delete("Authorization");
+  return fetch(input, { ...init, headers: h });
+};
+const db = createClient(SB_URL, SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: keyOnlyFetch } });
 
 const API = "https://api.nylonpay.com/api/services";
 const TRACKS: Record<string, string> = { mini: "Mini-makers", mega: "Mega-makers", sumo: "Sumo-makers" };
@@ -100,7 +107,8 @@ Deno.serve(async (req) => {
   const { data: u, error: ue } = await db.auth.getUser(jwt);
   if (ue || !u?.user) return out(401, { ok: false, message: "Please sign in again." });
   const user = u.user;
-  const { data: adm } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  const { data: adm, error: ae } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (ae) { console.log("db read failed (admins)", ae); return out(500, { ok: false, message: "Server couldn't read the database: " + ae.message }); }
   const isAdmin = !!adm;
 
   if (!apiKey() || !apiSecret()) {
@@ -114,7 +122,8 @@ Deno.serve(async (req) => {
   if (action === "quote" || action === "start") {
     const track = String(body.track || "");
     if (!TRACKS[track]) return out(400, { ok: false, message: "Unknown track." });
-    const { data: child } = await db.from("children").select("id,parent_id,nickname").eq("id", String(body.child_id || "")).maybeSingle();
+    const { data: child, error: ce } = await db.from("children").select("id,parent_id,nickname").eq("id", String(body.child_id || "")).maybeSingle();
+    if (ce) { console.log("db read failed (children)", ce); return out(500, { ok: false, message: "Server couldn't read the database: " + ce.message }); }
     if (!child || (child.parent_id !== user.id && !isAdmin)) return out(403, { ok: false, message: "That child isn't in your family." });
     const amount = price();
     if (!amount) return out(500, { ok: false, message: "Price not set (NYLONPAY_PRICE_UGX)." });
