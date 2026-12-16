@@ -230,6 +230,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-16 | Nylon Pay sandbox dry run passed end to end; next: KYC, live keys, Privacy Notice, then copy to live | 🧪 In the tracker |
 | 2026-12-16 | Activity log (who changed what, when) — requested and built straight away; in the dashboard (Maintainer Guide 9F) | ✅ Built (test) |
 | 2026-12-16 | Built the Pay with Mobile Money button + nylonpay-start function on the test page (sandbox); end-to-end test next | 🧪 In the tracker |
 | 2026-12-16 | Chose Nylon Pay sandbox to start; webhook receiver built (see Maintainer Guide 9E) | 🧪 In the tracker |

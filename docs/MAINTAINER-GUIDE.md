@@ -597,7 +597,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlocks automatically (section 9B), with no manual step.
 
-**Status (16 Dec 2026):** sandbox (test mode). The Pay button is on the **test page only** (`learn/test.html`); the live page still says "Enroll" and children are enrolled by hand in the dashboard.
+**Status (16 Dec 2026):** sandbox (test mode) **working end to end** — first dry run: Pay button → Nylon Pay sandbox → webhook → Mega-makers unlocked for one year, in about 15 seconds. The Pay button is on the **test page only** (`learn/test.html`); the live page still says "Enroll" and children are enrolled by hand in the dashboard.
 
 ## 9E.1 How it fits together
 
@@ -618,7 +618,7 @@ Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlo
 - Code: `supabase/functions/nylonpay-start/index.ts`. Deployed with verify_jwt off because its `check` action is open; every other action checks the parent's login itself and that the child belongs to them (admins may pay for any child).
 - Actions: `check` (says which secrets are set — true/false only — and test/live mode), `quote` (price), `start` (create row + send prompt), `status` (asks Nylon Pay for the latest status; the pay window uses it after 40 s).
 - **Secrets** (Supabase › Edge Functions › Secrets): `NYLONPAY_API_KEY`, `NYLONPAY_API_SECRET` (sandbox keys start `npk_test_` / `nps_test_`), and optional `NYLONPAY_PRICE_UGX` — the price of one track for one child for a year. In sandbox the price defaults to 1,000 UGX; **in live mode payments refuse to start until `NYLONPAY_PRICE_UGX` is set** (minimum 500).
-- **Test or live?** Worked out from the API key (sandbox keys start `npk_test_`; extra spaces are ignored). To force it, add the secret `NYLONPAY_MODE` = `test` or `live`. If a key isn't recognised as sandbox and no price is set, the pay window says so and shows the start of the key (the label only, never the secret part).
+- **Test or live? — set `NYLONPAY_MODE`.** Our Nylon Pay keys do **not** say "test" or "live" (they are just `npk_` + a code), so the secret `NYLONPAY_MODE` decides: currently `test`. Nylon Pay confirms the real mode in every webhook (`mode: test/live`, visible in the payment's details). When going live, change it to `live` (see 9E.4) — otherwise parents would see the sandbox banner. If a key isn't recognised as sandbox and no price is set, the pay window says so and shows the start of the key (the label only, never the secret part).
 - Sandbox only: the pay window shows a "Sandbox result" choice (succeed / fail) and nothing is charged. With live keys that choice disappears automatically.
 - Phone numbers are accepted as 07…, 7…, 256… or +256… and stored as 2567XXXXXXXX. A second Pay tap for the same child and track within 3 minutes reuses the waiting payment instead of sending another prompt.
 - If the pay window says "Payments aren't set up yet", it names the missing secret(s) and any similar names it found (names only, never values). Fix the name in Supabase › Edge Functions › Secrets; no redeploy needed.
@@ -637,7 +637,7 @@ Migration: `payments`.
 
 ## 9E.4 Going live checklist
 
-Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month) → switch the API key and webhook secret from sandbox to live → add Nylon Pay to the Privacy Notice's provider list → test one real small payment → copy the Pay button to the live page.
+Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month) → switch the API key, API secret and webhook secret from sandbox to live → set `NYLONPAY_MODE` = `live` and `NYLONPAY_PRICE_UGX` = the real price → add Nylon Pay to the Privacy Notice's provider list → test one real small payment → copy the Pay button to the live page.
 
 # 9F. Activity log (who did what, when)
 
@@ -736,6 +736,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | ✅ First Nylon Pay sandbox payment end to end (Pay button → webhook → track unlocked, logged in Activity log). Secret `NYLONPAY_MODE` = `test` added because the keys carry no test/live label (9E) | — |
 | 2026-12-16 | `nylonpay-start`: sandbox detection ignores spaces, accepts other test prefixes, optional `NYLONPAY_MODE` override; clearer message (9E.2b) | `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Fix: gave the server role (`service_role`, used by Edge Functions) access to the tables — it had none, so server functions couldn't read or write (9E.2b). Activity log stays append-only | migration `grant_service_role` |
 | 2026-12-16 | New 🕒 Activity log: `activity_log` table filled by database triggers and the `admin-teachers` function; admin-only dashboard tab (section 9F) | migration `activity_log`, `learn/admin.html`, `supabase/functions/admin-teachers/`, `learn/test.html` (tracker) |
