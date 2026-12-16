@@ -621,6 +621,7 @@ Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlo
 - Sandbox only: the pay window shows a "Sandbox result" choice (succeed / fail) and nothing is charged. With live keys that choice disappears automatically.
 - Phone numbers are accepted as 07…, 7…, 256… or +256… and stored as 2567XXXXXXXX. A second Pay tap for the same child and track within 3 minutes reuses the waiting payment instead of sending another prompt.
 - If the pay window says "Payments aren't set up yet", it names the missing secret(s) and any similar names it found (names only, never values). Fix the name in Supabase › Edge Functions › Secrets; no redeploy needed.
+- **Server permissions:** Edge Functions run as the database role `service_role`. This project did not give that role table access by default, so migration `grant_service_role` grants it (and future tables automatically). If a function ever says "permission denied for table …", check that grant first.
 - **Server key note (all Edge Functions):** the project's new secret key (`sb_secret_…`, from `SUPABASE_SECRET_KEYS`) is not a JWT. Each function wraps `fetch` so the key goes only on the `apikey` header; if it is also sent as `Authorization: Bearer`, Supabase rejects the request and database reads silently come back empty. Keep this wrapper in any new function.
 - Problems: Supabase › Edge Functions › `nylonpay-start` › Logs shows Nylon Pay's raw replies ("collect …", "nylon auth failed …").
 
@@ -734,6 +735,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | Fix: gave the server role (`service_role`, used by Edge Functions) access to the tables — it had none, so server functions couldn't read or write (9E.2b). Activity log stays append-only | migration `grant_service_role` |
 | 2026-12-16 | New 🕒 Activity log: `activity_log` table filled by database triggers and the `admin-teachers` function; admin-only dashboard tab (section 9F) | migration `activity_log`, `learn/admin.html`, `supabase/functions/admin-teachers/`, `learn/test.html` (tracker) |
 | 2026-12-16 | Fix: all three Edge Functions (`admin-teachers`, `nylonpay-start`, `nylonpay-webhook`) now send the new `sb_secret_` server key only on the `apikey` header — Supabase rejects it as a Bearer token, which made the functions' database reads fail (wrongly answering "not an admin" / "child isn't in your family"). See 9E.2b | `supabase/functions/*` |
 | 2026-12-16 | `nylonpay-start`: "not set up" message now names the missing secrets (9E.2b) | `supabase/functions/nylonpay-start/` |
