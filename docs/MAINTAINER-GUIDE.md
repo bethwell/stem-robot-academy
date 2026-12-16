@@ -566,7 +566,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 | Signed in as | Sidebar |
 |---|---|
-| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons |
+| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons · 🕒 Activity log |
 | **Teacher** | 🏫 My classes only (their own classes) |
 | Anyone else | "No access" |
 
@@ -574,6 +574,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 - **Families & paid tracks:** search a parent / email / child; per child and track: **Enroll 1 year** (with payment reference), **+1 year**, **Remove**, **Renew**.
 - **Classes:** create a class (name, school, age group, teacher from the list, consent tick); open a class to add children (one name per line), see picture passwords and progress, 🔑 new picture password, 🗑️ remove, 🖨️ print login cards; admins also **Enroll whole class**, change the teacher, delete the class.
 - **Teachers:** create teacher accounts, give a new temporary password, remove a teacher.
+- **Activity log:** who changed what and when (section 9F).
 - **Premium lessons:** read-only list of the Level 2–3 lessons in the database (edit them as in 9B.4).
 
 ## 9D.2 Teacher accounts (created by MiniMakers)
@@ -635,6 +636,35 @@ Migration: `payments`.
 ## 9E.4 Going live checklist
 
 Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month) → switch the API key and webhook secret from sandbox to live → add Nylon Pay to the Privacy Notice's provider list → test one real small payment → copy the Pay button to the live page.
+
+# 9F. Activity log (who did what, when)
+
+**Where:** Dashboard › **🕒 Activity log** (admins only). Filter by type (Enrollments, Payments, Classes, Children, Teachers, Lessons, Admins), search by name / email / track, tap **details** to see the record before and after the change, and **Load older entries** for history (100 at a time).
+
+## 9F.1 What is recorded
+
+| Type | Recorded when | Example |
+|---|---|---|
+| Enrollments | added, dates changed, removed | "Removed tendo's sumo enrollment (was until 16 Dec 2027)" |
+| Payments | started, and each status change (processing / successful / failed / cancelled); unmatched payments | "Payment successful: UGX 1000 for tendo · mega (sandbox)" |
+| Classes | created, teacher changed, details changed, deleted; child added to / removed from a class | "Class "P5 Blue" at Test School created (code AB1-CD2)" |
+| Children | added, removed, details changed, picture password reset | "Picture password reset for Zawadi" |
+| Teachers | account created, temporary password issued, removed | "Temporary password issued for teacher@school.ug" |
+| Premium lessons | added, edited, removed (the old lesson text is kept) | "Premium lesson mega-3-1 (mega, level 3) edited" |
+| Admins | added, removed | |
+
+**Who:** the email of the signed-in person who made the change. Automatic changes show **Nylon Pay (automatic)** (payment results and the enrollments they create), **someone@email (Pay button)** for a payment a parent started, or **System** (e.g. a class losing its teacher when that teacher is removed).
+
+**Not recorded (on purpose):** game/lesson progress (too frequent), wrong picture-password attempts, and passwords or picture passwords (never stored in the log).
+
+## 9F.2 How it works
+
+- Table `activity_log` (`at`, `actor`, `action` like `enrollment.removed`, `subject`, `summary`, `old_data`, `new_data`). Kept permanently.
+- Database **triggers** (function `log_activity`) write the entries on `enrollments`, `payments`, `classes`, `class_members`, `children`, `lessons`, `admins`. Because the database writes them, a change made anywhere — website, dashboard, Edge Function or Supabase Table Editor — is logged.
+- Teacher actions (which change logins, not tables) are logged by the `admin-teachers` Edge Function.
+- Security: only admins can read it; no one can add, change or delete entries from the website or dashboard. (Someone with full Supabase project access could still, so keep that access to MiniMakers owners.)
+- Restoring something removed by mistake: open its **details**, copy the values from "Before / removed", and re-create it (e.g. re-enroll the child with the same end date in Families & paid tracks).
+- Migration: `activity_log`. To log another table, add a branch to `log_activity` and a trigger like the others.
 
 # 10. Other pages
 
@@ -704,6 +734,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | New 🕒 Activity log: `activity_log` table filled by database triggers and the `admin-teachers` function; admin-only dashboard tab (section 9F) | migration `activity_log`, `learn/admin.html`, `supabase/functions/admin-teachers/`, `learn/test.html` (tracker) |
 | 2026-12-16 | Fix: all three Edge Functions (`admin-teachers`, `nylonpay-start`, `nylonpay-webhook`) now send the new `sb_secret_` server key only on the `apikey` header — Supabase rejects it as a Bearer token, which made the functions' database reads fail (wrongly answering "not an admin" / "child isn't in your family"). See 9E.2b | `supabase/functions/*` |
 | 2026-12-16 | `nylonpay-start`: "not set up" message now names the missing secrets (9E.2b) | `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Nylon Pay sandbox: 💳 Pay with Mobile Money button and pay window on the test page; new Edge Function `nylonpay-start` (section 9E.2b) | `learn/test.html`, `supabase/functions/nylonpay-start/` |

@@ -140,7 +140,7 @@ function draw(){
     $("so").onclick = signOut; return;
   }
   var nav = D.isAdmin
-    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"]]
+    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["activity","🕒 Activity log"]]
     : [["classes","🏫 My classes"]];
   var cur = D.view === "class" ? "classes" : D.view;
   r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
@@ -155,6 +155,7 @@ function draw(){
   else if (D.view === "class") classPage(m);
   else if (D.view === "teachers") teachers(m);
   else if (D.view === "lessons") lessons(m);
+  else if (D.view === "activity" && D.isAdmin) activity(m);
 }
 async function signOut(){ await sb.auth.signOut(); D.data = D.teachers = D.cls = D.roster = null; D.view = "overview"; draw(); }
 
@@ -491,6 +492,49 @@ async function lessons(m){
     + r.data.map(function(l){ var d = l.data || {}; return '<tr><td>'+TRACK[l.track]+'</td><td>'+l.level+'</td><td>'+esc(d.emoji)+' <b>'+esc(d.title)+'</b><div class="small">'+esc(l.id)+'</div></td><td>'+(d.video ? '▶ yes' : '—')+'</td><td class="small">'+esc(d.quiz ? d.quiz.q : '—')+'</td><td class="small">'+fdate(l.updated_at)+'</td></tr>'; }).join("")
     + '</table></div>';
   m.innerHTML = h;
+}
+
+/* ---------- activity log (admins only; written by the database, read-only here) ---------- */
+var ACT = { cat:"", q:"", rows:[], done:false, open:{} };
+var ACT_CATS = [["","All"],["enrollment","🎓 Enrollments"],["payment","💳 Payments"],["class","🏫 Classes"],["child","🧒 Children"],["teacher","👩‍🏫 Teachers"],["lesson","📚 Lessons"],["admin","🔑 Admins"]];
+var ACT_ICON = { enrollment:"🎓", payment:"💳", class:"🏫", child:"🧒", teacher:"👩‍🏫", lesson:"📚", admin:"🔑" };
+async function actLoad(more){
+  var q = sb.from("activity_log").select("id,at,actor,action,subject,summary,old_data,new_data").order("id", { ascending:false }).limit(100);
+  if (ACT.cat) q = q.like("action", ACT.cat + ".%");
+  var t = ACT.q.replace(/[^\w@.\-' ]/g, " ").replace(/\s+/g, " ").trim();
+  if (t) q = q.or("summary.ilike.*"+t+"*,actor.ilike.*"+t+"*");
+  if (more && ACT.rows.length) q = q.lt("id", ACT.rows[ACT.rows.length-1].id);
+  var r = await q;
+  if (r.error) return r.error.message;
+  ACT.rows = more ? ACT.rows.concat(r.data) : r.data;
+  ACT.done = r.data.length < 100;
+  return "";
+}
+function actWhen(d){ var x = new Date(d); return x.toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }) + " " + x.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }); }
+async function activity(m, keep){
+  if (!keep){ m.innerHTML = '<h1>🕒 Activity log</h1><p class="small">Loading…</p>'; var e = await actLoad(false); if (e){ m.innerHTML = '<h1>🕒 Activity log</h1><div class="msg err">'+esc(e)+'</div>'; return; } }
+  var h = '<h1>🕒 Activity log</h1><p class="sub">Who changed what, and when. Recorded automatically by the database; nobody can edit or delete entries. Removed items keep a copy of what was removed (tap “details”).</p>'
+    + '<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">' + ACT_CATS.map(function(c){ return '<button class="btn '+(ACT.cat === c[0] ? "" : "light")+'" style="padding:6px 12px;font-size:.8rem" data-actcat="'+c[0]+'">'+c[1]+'</button>'; }).join("") + '</div>'
+    + '<form id="actf" class="row" style="margin-bottom:12px"><input class="in" id="actq" placeholder="Search names, emails, tracks…" value="'+esc(ACT.q)+'" style="flex:1;min-width:180px"><button class="btn blue" type="submit">Search</button></form>';
+  if (!ACT.rows.length) h += '<p class="small">Nothing recorded yet'+(ACT.cat || ACT.q ? ' for this filter' : '')+'.</p>';
+  else {
+    h += '<div class="tw"><table><tr><th>When</th><th>Who</th><th>What happened</th><th></th></tr>'
+      + ACT.rows.map(function(a){
+          var cat = a.action.split(".")[0], has = a.old_data || a.new_data;
+          var row = '<tr><td class="small" style="white-space:nowrap">'+actWhen(a.at)+'</td><td class="small">'+esc(a.actor)+'</td><td>'+(ACT_ICON[cat]||"•")+' '+esc(a.summary)+'</td><td>'+(has ? '<button class="btn light" style="padding:3px 9px;font-size:.72rem" data-actd="'+a.id+'">'+(ACT.open[a.id] ? 'hide' : 'details')+'</button>' : '')+'</td></tr>';
+          if (ACT.open[a.id]) row += '<tr><td colspan="4"><div class="small" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">'
+            + (a.old_data ? '<div><b>Before / removed</b><pre style="white-space:pre-wrap;word-break:break-word;background:#fff7ed;padding:8px;border-radius:8px;margin:4px 0">'+esc(JSON.stringify(a.old_data, null, 1))+'</pre></div>' : '')
+            + (a.new_data ? '<div><b>After</b><pre style="white-space:pre-wrap;word-break:break-word;background:#f0fdf4;padding:8px;border-radius:8px;margin:4px 0">'+esc(JSON.stringify(a.new_data, null, 1))+'</pre></div>' : '')
+            + '</div></td></tr>';
+          return row;
+        }).join("") + '</table></div>'
+      + (ACT.done ? '<p class="small" style="margin-top:8px">That\'s everything.</p>' : '<button class="btn light" id="actmore" style="margin-top:10px">Load older entries</button>');
+  }
+  m.innerHTML = h;
+  m.querySelectorAll("[data-actcat]").forEach(function(b){ b.onclick = function(){ ACT.cat = b.getAttribute("data-actcat"); ACT.open = {}; activity(m); }; });
+  m.querySelectorAll("[data-actd]").forEach(function(b){ b.onclick = function(){ var i = b.getAttribute("data-actd"); ACT.open[i] = !ACT.open[i]; activity(m, true); }; });
+  $("actf").onsubmit = function(e){ e.preventDefault(); ACT.q = $("actq").value; ACT.open = {}; activity(m); };
+  var mb = $("actmore"); if (mb) mb.onclick = async function(){ mb.disabled = true; mb.textContent = "Loading…"; var e = await actLoad(true); if (e) mb.textContent = e; else activity(m, true); };
 }
 
 init();

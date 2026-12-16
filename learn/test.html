@@ -3514,6 +3514,14 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"activity-log", title:"🕒 Activity log", where:"learn/admin.html › 🕒 Activity log (admins only)", link:"admin.html", status:"Testing", started:"2026-12-16",
+    notes:"Permanent record of who changed what and when: enrollments, payments, classes, children, teachers, premium lessons, admins. Written by the database itself; nobody can edit or delete entries. Removed items keep a copy.",
+    checks:[
+      { t:"activity_log table + database triggers (admin-only read, no writes from the website)", d:true },
+      { t:"Teacher create / password reset / remove logged with the admin's name", d:true },
+      { t:"Dashboard tab: filters, search, details, load older", d:true },
+      { t:"Owner checks real entries after the payment dry run", d:false }
+    ] },
   { id:"admin-dashboard", title:"🛠️ Admin dashboard + teacher accounts", where:"learn/admin.html", link:"admin.html", status:"Testing", started:"2026-12-15",
     notes:"One place to manage families, paid tracks, classes, teachers and premium lessons. Teachers are created by admins with a one-time temporary password and must set their own on first sign-in.",
     checks:[

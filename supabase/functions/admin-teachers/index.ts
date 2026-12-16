@@ -32,6 +32,13 @@ function rnd(n: number) { const a = new Uint32Array(1); crypto.getRandomValues(a
 function tempPassword() {
   return WORDS[rnd(WORDS.length)] + "-" + String(1000 + rnd(9000)) + "-" + WORDS[rnd(WORDS.length)];
 }
+// Activity log (admins see it in the dashboard). Never store passwords here.
+async function logActivity(actor: { id: string; email?: string }, action: string, subject: string, summary: string, rowId: string) {
+  const { error } = await admin.from("activity_log").insert({
+    actor_id: actor.id, actor: actor.email || "admin", action, subject, summary, table_name: "teachers", row_id: rowId,
+  });
+  if (error) console.log("activity log failed", error);
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 Deno.serve(async (req) => {
@@ -75,6 +82,7 @@ Deno.serve(async (req) => {
       if (existingId) {
         const { error: tErr } = await admin.from("teachers").upsert({ user_id: existingId, name, created_by: who.user.id });
         if (tErr) throw tErr;
+        await logActivity(who.user, "teacher.added", name, `${name} (${email}) made a teacher (existing account)`, existingId);
         return json({ ok: true, existing: true, email });
       }
       const password = tempPassword();
@@ -85,6 +93,7 @@ Deno.serve(async (req) => {
       if (cErr || !created?.user) throw cErr ?? new Error("Could not create the account");
       const { error: tErr } = await admin.from("teachers").insert({ user_id: created.user.id, name, created_by: who.user.id });
       if (tErr) throw tErr;
+      await logActivity(who.user, "teacher.added", name, `Teacher account created for ${name} (${email})`, created.user.id);
       return json({ ok: true, existing: false, email, password });
     }
 
@@ -99,14 +108,17 @@ Deno.serve(async (req) => {
         user_metadata: { ...(cur?.user?.user_metadata ?? {}), must_change_password: true },
       });
       if (uErr) throw uErr;
+      await logActivity(who.user, "teacher.password_reset", cur?.user?.email ?? id, `Temporary password issued for ${cur?.user?.email ?? id}`, id);
       return json({ ok: true, password, email: cur?.user?.email ?? "" });
     }
 
     if (action === "remove") {
       const id = String(body.user_id || "");
+      const { data: gone } = await admin.from("teachers").select("name").eq("user_id", id).maybeSingle();
       await admin.from("classes").update({ teacher_id: null }).eq("teacher_id", id);
       const { error: dErr } = await admin.from("teachers").delete().eq("user_id", id);
       if (dErr) throw dErr;
+      await logActivity(who.user, "teacher.removed", gone?.name ?? id, `${gone?.name ?? id} removed as a teacher (their classes now have no teacher)`, id);
       return json({ ok: true });
     }
 

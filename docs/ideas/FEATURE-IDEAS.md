@@ -39,6 +39,8 @@ The foundation these ideas build on:
 | Paid tracks: per child, per track, one year; premium lessons protected in the database | 🧪 Test page |
 | Class codes: classes, teacher roster and progress, picture-password logins, login cards, enroll whole class | 🧪 Test page |
 | Admin dashboard + admin-created teacher accounts | 🧪 Test page |
+| Activity log (who changed what, when) in the dashboard | 🧪 Test page |
+| Mobile money payments (Nylon Pay sandbox, Pay button) | 🧪 Test page |
 | ESP32 Lab (virtual ESP32, lesson 1) | 🧪 Test page |
 | Online Lessons layout (learner dashboard, lesson page, parent view) | 🧪 Test page |
 | Kit Shop with daily supplier prices and WhatsApp ordering | ✅ Live |
@@ -228,6 +230,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-16 | Activity log (who changed what, when) — requested and built straight away; in the dashboard (Maintainer Guide 9F) | ✅ Built (test) |
 | 2026-12-16 | Built the Pay with Mobile Money button + nylonpay-start function on the test page (sandbox); end-to-end test next | 🧪 In the tracker |
 | 2026-12-16 | Chose Nylon Pay sandbox to start; webhook receiver built (see Maintainer Guide 9E) | 🧪 In the tracker |
 | 2026-12-15 | Compared payment options that work without business registration (manual MoMo, Nylon Pay, Flutterwave Individual, MTN API, Pesapal, Morzepay) | — |
