@@ -103,7 +103,13 @@ Deno.serve(async (req) => {
   const { data: adm } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
   const isAdmin = !!adm;
 
-  if (!apiKey() || !apiSecret()) return out(500, { ok: false, message: "Payments aren't set up yet (missing Nylon Pay keys)." });
+  if (!apiKey() || !apiSecret()) {
+    // Names only (never values), to help spot typos in Supabase › Edge Functions › Secrets
+    const seen = Object.keys(Deno.env.toObject()).filter((k) => /nylon|npk|nps|api_?key|api_?secret/i.test(k)).sort();
+    const missing = ["NYLONPAY_API_KEY", "NYLONPAY_API_SECRET"].filter((k) => !Deno.env.get(k));
+    return out(500, { ok: false, message: "Payments aren't set up yet. Missing: " + missing.join(", ") +
+      ". Similar secret names found: " + (seen.length ? seen.join(", ") : "none") + "." });
+  }
 
   if (action === "quote" || action === "start") {
     const track = String(body.track || "");
