@@ -228,6 +228,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-16 | Built the Pay with Mobile Money button + nylonpay-start function on the test page (sandbox); end-to-end test next | 🧪 In the tracker |
 | 2026-12-16 | Chose Nylon Pay sandbox to start; webhook receiver built (see Maintainer Guide 9E) | 🧪 In the tracker |
 | 2026-12-15 | Compared payment options that work without business registration (manual MoMo, Nylon Pay, Flutterwave Individual, MTN API, Pesapal, Morzepay) | — |
 | 2026-12-15 | Added Nylon Pay as a candidate for automatic mobile money payments (5.1) — can start without business registration at Level 1 | — |

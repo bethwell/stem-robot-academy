@@ -3523,12 +3523,12 @@ var BUILDS = [
       { t:"Create your first real teacher and sign in as them", d:false },
       { t:"Copy the Play & Learn side (Dashboard link, forced password change, Join my class) to live", d:false }
     ] },
-  { id:"momo-payments", title:"💳 Mobile money payments (Nylon Pay)", where:"Supabase webhook (Pay button to come)", link:"", status:"Building", started:"2026-12-16",
+  { id:"momo-payments", title:"💳 Mobile money payments (Nylon Pay)", where:"Learn › a paid track → 💳 Pay with Mobile Money (sign in, choose a child)", link:"", status:"Building", started:"2026-12-16",
     notes:"Parent pays by MTN MoMo / Airtel Money; the webhook unlocks the child's track for a year automatically. Sandbox first. Webhook URL: https://dpkeejuafdxtlniixeke.supabase.co/functions/v1/nylonpay-webhook",
     checks:[
       { t:"Payments tables + signature-checked webhook (auto-enroll on success)", d:true },
-      { t:"Nylon Pay sandbox: webhook URL added, secret saved in Supabase", d:false },
-      { t:"Pay button + start-payment server function (sandbox)", d:false },
+      { t:"Nylon Pay sandbox: webhook URL added, keys + secret saved in Supabase", d:true },
+      { t:"Pay button + start-payment server function nylonpay-start (sandbox)", d:true },
       { t:"Test a sandbox payment end to end", d:false },
       { t:"Nylon Pay Level 1 KYC approved; switch to live keys", d:false },
       { t:"Add Nylon Pay to the Privacy Notice", d:false },
@@ -3795,7 +3795,90 @@ function enrLockHtml(track){
   if (AC.mode === "class") return '<p style="color:#666;font-size:.82rem;margin:0">Ask your teacher about unlocking '+acEsc(track.name)+' for your class!</p>';
   if (!AC.user) return '<a href="/#contact" '+b+'>Enroll to unlock →</a><br><button '+b.replace('btn-primary"','btn-primary" ').replace('style="','style="background:#123a6b;')+' data-acgo="signin">Already enrolled? Sign in</button>';
   if (!AC.child) return '<button '+b+' data-acgo="family">Choose who is playing →</button>';
-  return '<p style="color:#666;font-size:.82rem;margin:0 0 10px">'+acEsc(AC.child.nickname)+' isn\'t enrolled in '+acEsc(track.name)+' yet. Once you\'ve paid, we unlock the whole track for a year.</p><a href="/#contact" '+b+'>Enroll '+acEsc(AC.child.nickname)+' →</a>';
+  return '<p style="color:#666;font-size:.82rem;margin:0 0 10px">'+acEsc(AC.child.nickname)+' isn\'t enrolled in '+acEsc(track.name)+' yet. Once you\'ve paid, we unlock the whole track for a year.</p>'
+    + (IS_TEST ? '<button '+b+' data-pay="'+acEsc(track.id)+'">💳 Pay with Mobile Money</button><br>' : '')
+    + '<a href="/#contact" '+b.replace('style="','style="'+(IS_TEST?'background:#123a6b;':''))+'>'+(IS_TEST?'Or enroll another way':'Enroll '+acEsc(AC.child.nickname))+' →</a>';
+}
+
+// ===== MOBILE MONEY (Nylon Pay) — test page only. Server side: Edge Functions nylonpay-start + nylonpay-webhook (guide 9E) =====
+var PAY = { box:null, ref:null, poll:null, started:0, track:null };
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-pay]");
+  if (b){ e.preventDefault(); payOpen(b.getAttribute("data-pay")); }
+});
+async function payCall(body){
+  var r = await AC.sb.functions.invoke("nylonpay-start", { body: body });
+  if (!r.error) return r.data || {};
+  try { var j = await r.error.context.json(); return j && typeof j === "object" ? j : { ok:false, message:String(r.error.message||r.error) }; }
+  catch(x){ return { ok:false, message: "Couldn't reach the payment service. Check your internet and try again." }; }
+}
+function payClose(){ clearInterval(PAY.poll); PAY.poll = null; if (PAY.box) PAY.box.remove(); PAY.box = null; }
+function payShow(inner){
+  if (!PAY.box){
+    PAY.box = document.createElement("div");
+    PAY.box.style.cssText = "position:fixed;inset:0;background:rgba(10,30,60,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+    PAY.box.onclick = function(e){ if (e.target === PAY.box && !PAY.poll) payClose(); };
+    document.body.appendChild(PAY.box);
+  }
+  PAY.box.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit;position:relative">'
+    + '<button id="pay-x" aria-label="Close" style="position:absolute;top:8px;right:12px;border:none;background:none;font-size:1.4rem;cursor:pointer;color:#888">×</button>' + inner + '</div>';
+  el("pay-x").onclick = payClose;
+}
+async function payOpen(track){
+  if (!AC.sb || !AC.user || !AC.child) return;
+  PAY.track = track;
+  var name = TRACK_NAMES[track] || track;
+  payShow('<p style="text-align:center;margin:20px 0">Loading…</p>');
+  var q = await payCall({ action:"quote", child_id:AC.child.id, track:track });
+  if (!q.ok){ payShow('<h3 style="margin:0 0 8px;color:#123">Payments not ready</h3><p style="color:#b91c1c;font-size:.9rem">'+acEsc(q.message||"Something went wrong.")+'</p>'); return; }
+  var test = q.mode === "test";
+  payShow('<h3 style="margin:0 0 6px;color:#123">💳 Pay with Mobile Money</h3>'
+    + (test ? '<p style="background:#fff3e0;border:1px solid #ffb466;color:#92400e;border-radius:10px;padding:6px 10px;font-size:.78rem;font-weight:700;margin:0 0 10px">🧪 SANDBOX — no real money moves</p>' : '')
+    + '<p style="color:#444;font-size:.9rem;margin:0 0 12px">Unlock <b>'+acEsc(name)+'</b> for <b>'+acEsc(AC.child.nickname)+'</b> for one year.</p>'
+    + '<p style="font-size:1.5rem;font-weight:800;color:#123;margin:0 0 14px">UGX '+Number(q.amount).toLocaleString()+'</p>'
+    + '<label style="font-size:.8rem;font-weight:700;color:#555">MTN or Airtel number</label>'
+    + '<input id="pay-phone" type="tel" inputmode="tel" placeholder="0772 123456" autocomplete="tel" style="width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #dde;border-radius:10px;font-size:1rem;margin:4px 0 10px">'
+    + (test ? '<label style="font-size:.8rem;font-weight:700;color:#555">Sandbox result</label><select id="pay-out" style="width:100%;padding:8px;border:2px solid #dde;border-radius:10px;margin:4px 0 10px"><option value="success">✅ Pretend it succeeds</option><option value="fail">❌ Pretend it fails</option></select>' : '')
+    + '<p id="pay-err" style="color:#b91c1c;font-size:.82rem;min-height:1em;margin:0 0 8px"></p>'
+    + '<button id="pay-go" class="btn-primary" style="width:100%;border:none;cursor:pointer">Send payment prompt</button>'
+    + '<p style="color:#888;font-size:.72rem;margin:10px 0 0">You\'ll get a prompt on your phone to approve with your PIN. Payments are handled by Nylon Pay.</p>');
+  var ph = el("pay-phone"); ph.focus();
+  ph.onkeydown = function(e){ if (e.key === "Enter") el("pay-go").click(); };
+  el("pay-go").onclick = async function(){
+    var btn = this; btn.disabled = true; btn.textContent = "Sending…"; el("pay-err").textContent = "";
+    var r = await payCall({ action:"start", child_id:AC.child.id, track:track, phone:ph.value, test_outcome: el("pay-out") ? el("pay-out").value : undefined });
+    if (!r.ok){ btn.disabled = false; btn.textContent = "Send payment prompt"; el("pay-err").textContent = r.message || "Something went wrong."; return; }
+    payWait(r.reference, test);
+  };
+}
+function payWait(ref, test){
+  PAY.ref = ref; PAY.started = Date.now(); var asked = false;
+  payShow('<div style="text-align:center"><div style="font-size:2.6rem">📱</div><h3 style="margin:6px 0;color:#123">Check your phone</h3>'
+    + '<p style="color:#444;font-size:.9rem">Approve the prompt with your Mobile Money PIN.'+(test?' (Sandbox: it completes by itself.)':'')+'</p>'
+    + '<p id="pay-st" style="color:#888;font-size:.8rem">Waiting for confirmation…</p></div>');
+  clearInterval(PAY.poll);
+  PAY.poll = setInterval(async function(){
+    var r = await AC.sb.from("payments").select("status,failure_reason").eq("reference", ref).maybeSingle();
+    var st = r.data && r.data.status, secs = (Date.now() - PAY.started) / 1000;
+    if (st === "successful"){
+      clearInterval(PAY.poll); PAY.poll = null;
+      await acLoadEnrollments();
+      payShow('<div style="text-align:center"><div style="font-size:2.8rem">🎉</div><h3 style="margin:6px 0;color:#166534">Payment received!</h3><p style="color:#444;font-size:.9rem">'+acEsc(TRACK_NAMES[PAY.track]||"")+' is unlocked for '+acEsc(AC.child.nickname)+' for one year.</p><button class="btn-primary" style="border:none;cursor:pointer" id="pay-done">Start learning →</button></div>');
+      el("pay-done").onclick = function(){ payClose(); render(); };
+      acToast("🎉 Track unlocked!"); render();
+    } else if (st === "failed" || st === "cancelled"){
+      clearInterval(PAY.poll); PAY.poll = null;
+      payShow('<div style="text-align:center"><div style="font-size:2.6rem">😕</div><h3 style="margin:6px 0;color:#b91c1c">Payment didn\'t go through</h3><p style="color:#444;font-size:.85rem">'+acEsc((r.data && r.data.failure_reason) || "It was declined or cancelled.")+'</p><p style="color:#666;font-size:.8rem">No money was taken. You can try again.</p><button class="btn-primary" style="border:none;cursor:pointer" id="pay-again">Try again</button></div>');
+      el("pay-again").onclick = function(){ payOpen(PAY.track); };
+    } else if (secs > 40 && !asked){
+      asked = true;
+      var s = await payCall({ action:"status", reference: ref });
+      var t = el("pay-st"); if (t) t.textContent = s.ok ? ("Still waiting… (Nylon Pay says: " + s.nylon + ")") : "Still waiting…";
+    } else if (secs > 180){
+      clearInterval(PAY.poll); PAY.poll = null;
+      var t2 = el("pay-st"); if (t2) t2.innerHTML = "This is taking longer than usual. If you approved it, the track will unlock once we're told — you can close this.";
+    }
+  }, 3000);
 }
 
 var TRACK_NAMES = { mini:"Mini-makers", mega:"Mega-makers", sumo:"Sumo-makers" };

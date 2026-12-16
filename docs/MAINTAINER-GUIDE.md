@@ -596,11 +596,11 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlocks automatically (section 9B), with no manual step.
 
-**Status (16 Dec 2026):** sandbox (test mode) being set up. The webhook receiver is live; the "Pay" button that starts a payment is not built yet. Until it is, enroll children by hand in the dashboard.
+**Status (16 Dec 2026):** sandbox (test mode). The Pay button is on the **test page only** (`learn/test.html`); the live page still says "Enroll" and children are enrolled by hand in the dashboard.
 
 ## 9E.1 How it fits together
 
-1. *(to build)* The parent taps **Pay** for a child's track and enters their phone number. A server function creates a `payments` row (reference, child, track, parent, amount) and asks Nylon Pay to send the USSD prompt.
+1. The parent (signed in, child chosen) opens a locked track and taps **💳 Pay with Mobile Money**, then enters their MTN/Airtel number. The `nylonpay-start` function creates a `payments` row (reference, child, track, parent, amount) and asks Nylon Pay to send the USSD prompt. The pay window then checks the `payments` row every 3 seconds and shows "Payment received" (track unlocked) or "didn't go through".
 2. The parent approves on their phone.
 3. Nylon Pay calls our **webhook**: `https://dpkeejuafdxtlniixeke.supabase.co/functions/v1/nylonpay-webhook`
 4. The webhook checks the signature, updates the `payments` row and — if successful and the row names a child and track — creates the enrollment for one year (or extends an existing one by a year). Enrollment notes start with "Nylon Pay" (and "TEST" for sandbox payments).
@@ -611,6 +611,15 @@ Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlo
 - **Security:** every request must carry a valid HMAC signature (`x-nylon-signature` SHA-256 or `x-nylon-signature-v2` SHA-512) made with the webhook secret, and a timestamp within 5 minutes. Anything else gets 401/400. Each `delivery_id` is applied only once (`webhook_deliveries` table), and a successful payment can never be turned back into failed.
 - **Secret:** stored as the Edge Function secret `NYLONPAY_WEBHOOK_SECRET` (Supabase › Edge Functions › Secrets). It comes from Nylon Pay › Webhooks and is shown there only once; if it's lost, generate a new one in Nylon Pay and replace the secret in Supabase. Never put it in the website or a commit.
 - Payments Nylon Pay reports that we didn't start (e.g. from a dashboard payment link) are still recorded in `payments` as *unmatched*, for an admin to match by hand.
+
+## 9E.2b Starting a payment (`nylonpay-start` Edge Function)
+
+- Code: `supabase/functions/nylonpay-start/index.ts`. Deployed with verify_jwt off because its `check` action is open; every other action checks the parent's login itself and that the child belongs to them (admins may pay for any child).
+- Actions: `check` (says which secrets are set — true/false only — and test/live mode), `quote` (price), `start` (create row + send prompt), `status` (asks Nylon Pay for the latest status; the pay window uses it after 40 s).
+- **Secrets** (Supabase › Edge Functions › Secrets): `NYLONPAY_API_KEY`, `NYLONPAY_API_SECRET` (sandbox keys start `npk_test_` / `nps_test_`), and optional `NYLONPAY_PRICE_UGX` — the price of one track for one child for a year. In sandbox the price defaults to 1,000 UGX; **in live mode payments refuse to start until `NYLONPAY_PRICE_UGX` is set** (minimum 500).
+- Sandbox only: the pay window shows a "Sandbox result" choice (succeed / fail) and nothing is charged. With live keys that choice disappears automatically.
+- Phone numbers are accepted as 07…, 7…, 256… or +256… and stored as 2567XXXXXXXX. A second Pay tap for the same child and track within 3 minutes reuses the waiting payment instead of sending another prompt.
+- Problems: Supabase › Edge Functions › `nylonpay-start` › Logs shows Nylon Pay's raw replies ("collect …", "nylon auth failed …").
 
 ## 9E.3 Tables
 
@@ -693,6 +702,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | Nylon Pay sandbox: 💳 Pay with Mobile Money button and pay window on the test page; new Edge Function `nylonpay-start` (section 9E.2b) | `learn/test.html`, `supabase/functions/nylonpay-start/` |
 | 2026-12-16 | Nylon Pay sandbox: `payments` and `webhook_deliveries` tables; `nylonpay-webhook` Edge Function (signature-checked; auto-enrolls on successful payment) (section 9E) | `supabase/functions/nylonpay-webhook/`, migration `payments` |
 | 2026-12-16 | Database hardening: removed unused TRUNCATE/REFERENCES/TRIGGER permissions from the website roles; explained "API DISABLED" labels (9A.3) | Supabase migration `revoke_unused_table_privileges` |
 | 2026-12-15 | Started the Future Feature Ideas guide (`docs/ideas/FEATURE-IDEAS.md`) | docs |
