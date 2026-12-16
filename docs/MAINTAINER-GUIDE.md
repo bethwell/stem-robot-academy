@@ -592,6 +592,39 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 - The "must change password" flag is `must_change_password` in the login's user metadata; it is cleared when the teacher saves a new password.
 - Migration: `teachers`. Later hardening: `revoke_unused_table_privileges` (removed unused TRUNCATE/REFERENCES/TRIGGER permissions from website roles).
 
+# 9E. Mobile money payments (Nylon Pay) — being set up
+
+Goal: a parent pays by MTN MoMo / Airtel Money and their child's paid track unlocks automatically (section 9B), with no manual step.
+
+**Status (16 Dec 2026):** sandbox (test mode) being set up. The webhook receiver is live; the "Pay" button that starts a payment is not built yet. Until it is, enroll children by hand in the dashboard.
+
+## 9E.1 How it fits together
+
+1. *(to build)* The parent taps **Pay** for a child's track and enters their phone number. A server function creates a `payments` row (reference, child, track, parent, amount) and asks Nylon Pay to send the USSD prompt.
+2. The parent approves on their phone.
+3. Nylon Pay calls our **webhook**: `https://dpkeejuafdxtlniixeke.supabase.co/functions/v1/nylonpay-webhook`
+4. The webhook checks the signature, updates the `payments` row and — if successful and the row names a child and track — creates the enrollment for one year (or extends an existing one by a year). Enrollment notes start with "Nylon Pay" (and "TEST" for sandbox payments).
+
+## 9E.2 The webhook (`nylonpay-webhook` Edge Function)
+
+- Code: `supabase/functions/nylonpay-webhook/index.ts` (keep in step with what's deployed; redeploy after changes).
+- **Security:** every request must carry a valid HMAC signature (`x-nylon-signature` SHA-256 or `x-nylon-signature-v2` SHA-512) made with the webhook secret, and a timestamp within 5 minutes. Anything else gets 401/400. Each `delivery_id` is applied only once (`webhook_deliveries` table), and a successful payment can never be turned back into failed.
+- **Secret:** stored as the Edge Function secret `NYLONPAY_WEBHOOK_SECRET` (Supabase › Edge Functions › Secrets). It comes from Nylon Pay › Webhooks and is shown there only once; if it's lost, generate a new one in Nylon Pay and replace the secret in Supabase. Never put it in the website or a commit.
+- Payments Nylon Pay reports that we didn't start (e.g. from a dashboard payment link) are still recorded in `payments` as *unmatched*, for an admin to match by hand.
+
+## 9E.3 Tables
+
+| Table | Purpose |
+|---|---|
+| `payments` | One row per payment: `reference` (ours, unique), `transaction_id` (Nylon Pay's), `child_id`, `track`, `parent_id`, `amount`, `currency`, `phone`, `status` (pending / processing / successful / failed / cancelled), `mode` (test / live), `failure_reason`, `enrollment_id`, `last_event`. Admins can read all; parents can read their own. Only server functions write. |
+| `webhook_deliveries` | Delivery ids already handled. |
+
+Migration: `payments`.
+
+## 9E.4 Going live checklist
+
+Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month) → switch the API key and webhook secret from sandbox to live → add Nylon Pay to the Privacy Notice's provider list → test one real small payment → copy the Pay button to the live page.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -660,6 +693,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | Nylon Pay sandbox: `payments` and `webhook_deliveries` tables; `nylonpay-webhook` Edge Function (signature-checked; auto-enrolls on successful payment) (section 9E) | `supabase/functions/nylonpay-webhook/`, migration `payments` |
 | 2026-12-16 | Database hardening: removed unused TRUNCATE/REFERENCES/TRIGGER permissions from the website roles; explained "API DISABLED" labels (9A.3) | Supabase migration `revoke_unused_table_privileges` |
 | 2026-12-15 | Started the Future Feature Ideas guide (`docs/ideas/FEATURE-IDEAS.md`) | docs |
 | 2026-12-15 | New admin dashboard `learn/admin.html` (overview, families & paid tracks, classes, teachers, premium lessons; teachers see My classes). Teacher accounts created by admins via Edge Function `admin-teachers` with one-time temporary passwords and forced change on first sign-in. Play & Learn test page: in-app admin/class pages replaced by a 🛠️ Dashboard link | `learn/admin.html`, `learn/test.html`, `supabase/functions/admin-teachers/`, migration `teachers` |

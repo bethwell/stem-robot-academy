@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 15 December 2026"
+date: "Started: 15 December 2026 · Last updated: 16 December 2026"
 ---
 
 # 1. How to use this document
@@ -138,7 +138,7 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 
 # 5. Other platform ideas
 
-## 5.1 Automatic mobile money payments — 🧭 Next up
+## 5.1 Automatic mobile money payments — 🧪 In the tracker
 
 - **What:** parents (or schools) pay on the site; the child is enrolled instantly — no manual step.
 - **Needs:** a payment provider that supports mobile money (e.g. Flutterwave or Pesapal); a payment page; a Supabase Edge Function that receives the payment confirmation and creates the enrollment.
@@ -228,6 +228,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-16 | Chose Nylon Pay sandbox to start; webhook receiver built (see Maintainer Guide 9E) | 🧪 In the tracker |
 | 2026-12-15 | Compared payment options that work without business registration (manual MoMo, Nylon Pay, Flutterwave Individual, MTN API, Pesapal, Morzepay) | — |
 | 2026-12-15 | Added Nylon Pay as a candidate for automatic mobile money payments (5.1) — can start without business registration at Level 1 | — |
 | 2026-12-15 | Document started with school revenue ideas, enabling features and platform ideas | — |

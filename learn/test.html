@@ -3523,6 +3523,17 @@ var BUILDS = [
       { t:"Create your first real teacher and sign in as them", d:false },
       { t:"Copy the Play & Learn side (Dashboard link, forced password change, Join my class) to live", d:false }
     ] },
+  { id:"momo-payments", title:"💳 Mobile money payments (Nylon Pay)", where:"Supabase webhook (Pay button to come)", link:"", status:"Building", started:"2026-12-16",
+    notes:"Parent pays by MTN MoMo / Airtel Money; the webhook unlocks the child's track for a year automatically. Sandbox first. Webhook URL: https://dpkeejuafdxtlniixeke.supabase.co/functions/v1/nylonpay-webhook",
+    checks:[
+      { t:"Payments tables + signature-checked webhook (auto-enroll on success)", d:true },
+      { t:"Nylon Pay sandbox: webhook URL added, secret saved in Supabase", d:false },
+      { t:"Pay button + start-payment server function (sandbox)", d:false },
+      { t:"Test a sandbox payment end to end", d:false },
+      { t:"Nylon Pay Level 1 KYC approved; switch to live keys", d:false },
+      { t:"Add Nylon Pay to the Privacy Notice", d:false },
+      { t:"Copy to live learn/index.html", d:false }
+    ] },
   { id:"online-lessons", title:"🎓 Online Lessons layout", where:"learn/lessons-test.html", link:"lessons-test.html", status:"Testing", started:"2026-12-01",
     notes:"Learner dashboard, lesson page (Instructing the Robot) and parent progress view.",
     checks:[
