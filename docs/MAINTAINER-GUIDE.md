@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 16 December 2026"
+date: "Last updated: 17 December 2026"
 ---
 
 # 1. Read this first
@@ -304,11 +304,13 @@ When changing numbers in a game, change one thing at a time and play it on both 
 
 Kids earn ⭐ stars through the `award(n, text)` function, which also shows the toast message and confetti. Total stars and the Robot Catch best score are stored as `miniMakersAcademy`.
 
+**Learning record (`REC`):** `miniMakersAcademy` also keeps `quiz` — the child's **first** answer to each lesson quiz, keyed by lesson title (`{ ok, track, at }`) — and `code` — each coding challenge solved, keyed by challenge name, with the **fewest blocks** used (`{ blocks, at }`). These feed the progress pages in the dashboard (9D). Because they are keyed by title/name, **renaming a lesson or challenge** starts a fresh record for it — also update the matching list at the top of the reports block in `learn/admin.html`.
+
 All browser storage keys used by the site:
 
 | Key | Used by |
 |---|---|
-| `miniMakersAcademy` | Stars total, best catch score |
+| `miniMakersAcademy` | Stars total, best catch score, lesson-quiz results, coding challenges solved |
 | `miniMakersCircuits` | Circuit Simulator missions |
 | `miniMakersPractical` | Practical Guide experiments |
 | `miniMakersLeds` | LED Designer drawings |
@@ -575,6 +577,8 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 - **Classes:** create a class (name, school, age group, teacher from the list, consent tick); open a class to add children (one name per line), see picture passwords and progress, 🔑 new picture password, 🗑️ remove, 🖨️ print login cards; admins also **Enroll whole class**, change the teacher, delete the class.
 - **Teachers:** create teacher accounts, give a new temporary password, remove a teacher.
 - **Activity log:** who changed what and when (section 9F).
+- **Learner progress (admins and teachers):** in a class, a **📈 Class summary** (children, active this week, stars, % of quiz answers right, coding challenges solved, average progress), extra table columns (✅ Quizzes, 🤖 Coding, ⚡ Circuits, 🔬 Experiments, 📈 Progress bar) and **📥 Download report (CSV)** (opens in Excel/Google Sheets). Tap a child's name for their **progress page**: every lesson quiz (right / wrong / not yet), coding challenges with blocks used, Circuit Lab missions, hands-on experiments, games, last active and an overall % (activities done out of all lessons + challenges + missions + experiments). Admins also get **📈 View progress** next to each child under Families & paid tracks. Teachers only see children in their own classes (enforced by the database).
+  - Code: `learn/admin.html` reports block — `R_LESSONS`, `R_CODE`, `R_CIRC`, `R_EXP` (names must match `learn/index.html`; update them when lessons, challenges, missions or experiments are added), `report()`, `childPage()`, `classCsv()`. Quiz and coding results only exist from 17 Dec 2026 onwards (see 6.7).
 - **Premium lessons:** read-only list of the Level 2–3 lessons in the database (edit them as in 9B.4).
 
 ## 9D.2 Teacher accounts (created by MiniMakers)
@@ -736,6 +740,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-17 | Learner progress reports: Play & Learn now records lesson-quiz results and coding challenges solved; dashboard gets per-child progress pages, class summary, extra class columns and CSV report download (6.7, 9D.1) | `learn/index.html`, `learn/test.html`, `learn/admin.html` |
 | 2026-12-16 | Nylon Pay KYC Level 1 approved; staying on sandbox for now (9E) | — |
 | 2026-12-16 | ✅ First Nylon Pay sandbox payment end to end (Pay button → webhook → track unlocked, logged in Activity log). Secret `NYLONPAY_MODE` = `test` added because the keys carry no test/live label (9E) | — |
 | 2026-12-16 | `nylonpay-start`: sandbox detection ignores spaces, accepts other test prefixes, optional `NYLONPAY_MODE` override; clearer message (9E.2b) | `supabase/functions/nylonpay-start/` |

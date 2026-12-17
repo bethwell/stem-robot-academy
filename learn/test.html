@@ -523,9 +523,11 @@ function trackIdOf(l){
 /* ================= STATE ================= */
 var S = { tab:"home", stars:0, lesson:0, track:null, picked:null, unlocked:false, challenge:0, program:[], robot:null, collected:[], running:false, coderMsg:null, switchOn:false, wire:false };
 var BEST = { score:0 };
+/* Learning record for parents & teachers (shown on the dashboard): first answer to each lesson quiz, fewest blocks per coding challenge. */
+var REC = { quiz:{}, code:{} };
 
-function save(){ try { localStorage.setItem("miniMakersAcademy", JSON.stringify({stars:S.stars,best:BEST.score})); } catch(e){} }
-function load(){ try { var d = JSON.parse(localStorage.getItem("miniMakersAcademy")); if(d){ S.stars=d.stars||0; BEST.score=d.best||0; } } catch(e){} }
+function save(){ try { localStorage.setItem("miniMakersAcademy", JSON.stringify({stars:S.stars,best:BEST.score,quiz:REC.quiz,code:REC.code})); } catch(e){} }
+function load(){ try { var d = JSON.parse(localStorage.getItem("miniMakersAcademy")); if(d){ S.stars=d.stars||0; BEST.score=d.best||0; REC.quiz=d.quiz||{}; REC.code=d.code||{}; } } catch(e){} }
 
 function award(n, text){
   S.stars += n; document.getElementById("star-count").textContent = S.stars; save();
@@ -690,6 +692,7 @@ function renderLearn(){
     b.onclick = function(){
       if (S.picked !== null) return;
       var i = +b.getAttribute("data-q"); S.picked = i;
+      if (!REC.quiz[l.title]){ REC.quiz[l.title] = { ok: i === l.quiz.answer, track: trackIdOf(l), at: new Date().toISOString() }; save(); }
       if (i === l.quiz.answer) award(3, "Quiz whiz! 🌟");
       render();
     };
@@ -828,6 +831,7 @@ async function runProgram(){
 
   if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
+    var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
     S.coderMsg = { ok:false, text:"You reached the flag, but missed some stars! ⭐ Try collecting ALL of them." };

@@ -70,6 +70,7 @@ The foundation these ideas build on:
 - **Who pays:** sold to schools as an add-on, or schools include it in their club fees (it helps them justify those fees).
 - **Needs:** linking class children to a parent email (with consent), a report template, scheduled sending through Brevo (Supabase Edge Function + scheduled job). See 4.2.
 - **Effort:** M.
+- **Groundwork done (17 Dec 2026):** the per-child progress page and class CSV report in the dashboard already gather everything a parent report needs (quizzes, coding, missions, experiments, games, overall %).
 
 ## 3.4 Teacher training bundled with the licence — 💡 Idea
 
@@ -230,6 +231,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-17 | Learner progress reports in the dashboard (per-child page, class summary, CSV) — groundwork for 3.3 | ✅ Built |
 | 2026-12-16 | Nylon Pay KYC approved; staying on sandbox until the owner chooses a price and goes live | 🧪 In the tracker |
 | 2026-12-16 | Nylon Pay sandbox dry run passed end to end; next: KYC, live keys, Privacy Notice, then copy to live | 🧪 In the tracker |
 | 2026-12-16 | Activity log (who changed what, when) — requested and built straight away; in the dashboard (Maintainer Guide 9F) | ✅ Built (test) |

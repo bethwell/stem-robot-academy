@@ -52,6 +52,14 @@
   td .btn { padding: 5px 10px; font-size: .78rem; }
   .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .74rem; font-weight: 700; }
   .pill.g { background: #dcfce7; color: #166534; } .pill.o { background: #fff7ed; color: #9a3412; } .pill.s { background: #f1f5f9; color: #475569; }
+  .pbar { height: 10px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
+  .pbar i { display: block; height: 100%; background: linear-gradient(90deg,#ff8c00,#16a34a); border-radius: 99px; }
+  .rep { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .rep .card h2 { margin: 0 0 4px; }
+  .rep ul { list-style: none; padding: 0; margin: 8px 0 0; font-size: .86rem; }
+  .rep li { padding: 5px 0; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px; }
+  .rep li .pill { white-space: nowrap; align-self: flex-start; }
+  .kidlink { white-space: nowrap; background: none; color: #0a2a52; font-weight: 800; padding: 0; text-decoration: underline dotted; cursor: pointer; font-size: inherit; }
   .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #c2410c; background: #fff7ed; border-radius: 8px; padding: 3px 8px; letter-spacing: .06em; }
   .pin { font-size: 1.2rem; letter-spacing: 2px; }
   .secret { background: #0f172a; color: #fde68a; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.2rem; padding: 10px 14px; border-radius: 12px; display: inline-block; margin: 6px 0; }
@@ -142,7 +150,7 @@ function draw(){
   var nav = D.isAdmin
     ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["activity","🕒 Activity log"]]
     : [["classes","🏫 My classes"]];
-  var cur = D.view === "class" ? "classes" : D.view;
+  var cur = D.view === "class" ? "classes" : D.view === "child" ? (D.child && D.child.from === "class" ? "classes" : "families") : D.view;
   r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
     + nav.map(function(n){ return '<button data-nav="'+n[0]+'" class="'+(n[0] === cur ? "on" : "")+'">'+n[1]+'</button>'; }).join("")
     + '</div><div class="who"><b>'+esc((D.user.user_metadata && D.user.user_metadata.display_name) || D.user.email)+'</b>'+esc(D.user.email)+'<br><button id="so">Sign out</button> <a href="/learn/">Play &amp; Learn →</a></div></aside><main id="main"></main></div>';
@@ -153,6 +161,7 @@ function draw(){
   else if (D.view === "families") families(m);
   else if (D.view === "classes") classes(m);
   else if (D.view === "class") classPage(m);
+  else if (D.view === "child" && D.child) childPage(m);
   else if (D.view === "teachers") teachers(m);
   else if (D.view === "lessons") lessons(m);
   else if (D.view === "activity" && D.isAdmin) activity(m);
@@ -262,7 +271,7 @@ function drawFamilies(){
     h += '<div class="fam"><div class="p"><b>'+esc(p.display_name || "(no name)")+'</b><span>'+esc(p.email)+'</span></div>';
     if (!kids.length) h += '<p class="small" style="margin-top:6px">No children added.</p>';
     kids.forEach(function(k){
-      h += '<div class="kid"><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b> <span class="small">'+AGE[k.age_group]+'</span><div class="chips">';
+      h += '<div class="kid"><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b> <span class="small">'+AGE[k.age_group]+'</span> <button class="btn light" style="padding:4px 10px;font-size:.76rem" data-prog="'+k.id+'">📈 View progress</button><div class="chips">';
       ["mini","mega","sumo"].forEach(function(t){
         var es = d.enr.filter(function(e){ return e.child_id === k.id && e.track === t; });
         var cur = es.filter(function(e){ return e.starts_at <= n && e.ends_at > n; })[0], past = es.filter(function(e){ return e.ends_at <= n; })[0];
@@ -275,6 +284,7 @@ function drawFamilies(){
   });
   if (!shown) h = '<p class="small">'+(q ? 'No families match “'+esc(D.q)+'”.' : 'No families with children yet.')+'</p>';
   $("fl").innerHTML = h;
+  document.querySelectorAll("[data-prog]").forEach(function(b){ b.onclick = function(){ openChild(D.data.kids.filter(function(x){ return x.id === b.getAttribute("data-prog"); })[0], "families"); }; });
   document.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = async function(){
     var p = b.getAttribute("data-add").split("|"), k = D.data.kids.filter(function(x){ return x.id === p[0]; })[0];
     var note = prompt("Enroll " + k.nickname + " in " + TRACK[p[1]] + " for 1 year.\n\nPayment reference (optional, e.g. mobile money transaction ID):", ""); if (note === null) return;
@@ -342,6 +352,66 @@ function progSummary(p){
   var exps = 0; for (var k in pr){ if (pr[k] && pr[k].done) exps++; }
   return { stars: a.stars || 0, circuits: Object.keys(c).length, exps: exps };
 }
+/* ---------- learner progress reports ----------
+   Names must match learn/index.html: LESSONS (title, track), CHALLENGES (name), Circuit Lab LEVELS, EXPS (id, title). */
+var R_LESSONS = [["What is a Robot?","mini"],["Super Sensors","mega"],["Loops & Code Blocks","mega"],["Electricity Power!","mega"],["Gears & Simple Machines","mini"],["Think Like an Engineer","sumo"],["What is STEM?","mini"],["Energy, Motion & Machines","mini"],["Strong Structures","mini"],["Electronics: Circuits & LEDs","mega"],["Sensors & Smart Systems","mega"],["Coding & Computational Thinking","mega"],["Robotics & Automation","sumo"],["Invent & Innovate","sumo"]];
+var R_CODE = ["Reach the Star","Zigzag Master","Collect the Stars"];
+var R_CIRC = ["Light it up!","Add a switch","Doorbell","Two bulbs in a line","Two bright bulbs","Spin the fan","Careful with LEDs!","Street light","Alarm: light AND sound","Free build"];
+var R_EXP = [["parts","🔍 Meet the parts"],["light","💡 Make it light!"],["conduct","🥄 Conductor or insulator?"],["torch","🔦 Make a flashlight"],["oneway","↔️ The LED one-way street"],["motor","🌀 Spin it backwards"],["series","🔗 Two bulbs: line or side by side?"],["morse","📡 Morse code messenger"],["crank","⚙️ Hand-crank power"],["shadow","🌗 Shadow torch"],["scribble","✏️ Big build: Scribblebot"]];
+function report(p){
+  p = p || {};
+  var a = p.miniMakersAcademy || {}, quiz = a.quiz || {}, code = a.code || {}, cd = (p.miniMakersCircuits || {}).done || {}, pr = p.miniMakersPractical || {};
+  var qn = 0, qok = 0; for (var t in quiz){ qn++; if (quiz[t].ok) qok++; }
+  var exps = R_EXP.filter(function(e){ return pr[e[0]] && pr[e[0]].done; }).length;
+  var lander = p.miniMakersLander || {}, launch = p.miniMakersLaunch || {}, bin = p.miniMakersBinary || {}, leds = p.miniMakersLeds || {};
+  var games = [];
+  if (a.best) games.push(["🎮 Robot Catch", "best score " + a.best]);
+  if (lander.landings) games.push(["🚀 Planet Lander", lander.landings + " safe landing" + (lander.landings === 1 ? "" : "s")]);
+  if (launch.maxLevel > 1 || launch.best) games.push(["🔋 Launch", "reached level " + (launch.maxLevel || 1)]);
+  var bb = 0; for (var k in (bin.best || {})) bb = Math.max(bb, bin.best[k] || 0); if (bb) games.push(["⚡ Binary Bots", "best score " + bb]);
+  if (leds.quest) games.push(["💡 LED Designer", "coordinate quest done"]);
+  var nCirc = Object.keys(cd).length, total = R_LESSONS.length + R_CODE.length + R_CIRC.length + R_EXP.length;
+  var done = qn + Object.keys(code).length + nCirc + exps;
+  return { stars: a.stars || 0, quiz:quiz, qn:qn, qok:qok, code:code, nCode:Object.keys(code).length, circ:cd, nCirc:nCirc, pr:pr, exps:exps, games:games, done:done, total:total,
+           pct: Math.round(100 * Math.min(done, total) / total) };
+}
+function openChild(kid, from){ D.child = { kid:kid, from:from }; D.view = "child"; D.msg = D.err = ""; draw(); }
+async function childPage(m){
+  var k = D.child.kid;
+  m.innerHTML = '<p class="small">Loading '+esc(k.nickname)+'\'s progress…</p>';
+  var r = await sb.from("progress").select("key,data,updated_at").eq("child_id", k.id || k.child_id);
+  if (r.error){ m.innerHTML = '<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  var p = {}, last = null; r.data.forEach(function(x){ p[x.key] = x.data; if (!last || x.updated_at > last) last = x.updated_at; });
+  var s = report(p), back = D.child.from === "class" ? "← Back to " + esc(D.cls ? D.cls.name : "class") : "← Back to families";
+  var ok = '<span class="pill g">✔</span>', no = '<span class="pill s">—</span>';
+  var h = '<button class="btn light" id="back">'+back+'</button><h1 style="margin-top:12px">'+esc(k.avatar)+' '+esc(k.nickname)+'\'s progress</h1>'
+    + '<p class="sub">'+(AGE[k.age_group] || "")+' · Last active: '+ago(last)+'</p>'
+    + '<div class="stats" style="margin-bottom:14px">'
+    + [[s.stars,"⭐ stars earned"],[s.qok+"/"+s.qn,"✅ quiz answers right"],[s.nCode+"/"+R_CODE.length,"🤖 coding challenges"],[s.nCirc+"/"+R_CIRC.length,"⚡ circuit missions"],[s.exps+"/"+R_EXP.length,"🔬 experiments"]]
+      .map(function(x){ return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("") + '</div>'
+    + '<div class="card"><b>Overall progress</b> <span class="small">— '+s.done+' of '+s.total+' activities completed</span><div class="pbar"><i style="width:'+s.pct+'%"></i></div><span class="small">'+s.pct+'%</span></div>'
+    + '<div class="rep">'
+    + '<div class="card"><h2>📚 Lesson quizzes</h2><span class="small">First answer to each lesson\'s quiz.</span><ul>'
+    + R_LESSONS.map(function(l){ var q = s.quiz[l[0]]; return '<li><span>'+esc(l[0])+' <span class="small">'+TRACK[l[1]]+'</span></span>'+(q ? (q.ok ? '<span class="pill g">✔ Right</span>' : '<span class="pill o">✗ Wrong</span>') : no)+'</li>'; }).join("") + '</ul></div>'
+    + '<div class="card"><h2>🤖 Coding challenges</h2><span class="small">Fewest blocks used to solve it.</span><ul>'
+    + R_CODE.map(function(c){ var x = s.code[c]; return '<li><span>'+esc(c)+'</span>'+(x ? '<span class="pill g">✔ '+x.blocks+' blocks</span>' : no)+'</li>'; }).join("") + '</ul>'
+    + '<h2 style="margin-top:16px">🎮 Games</h2><ul>' + (s.games.length ? s.games.map(function(g){ return '<li><span>'+g[0]+'</span><span class="small">'+esc(g[1])+'</span></li>'; }).join("") : '<li class="small">No games played yet.</li>') + '</ul></div>'
+    + '<div class="card"><h2>⚡ Circuit Lab missions</h2><ul>'
+    + R_CIRC.map(function(c, i){ return '<li><span>'+(i+1)+'. '+esc(c)+'</span>'+(s.circ[i] ? ok : no)+'</li>'; }).join("") + '</ul></div>'
+    + '<div class="card"><h2>🔬 Hands-on experiments</h2><ul>'
+    + R_EXP.map(function(e){ return '<li><span>'+esc(e[1])+'</span>'+(s.pr[e[0]] && s.pr[e[0]].done ? ok : no)+'</li>'; }).join("") + '</ul></div>'
+    + '</div>';
+  m.innerHTML = h;
+  $("back").onclick = function(){ D.view = D.child.from === "class" ? "class" : "families"; draw(); };
+}
+function classCsv(c){
+  var rows = [["Child","Age group","Stars","Quiz answers right","Quizzes answered","Coding challenges","Circuit missions","Experiments","Overall %","Paid tracks","Last active"]];
+  D.roster.forEach(function(k){ var s = report(k.progress);
+    rows.push([k.nickname, AGE[k.age_group] || "", s.stars, s.qok, s.qn, s.nCode, s.nCirc, s.exps, s.pct, (D.enr[k.child_id] || []).map(function(e){ return TRACK[e.track]; }).join(" + "), k.last_active ? new Date(k.last_active).toISOString().slice(0,10) : ""]); });
+  var csv = rows.map(function(r){ return r.map(function(v){ v = String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(","); }).join("\r\n");
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type:"text/csv" }));
+  a.download = c.name.replace(/[^\w\- ]+/g, "") + " progress " + new Date().toISOString().slice(0,10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+}
 async function classPage(m){
   var c = D.cls;
   m.innerHTML = '<p class="small">Loading…</p>';
@@ -356,13 +426,21 @@ async function classPage(m){
   if (D.isAdmin && !D.teachers){ var t = await teacherCall({ action:"list" }); D.teachers = t.teachers || []; }
   var h = '<button class="btn light" id="back">← All classes</button><h1 style="margin-top:12px">🏫 '+esc(c.name)+'</h1><p class="sub">'+(c.school ? esc(c.school)+' · ' : '')+AGE[c.age_group]+(c.temail ? ' · Teacher: '+esc(c.temail) : '')+'</p>'
     + '<div class="card"><b>Class code</b> <span class="code" style="font-size:1.3rem">'+esc(c.code)+'</span><p class="small" style="margin-top:8px">Children go to <b>minimakers.me/learn</b>, tap 👤 → <b>Join my class</b>, type the code, tap their name and their 2 secret pictures. Or share the link <b>minimakers.me/learn/#join-'+esc(c.code)+'</b>.</p></div>'
-    + '<div id="msg">'+msgHtml()+'</div><div class="row" style="margin-bottom:12px"><button class="btn light" id="print">🖨️ Print login cards</button>'
+    + '<div id="msg">'+msgHtml()+'</div><div class="row" style="margin-bottom:12px"><button class="btn light" id="print">🖨️ Print login cards</button><button class="btn light" id="csv">📥 Download report (CSV)</button>'
     + (D.isAdmin ? '<button class="btn light" id="enrollc">💳 Enroll whole class</button><select class="in" id="tsel" style="width:auto"><option value="">👩‍🏫 Teacher: none</option>'+(D.teachers || []).map(function(t){ return '<option value="'+esc(t.email)+'"'+(t.email === c.temail ? ' selected' : '')+'>👩‍🏫 '+esc(t.name)+'</option>'; }).join("")+'</select><button class="btn red" id="delc">Delete class</button>' : '') + '</div>'
-    + '<div class="tw"><table><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
-  if (!D.roster.length) h += '<tr><td colspan="8" class="small">No children yet — add their names below.</td></tr>';
+    + (function(){ if (!D.roster.length) return "";
+        var reps = D.roster.map(function(k){ return report(k.progress); }), wk = new Date(Date.now() - 7 * 864e5).toISOString();
+        var sum = function(f){ return reps.reduce(function(a, s){ return a + f(s); }, 0); }, qn = sum(function(s){ return s.qn; }), qok = sum(function(s){ return s.qok; });
+        return '<h2>📈 Class summary</h2><div class="stats" style="margin-bottom:14px">'
+          + [[D.roster.length,"children"],[D.roster.filter(function(k){ return k.last_active && k.last_active > wk; }).length,"active this week"],[sum(function(s){ return s.stars; }),"⭐ stars earned"],
+             [qn ? Math.round(100 * qok / qn) + "%" : "—","✅ quiz answers right"],[sum(function(s){ return s.nCode; }),"🤖 coding challenges solved"],[Math.round(sum(function(s){ return s.pct; }) / reps.length) + "%","average progress"]]
+            .map(function(x){ return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("") + '</div>'; })()
+    + '<p class="small" style="margin-bottom:8px">Tap a child\'s name to see everything they have done.</p>'
+    + '<div class="tw"><table><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>✅ Quizzes</th><th>🤖 Coding</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>📈 Progress</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
+  if (!D.roster.length) h += '<tr><td colspan="11" class="small">No children yet — add their names below.</td></tr>';
   D.roster.forEach(function(k){
-    var s = progSummary(k.progress), en = (D.enr[k.child_id] || []).map(function(e){ return '<span class="pill g">'+TRACK[e.track]+' · '+fdate(e.ends_at)+'</span>'; }).join(" ");
-    h += '<tr><td><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b></td><td class="pin">'+esc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.circuits+'/10</td><td>'+s.exps+'</td><td>'+(en || '<span class="small">—</span>')+'</td><td class="small">'+ago(k.last_active)+'</td>'
+    var s = report(k.progress), en = (D.enr[k.child_id] || []).map(function(e){ return '<span class="pill g">'+TRACK[e.track]+' · '+fdate(e.ends_at)+'</span>'; }).join(" ");
+    h += '<tr><td><button class="kidlink" data-kid="'+k.child_id+'">'+esc(k.avatar)+' '+esc(k.nickname)+'</button></td><td class="pin">'+esc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.qok+'/'+s.qn+'</td><td>'+s.nCode+'/'+R_CODE.length+'</td><td>'+s.nCirc+'/'+R_CIRC.length+'</td><td>'+s.exps+'/'+R_EXP.length+'</td><td style="min-width:90px"><div class="pbar"><i style="width:'+s.pct+'%"></i></div><span class="small">'+s.pct+'%</span></td><td>'+(en || '<span class="small">—</span>')+'</td><td class="small">'+ago(k.last_active)+'</td>'
       + '<td style="white-space:nowrap"><button class="btn light" title="New picture password" data-pin="'+k.child_id+'">🔑</button> <button class="btn red" title="Remove" data-rm="'+k.child_id+'">🗑️</button></td></tr>';
   });
   h += '</table></div><div class="card"><h2 style="margin-top:0">➕ Add children</h2><form id="af"><label>Names <span class="small">(first name or nickname only — one per line)</span><textarea class="in" id="names" required placeholder="Akello&#10;Brian&#10;Zuri"></textarea></label>'
@@ -371,6 +449,8 @@ async function classPage(m){
   m.innerHTML = h;
   $("back").onclick = function(){ D.view = "classes"; D.msg = D.err = ""; draw(); };
   $("print").onclick = printCards;
+  $("csv").onclick = function(){ if (!D.roster.length) return say("", "No children in this class yet."); classCsv(c); };
+  document.querySelectorAll("[data-kid]").forEach(function(b){ b.onclick = function(){ var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-kid"); })[0]; openChild(k, "class"); }; });
   $("af").onsubmit = async function(e){
     e.preventDefault();
     var names = $("names").value.split(/\n|,/).map(function(x){ return x.trim().slice(0, 30); }).filter(Boolean), added = 0, fail = "";
