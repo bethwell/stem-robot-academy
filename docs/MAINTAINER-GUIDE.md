@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 17 December 2026"
+date: "Last updated: 25 December 2026"
 ---
 
 # 1. Read this first
@@ -733,6 +733,7 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 - Offer the minimaker hub 1–3 lessons online (the Online Lessons layout is the starting point). Content is being prepared by the owner and instructors in the "MiniMakers Online" folder in Drive.
 - The backend (Supabase, section 9A) is in place on the test page. Next: unlocking premium lessons for enrolled families, online lessons, and payments (e.g. mobile money).
 - ESP32 Lab lessons 2–4, then move ESP32 Lab into Learn › Labs on the live page.
+- Quest mode: story missions that link the existing labs and games into stages. Listed in the pending builds tracker; full write-up in the ideas document (5.9).
 
 # 15. Change log
 
@@ -740,6 +741,7 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-25 | Quest mode added to the pending builds tracker (status Idea) and written up in the ideas document (5.9); nothing built yet | `learn/test.html` (tracker), `docs/ideas/FEATURE-IDEAS.md` |
 | 2026-12-17 | Learner progress reports: Play & Learn now records lesson-quiz results and coding challenges solved; dashboard gets per-child progress pages, class summary, extra class columns and CSV report download (6.7, 9D.1) | `learn/index.html`, `learn/test.html`, `learn/admin.html` |
 | 2026-12-16 | Nylon Pay KYC Level 1 approved; staying on sandbox for now (9E) | — |
 | 2026-12-16 | ✅ First Nylon Pay sandbox payment end to end (Pay button → webhook → track unlocked, logged in Activity log). Secret `NYLONPAY_MODE` = `test` added because the keys carry no test/live label (9E) | — |

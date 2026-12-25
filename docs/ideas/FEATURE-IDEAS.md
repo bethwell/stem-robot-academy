@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 16 December 2026"
+date: "Started: 15 December 2026 · Last updated: 25 December 2026"
 ---
 
 # 1. How to use this document
@@ -203,6 +203,28 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 
 Fridge alarm, Wi-Fi, Sound; then move ESP32 Lab into Learn › Labs as a 10+ lab.
 
+## 5.9 Quest mode — 🧪 In the tracker
+
+- **What:** a learner goes on a mission told as a story and completes different tasks, learning about STEM at each stage and in each mission. A quest map links activities that already exist (Circuit Lab, Binary Bots, LED Designer, Robot Launch, Lander, quizzes) instead of leaving them as separate games.
+- **How a stage works:** short story → one STEM idea → the task → a quick question that unlocks the next stage. Finishing the quest earns stars and a badge.
+- **Suggested first quest — "Rescue on Mars" (Mega-makers, 7–9):**
+
+| Stage | Story | Activity | STEM idea |
+|---|---|---|---|
+| 1 | Power the base | Circuit Lab: Add a switch | Circuits and switches |
+| 2 | Crack the door code | Binary Bots | Binary numbers |
+| 3 | Send an SOS | LED Designer | Pixels and coordinates |
+| 4 | Launch the rescue rocket | Robot Launch | Forces and gravity |
+| 5 | Land safely | Lander: Mars | Gravity and thrust |
+| 6 | Build it for real | Practical Guide: Make a flashlight | Hands-on circuit |
+
+- **Who it's for / who pays:** all three tracks, with quests matched to age: short, audio-led quests with fewer stages for 5–6; ESP32 Lab stages for 10–12 once that lab is complete. Suggestion: first quest free, later quests in the paid tracks (4.3 badges and 3.5 school challenges fit in here; a teacher could set a quest for a class).
+- **Why it matters:** gives children a reason to come back and to try activities they would skip; every quest ends with a hands-on build.
+- **Needs:** a quest map page; each activity reporting "stage complete" back to the quest; quest progress saved to the child's profile; story text and pictures; badge.
+- **Effort:** M for the first quest; S for each extra quest that reuses existing activities.
+- **Risks / privacy:** no new personal data — only quest progress, saved like the other games. Watch that quests don't become too long; test one with a class before writing more.
+- **Status / date:** idea added and put in the tracker 25 December 2026; not started.
+
 # 6. Suggested order (as of December 2026)
 
 1. Finish testing and approving what's on the test page (paid tracks, class codes, dashboard).
@@ -231,6 +253,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-25 | Quest mode in Play & Learn (5.9): story missions that link the existing labs and games; first quest suggested: "Rescue on Mars" | 🧪 In the tracker |
 | 2026-12-17 | Learner progress reports in the dashboard (per-child page, class summary, CSV) — groundwork for 3.3 | ✅ Built |
 | 2026-12-16 | Nylon Pay KYC approved; staying on sandbox until the owner chooses a price and goes live | 🧪 In the tracker |
 | 2026-12-16 | Nylon Pay sandbox dry run passed end to end; next: KYC, live keys, Privacy Notice, then copy to live | 🧪 In the tracker |
