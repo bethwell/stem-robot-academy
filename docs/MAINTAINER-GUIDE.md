@@ -291,7 +291,7 @@ To move a game between groups, cut its line from one group's `items` and paste i
 
 | Game (page id) | Code block | Easy things to change | Saved as |
 |---|---|---|---|
-| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start` (optional `dir`: 0 up, 1 right, 2 down, 3 left), `goal`, `stars`, `walls`, optional `patrol` — a list of squares a patrol robot walks through, one square per block run; touching or swapping places with it = crash); `BLOCKS` (block labels: Move, Turn left/right, **⏳ Wait** — does nothing for one tick, Repeat). *Test page:* Challenge 4 "Robot Patrol" uses `patrol` + Wait | stars in `miniMakersAcademy` |
+| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start` (optional `dir`: 0 up, 1 right, 2 down, 3 left), `goal`, `stars`, `walls`, optional `patrol` — a list of squares a patrol robot walks through, one square per block run; touching or swapping places with it = crash); `BLOCKS` (block labels: Move, Turn left/right, **⏳ Wait** — does nothing for one tick, Repeat). *Test page:* Challenge 4 "Robot Patrol" uses `patrol` + Wait — route: up, turn right, cross, turn left, climb to the star; shortest answer 11 blocks. If you change its walls or patrol, re-check the timing (no Wait should crash; a few Waits should work) | stars in `miniMakersAcademy` |
 | Robot Catch (`game`) | GAME (v2…) | Speeds and scoring inside the block; all art is drawn by code, sounds in `SFX` | best score in `miniMakersAcademy` |
 | LED Designer (`leds`) | micro:bit LED DESIGNER | `STAMPS` (ready-made pictures). Help page: `learn/led-designer-guide.html` | `miniMakersLeds` |
 | Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
@@ -743,6 +743,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-26 | *(test page)* Robot Patrol made harder after testing: turns before and after the crossing (section 6 games table) | `learn/test.html` |
 | 2026-12-26 | *(test page)* Robot Coder: ⏳ Wait block and Challenge 4 "Robot Patrol" (patrol robot, crash detection) (section 6 games table) | `learn/test.html` |
 | 2026-12-25 | Quest mode added to the pending builds tracker (status Idea) and written up in the ideas document (5.9); nothing built yet | `learn/test.html` (tracker), `docs/ideas/FEATURE-IDEAS.md` |
 | 2026-12-17 | Learner progress reports: Play & Learn now records lesson-quiz results and coding challenges solved; dashboard gets per-child progress pages, class summary, extra class columns and CSV report download (6.7, 9D.1) | `learn/index.html`, `learn/test.html`, `learn/admin.html` |

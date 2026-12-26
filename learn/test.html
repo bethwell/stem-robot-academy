@@ -506,10 +506,12 @@ var CHALLENGES = [
     stars:[{x:4,y:4}], walls:[{x:1,y:4},{x:1,y:3},{x:3,y:2},{x:3,y:1},{x:2,y:0}] },
   { name:"Collect the Stars", hint:"Grab ALL the stars, then reach the flag 🏁", grid:5, start:{x:0,y:4}, goal:{x:4,y:0},
     stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] },
-  // Every block takes one tick; the patrol robot steps once per tick, up and down column 2. Moving straight across crashes on tick 2.
-  { name:"Robot Patrol", hint:"A patrol robot moves up and down the crossing. Every block takes one tick — use ⏳ Wait to let it pass, then cross to the star!", grid:5, start:{x:0,y:2,dir:1}, goal:{x:4,y:2},
-    stars:[{x:4,y:2}], patrol:[{x:2,y:0},{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:2,y:3},{x:2,y:2},{x:2,y:1}],
-    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:4,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:4,y:1},{x:0,y:3},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:0,y:4},{x:1,y:4},{x:3,y:4},{x:4,y:4}] }
+  // Every block takes one tick; the patrol robot steps once per tick, up and down column 2.
+  // Route: up, turn right, cross the patrol column, then turn left and climb to the star. With no Wait the robot crashes;
+  // 1–3 Waits before crossing are safe, 4 crash again (it comes back). Checked by simulation 26 Dec 2026.
+  { name:"Robot Patrol", hint:"Drive up, cross the patrol robot's path, then turn and climb to the star ⭐. Every block takes one tick — use ⏳ Wait so the patrol robot has passed when you cross!", grid:5, start:{x:0,y:4,dir:0}, goal:{x:4,y:0},
+    stars:[{x:4,y:0}], patrol:[{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:2,y:3},{x:2,y:2},{x:2,y:1},{x:2,y:0}],
+    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:1,y:4},{x:3,y:4},{x:4,y:4}] }
 ];
 function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
 function patrolAt(ch, t){ return ch.patrol ? ch.patrol[t % ch.patrol.length] : null; }
@@ -3550,10 +3552,11 @@ var BUILDS = [
       { t:"Copy to live (with family accounts block)", d:false }
     ] },
   { id:"robot-patrol", title:"⏳ Robot Coder: Wait block + Robot Patrol mission", where:"Games › Robot Coder › Challenge 4", status:"Testing", started:"2026-12-26",
-    notes:"New ⏳ Wait block. In Challenge 4 a red patrol robot walks up and down a crossing one square per block; driving straight across crashes, so kids must Wait for it to pass — but not too long, or it comes back. Teaches timing: every block takes one tick.",
+    notes:"New ⏳ Wait block. Challenge 4: drive up, turn right, cross the patrol robot's path, then turn left and climb to the star (11 blocks). A red patrol robot walks up and down the crossing one square per block; with no Wait you crash, 1–3 Waits are safe, 4 crash again. Teaches timing: every block takes one tick.",
     checks:[
       { t:"⏳ Wait block in the palette (works in every challenge)", d:true },
       { t:"Robot Patrol mission: patrol robot, crash detection, 💥 and hint", d:true },
+      { t:"Harder route after owner test: turns before and after the crossing (26 Dec)", d:true },
       { t:"Owner/kids play-test (too easy? too hard?)", d:false },
       { t:"When copied to live: add \"Robot Patrol\" to R_CODE in admin.html so progress reports count it", d:false }
     ] },
