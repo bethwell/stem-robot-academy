@@ -127,8 +127,9 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 - **Needs:** completion rules, a certificate template, a "certificates" list per child; teachers can print a whole class's certificates.
 - **Effort:** M.
 
-## 4.4 School-wide leaderboards — 💡 Idea
+## 4.4 School-wide leaderboards — 🧪 In the tracker
 
+- **Status (26 Dec 2026):** built on the test page as the **🏆 Monthly Leaderboard** (Maintainer Guide 9G): Top 5 per game per month, class board + opt-in public board, age filter. Still to do: school-wide boards (all classes of one school together) and termly challenges (4.1).
 - **What:** class and school leaderboards by stars or challenge scores, nickname only, opt-in by the school.
 - **Needs:** aggregated scores (database view/function), leaderboard page, privacy setting per class.
 - **Effort:** S–M.
@@ -253,6 +254,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-26 | Monthly Leaderboard built on the test page (one board per game, class + opt-in public, age filter, Top 5) — covers most of 4.4 | 🧪 In the tracker |
 | 2026-12-26 | Change avatars (parents, kids, teachers) and Robot Coder Wait block + "Robot Patrol" mission (patrolling robot chosen over traffic light, sliding door and charging pad) — built on the test page | 🧪 In the tracker |
 | 2026-12-25 | Quest mode in Play & Learn (5.9): story missions that link the existing labs and games; first quest suggested: "Rescue on Mars" | 🧪 In the tracker |
 | 2026-12-17 | Learner progress reports in the dashboard (per-child page, class summary, CSV) — groundwork for 3.3 | ✅ Built |

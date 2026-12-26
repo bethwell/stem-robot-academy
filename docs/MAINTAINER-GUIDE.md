@@ -673,6 +673,42 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 - Restoring something removed by mistake: open its **details**, copy the values from "Before / removed", and re-create it (e.g. re-enroll the child with the same end date in Families & paid tracks).
 - Migration: `activity_log`. To log another table, add a branch to `log_activity` and a trigger like the others.
 
+# 9G. Monthly Leaderboard (test page)
+
+**Where:** Play & Learn › 🎮 Games › **🏆 Monthly Leaderboard** (direct link: `test.html#leaderboard`). Teachers and admins also see a small "🏆 Class leaderboard — this month" on each class page in the dashboard.
+
+## 9G.1 What it shows
+
+The **Top 5** in each category for one calendar month (Uganda time). Scores start again on the 1st, so new children can reach the top. Filters: ◀ ▶ month, **age group** (All / Mini / Mega / Sumo), and for class children **🏫 My class / 🌍 Everyone** (class children start on My class). The child who is playing is highlighted, and if they're not in the Top 5 they see "You: #12 of 30".
+
+| Category | Monthly score |
+|---|---|
+| ⭐ Star collector | stars earned this month (any game or lesson) |
+| 🎮 Robot Catch | best single game this month |
+| 🤖 Robot Coder | different challenges solved this month |
+| 🚀 Rover Lander | best run this month |
+| 🔢 Binary Bots | best game this month |
+| 🎯 Robot Launch | best run this month |
+| 🔌 Circuit Lab | different missions completed this month |
+| 📶 ESP32 Lab | lessons completed for the first time this month |
+
+LED Designer is not included (it's a drawing tool with no score). Ties: whoever reached the score first ranks higher.
+
+## 9G.2 Who appears (privacy)
+
+- Only **signed-in family children** and **class children** count. Guests can look but don't score.
+- **Everyone board:** a family child appears only if a parent ticks **🏆 Show … on the public Monthly Leaderboard** (My family › ✏️). A class child appears only if an admin switches the class on (dashboard › class page › "Show this class on the public board" — only with the school's/parents' agreement).
+- **Class board:** only children in that class; seen by those children (class login), their teacher and admins.
+- Shown: **nickname and avatar only**. Admins can hide any child from all boards (dashboard › Families › 🙈 Hide from leaderboards). Every switch is recorded in the Activity log.
+
+## 9G.3 How it works
+
+- Each game calls `lbSubmit(game, score, item)` when a round ends (Catch: game over; Lander: each safe landing, run score; Binary: game over; Launch: each hit, run score; Coder: challenge solved; Circuit Lab: mission done; ESP32: lesson done; stars: every `award`). It does nothing for guests.
+- Database: table `lb_events` (no direct access), columns `children.lb_public`, `children.lb_hidden`, `classes.lb_public`. Functions: `lb_submit` (checks the parent's login or the class login token; caps each score with `lb_cap`; at most 300 results per child per hour), `leaderboard` (builds the board), `admin_set_lb` (admins: hide child / class on public board). Parents can't change `lb_hidden` (trigger `guard_lb_hidden`). Migrations: `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`.
+- Monthly score = for each child and game, the sum over items of the best score per item this month (arcade games have no item → best round; Coder/labs → one point per different challenge/mission; stars → each award is its own item → total).
+- **Adding a new game:** give it an id, add a cap in `lb_cap`, call `lbSubmit("id", score)` at the end of a round, and add it to `LB_CATS` (test page) and `LB_NAMES` (dashboard).
+- **Honest limit:** scores are sent by the child's device, so a determined child with developer tools could send a fake score (up to the cap). If a score looks wrong, hide the child.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -743,6 +779,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-26 | *(test page)* 🏆 Monthly Leaderboard: Top 5 per game per month, age and class filters, parent opt-in, admin hide, class board + public switch in the dashboard (section 9G) | migrations `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`; `learn/test.html`, `learn/admin.html` |
 | 2026-12-26 | *(test page)* Robot Patrol made harder after testing: turns before and after the crossing (section 6 games table) | `learn/test.html` |
 | 2026-12-26 | *(test page)* Robot Coder: ⏳ Wait block and Challenge 4 "Robot Patrol" (patrol robot, crash detection) (section 6 games table) | `learn/test.html` |
 | 2026-12-25 | Quest mode added to the pending builds tracker (status Idea) and written up in the ideas document (5.9); nothing built yet | `learn/test.html` (tracker), `docs/ideas/FEATURE-IDEAS.md` |

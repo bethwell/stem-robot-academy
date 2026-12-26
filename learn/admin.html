@@ -202,9 +202,9 @@ async function loadAll(force){
   if (D.data && !force) return D.data;
   var q = await Promise.all([
     sb.from("profiles").select("id,display_name,email,created_at").order("created_at", { ascending:false }),
-    sb.from("children").select("id,parent_id,nickname,age_group,avatar,created_at").order("created_at"),
+    sb.from("children").select("id,parent_id,nickname,age_group,avatar,created_at,lb_public,lb_hidden").order("created_at"),
     sb.from("enrollments").select("id,child_id,track,starts_at,ends_at,note,created_at").order("ends_at", { ascending:false }),
-    sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false }),
+    sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at,lb_public").order("created_at", { ascending:false }),
     sb.from("class_members").select("class_id,child_id"),
     sb.rpc("class_teacher_emails")
   ]);
@@ -271,7 +271,8 @@ function drawFamilies(){
     h += '<div class="fam"><div class="p"><b>'+esc(p.display_name || "(no name)")+'</b><span>'+esc(p.email)+'</span></div>';
     if (!kids.length) h += '<p class="small" style="margin-top:6px">No children added.</p>';
     kids.forEach(function(k){
-      h += '<div class="kid"><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b> <span class="small">'+AGE[k.age_group]+'</span> <button class="btn light" style="padding:4px 10px;font-size:.76rem" data-prog="'+k.id+'">📈 View progress</button><div class="chips">';
+      h += '<div class="kid"><b>'+esc(k.avatar)+' '+esc(k.nickname)+'</b> <span class="small">'+AGE[k.age_group]+'</span> <button class="btn light" style="padding:4px 10px;font-size:.76rem" data-prog="'+k.id+'">📈 View progress</button>'
+        + ' <span class="small">'+(k.lb_hidden ? '🙈 hidden from leaderboards' : k.lb_public ? '🏆 on public leaderboard' : '')+'</span> <button class="btn light" style="padding:4px 10px;font-size:.76rem" data-lbh="'+k.id+'">'+(k.lb_hidden ? '🏆 Un-hide on leaderboards' : '🙈 Hide from leaderboards')+'</button><div class="chips">';
       ["mini","mega","sumo"].forEach(function(t){
         var es = d.enr.filter(function(e){ return e.child_id === k.id && e.track === t; });
         var cur = es.filter(function(e){ return e.starts_at <= n && e.ends_at > n; })[0], past = es.filter(function(e){ return e.ends_at <= n; })[0];
@@ -285,6 +286,11 @@ function drawFamilies(){
   if (!shown) h = '<p class="small">'+(q ? 'No families match “'+esc(D.q)+'”.' : 'No families with children yet.')+'</p>';
   $("fl").innerHTML = h;
   document.querySelectorAll("[data-prog]").forEach(function(b){ b.onclick = function(){ openChild(D.data.kids.filter(function(x){ return x.id === b.getAttribute("data-prog"); })[0], "families"); }; });
+  document.querySelectorAll("[data-lbh]").forEach(function(b){ b.onclick = async function(){
+    var k = D.data.kids.filter(function(x){ return x.id === b.getAttribute("data-lbh"); })[0], hide = !k.lb_hidden;
+    var r = await sb.rpc("admin_set_lb", { p_child:k.id, p_hidden:hide });
+    if (r.error) say("", "Couldn't change: " + r.error.message); else { say("✔ " + k.nickname + (hide ? " is hidden from all leaderboards." : " can appear on leaderboards again.")); draw(); }
+  }; });
   document.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = async function(){
     var p = b.getAttribute("data-add").split("|"), k = D.data.kids.filter(function(x){ return x.id === p[0]; })[0];
     var note = prompt("Enroll " + k.nickname + " in " + TRACK[p[1]] + " for 1 year.\n\nPayment reference (optional, e.g. mobile money transaction ID):", ""); if (note === null) return;
@@ -315,7 +321,7 @@ async function classes(m){
   var d;
   if (D.isAdmin){ d = await loadAll(true); if (D.isAdmin && !D.teachers){ var t = await teacherCall({ action:"list" }); D.teachers = t.teachers || []; } }
   else {
-    var c = await sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at").order("created_at", { ascending:false });
+    var c = await sb.from("classes").select("id,name,school,age_group,code,teacher_id,created_at,lb_public").order("created_at", { ascending:false });
     var mm = await sb.from("class_members").select("class_id,child_id");
     d = { classes: c.data || [], members: mm.data || [], temail: {} };
   }
@@ -435,6 +441,8 @@ async function classPage(m){
           + [[D.roster.length,"children"],[D.roster.filter(function(k){ return k.last_active && k.last_active > wk; }).length,"active this week"],[sum(function(s){ return s.stars; }),"⭐ stars earned"],
              [qn ? Math.round(100 * qok / qn) + "%" : "—","✅ quiz answers right"],[sum(function(s){ return s.nCode; }),"🤖 coding challenges solved"],[Math.round(sum(function(s){ return s.pct; }) / reps.length) + "%","average progress"]]
             .map(function(x){ return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("") + '</div>'; })()
+    + '<h2>🏆 Class leaderboard — this month</h2><div id="clb" class="small">Loading…</div>'
+    + (D.isAdmin ? '<p class="small" style="margin:6px 0 14px">Public leaderboard: <b>'+(c.lb_public ? '🌍 this class is shown' : '🔒 class only')+'</b> <button class="btn light" style="padding:4px 10px;font-size:.76rem" id="clbpub">'+(c.lb_public ? 'Take off the public board' : 'Show this class on the public board')+'</button></p>' : '<p class="small" style="margin:6px 0 14px">'+(c.lb_public ? '🌍 This class also appears on the public leaderboard.' : '🔒 Only this class sees this leaderboard.')+'</p>')
     + '<p class="small" style="margin-bottom:8px">Tap a child\'s name to see everything they have done.</p>'
     + '<div class="tw"><table><tr><th>Child</th><th>Picture password</th><th>⭐ Stars</th><th>✅ Quizzes</th><th>🤖 Coding</th><th>⚡ Circuits</th><th>🔬 Experiments</th><th>📈 Progress</th><th>💳 Paid</th><th>Last active</th><th></th></tr>';
   if (!D.roster.length) h += '<tr><td colspan="11" class="small">No children yet — add their names below.</td></tr>';
@@ -449,6 +457,13 @@ async function classPage(m){
   m.innerHTML = h;
   $("back").onclick = function(){ D.view = "classes"; D.msg = D.err = ""; draw(); };
   $("print").onclick = printCards;
+  classBoard(c);
+  var pubb = $("clbpub"); if (pubb) pubb.onclick = async function(){
+    if (!c.lb_public && !confirm("Show the children of \"" + c.name + "\" (nicknames and avatars only) on the public Monthly Leaderboard?\n\nOnly do this if the school or parents have agreed.")) return;
+    var r = await sb.rpc("admin_set_lb", { p_class:c.id, p_class_public:!c.lb_public });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { c.lb_public = !c.lb_public; D.msg = c.lb_public ? "✔ This class is now on the public leaderboard." : "✔ This class is now class-only."; D.err = ""; }
+    classPage(m);
+  };
   $("csv").onclick = function(){ if (!D.roster.length) return say("", "No children in this class yet."); classCsv(c); };
   document.querySelectorAll("[data-kid]").forEach(function(b){ b.onclick = function(){ var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-kid"); })[0]; openChild(k, "class"); }; });
   $("af").onsubmit = async function(e){
@@ -631,6 +646,23 @@ async function activity(m, keep){
   m.querySelectorAll("[data-actd]").forEach(function(b){ b.onclick = function(){ var i = b.getAttribute("data-actd"); ACT.open[i] = !ACT.open[i]; activity(m, true); }; });
   $("actf").onsubmit = function(e){ e.preventDefault(); ACT.q = $("actq").value; ACT.open = {}; activity(m); };
   var mb = $("actmore"); if (mb) mb.onclick = async function(){ mb.disabled = true; mb.textContent = "Loading…"; var e = await actLoad(true); if (e) mb.textContent = e; else activity(m, true); };
+}
+
+/* ---------- class leaderboard (this month, top 3 per game) ---------- */
+var LB_NAMES = { stars:["⭐","Star collector","stars"], "catch":["🎮","Robot Catch","points"], coder:["🤖","Robot Coder","solved"], lander:["🚀","Rover Lander","points"], binary:["🔢","Binary Bots","points"], launch:["🎯","Robot Launch","points"], circuits:["🔌","Circuit Lab","missions"], esp32:["📶","ESP32 Lab","lessons"] };
+async function classBoard(c){
+  var box = $("clb"); if (!box) return;
+  var r = await sb.rpc("leaderboard", { p_scope:"class", p_class:c.id, p_top:3 });
+  if (!$("clb")) return;
+  if (r.error){ box.innerHTML = '<span class="msg err">'+esc(r.error.message)+'</span>'; return; }
+  var g = (r.data && r.data.games) || {}, keys = Object.keys(LB_NAMES).filter(function(k){ return g[k] && g[k].top.length; });
+  if (!keys.length){ box.innerHTML = 'No scores yet this month. Scores count when children play while logged in to the class.'; return; }
+  box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:6px">' + keys.map(function(k){
+    var n = LB_NAMES[k];
+    return '<div class="card" style="margin:0;padding:10px 12px"><b>'+n[0]+' '+n[1]+'</b>' + g[k].top.map(function(p){
+      return '<div style="display:flex;gap:6px;margin-top:4px"><span>'+(p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : "🥉")+'</span><span style="flex:1">'+esc(p.avatar)+' '+esc(p.nickname)+'</span><b>'+p.score+'</b> <span class="small">'+n[2]+'</span></div>';
+    }).join("") + '</div>';
+  }).join("") + '</div>';
 }
 
 init();

@@ -456,6 +456,25 @@
   .ac-avs button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 2px solid transparent; }
   .ac-avs button.on { border-color: #ff8c00; background: #fff7ed; }
   @media (max-width: 480px) { .ac-kid { flex-wrap: wrap; } .ac-del { order: 2; } .ac-play, .ac-now { order: 3; } .ac-play { width: 100%; } .acct-name { display: none; } .acct-menu { width: min(260px, calc(100vw - 24px)); } }
+
+  /* Monthly leaderboard (test page) */
+  .lb-bar { display:flex; align-items:center; justify-content:center; gap:14px; margin:10px 0; font-size:1.1rem; color:#123; }
+  .lb-nav { border:none; background:#e0f2fe; color:#0369a1; border-radius:10px; width:38px; height:34px; font-size:1rem; cursor:pointer; }
+  .lb-nav:disabled { opacity:.35; cursor:default; }
+  .lb-chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
+  .lb-chip { border:2px solid #dbe4ee; background:#fff; border-radius:999px; padding:6px 12px; font-weight:700; font-size:.8rem; color:#334; cursor:pointer; font-family:inherit; }
+  .lb-chip.on { background:#ff8c00; border-color:#ff8c00; color:#fff; }
+  .lb-note { background:#fff7ed; border:2px solid #fed7aa; border-radius:14px; padding:10px 14px; font-size:.85rem; color:#7c2d12; margin:10px 0; }
+  .lb-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; margin-top:12px; }
+  .lb-card { background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 4px 14px rgba(0,40,80,.08); }
+  .lb-head { display:flex; gap:10px; align-items:center; margin-bottom:8px; color:#123; }
+  .lb-e { font-size:1.9rem; } .lb-how { font-size:.72rem; color:#888; font-weight:600; }
+  .lb-list { list-style:none; margin:0; padding:0; }
+  .lb-list li { display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px dashed #eef2f6; font-weight:700; color:#234; }
+  .lb-list li.me { background:#fef3c7; border-radius:10px; }
+  .lb-r { width:28px; text-align:center; } .lb-av { font-size:1.25rem; } .lb-n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-s { white-space:nowrap; } .lb-s small, .lb-n small { color:#999; font-weight:600; }
+  .lb-empty { color:#999; font-size:.85rem; margin:6px 0; } .lb-mine { font-size:.8rem; color:#555; margin:8px 0 0; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -538,6 +557,7 @@ function save(){ try { localStorage.setItem("miniMakersAcademy", JSON.stringify(
 function load(){ try { var d = JSON.parse(localStorage.getItem("miniMakersAcademy")); if(d){ S.stars=d.stars||0; BEST.score=d.best||0; REC.quiz=d.quiz||{}; REC.code=d.code||{}; } } catch(e){} }
 
 function award(n, text){
+  lbSubmit("stars", n, Date.now() + "-" + Math.random().toString(36).slice(2, 8));
   S.stars += n; document.getElementById("star-count").textContent = S.stars; save();
   var t = document.getElementById("toast"); t.textContent = "+⭐ " + text; t.style.display = "block";
   clearTimeout(t._tm); t._tm = setTimeout(function(){ t.style.display="none"; }, 2600);
@@ -855,6 +875,7 @@ async function runProgram(){
     S.coderMsg = { ok:false, text:"💥 Bump! You crashed into the patrol robot. Watch where it goes, then add ⏳ Wait blocks so it passes before you cross." };
   } else if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
+    lbSubmit("coder", 1, ch.name);
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
@@ -1316,6 +1337,7 @@ function labLoop(now){
   var lv = LEVELS[L.level];
   if (lv.check && !L.solved){
     if (lv.check()){ L.okTime += dt; if (L.okTime > 0.5){ L.solved = true;
+        lbSubmit("circuits", 1, "mission-" + L.level);
         if (!L.done[L.level]){ L.done[L.level] = true; labSave(); award(2, "Circuit mission complete!"); } else SFX.fanfare();
         labShowWin(); var chip = document.querySelector('.lv-chip[data-lv="'+L.level+'"]'); if (chip && chip.textContent.indexOf("✅") < 0) chip.textContent = "✅ " + chip.textContent; } }
     else {
@@ -1935,7 +1957,7 @@ function startGame(){
 }
 
 function endGame(){
-  G.playing = false; SFX.over();
+  G.playing = false; SFX.over(); lbSubmit("catch", G.score);
   if (S.tab === "game") render();
 }
 
@@ -2584,7 +2606,7 @@ function landerUpdate(dt){
       var pts = 100 + Math.round(LD.fuel * 2) + (LD.planet === "mars" ? 50 : LD.planet === "earth" ? 120 : 0);
       LD.score += pts; LD.level++; LD.landings++;
       if (LD.score > (LD.best[LD.planet] || 0)) LD.best[LD.planet] = LD.score;
-      landerSave(); landerHud(); SFX.fanfare(); award(1, "Safe landing on " + P.name + "!");
+      landerSave(); landerHud(); SFX.fanfare(); lbSubmit("lander", LD.score); award(1, "Safe landing on " + P.name + "!");
       for (var c = 0; c < 40; c++) LD.parts.push({ x:LD.x, y:LD.y, vx:(Math.random()-0.5)*220, vy:-Math.random()*220, g:300, life:1.2, fade:0.9, c:["#facc15","#22c55e","#38bdf8","#f472b6"][c%4], r:3 });
       var note = LD.vy < 15 ? "Feather-soft touchdown! 🪶" : "Touchdown speed " + Math.round(LD.vy) + " — nice and gentle.";
       landerOverlay({ ok:true, pts:pts, note:note + " Fuel left: " + Math.round(LD.fuel) + "%" });
@@ -2805,7 +2827,7 @@ function binUpdate(dt){
       for (var k = 0; k < 14; k++) BB.parts.push({ x:door, y:BB.h*0.55, vx:(Math.random()-0.5)*140, vy:-Math.random()*140, g:300, life:1, c:"#94a3b8", r:3 });
       var l = el("bb-lives"); if (l) l.textContent = binLives();
       BB.bits = BB.bits.map(function(){ return 0; });
-      if (BB.lives <= 0){ BB.state = "over"; SFX.over(); binOverlay(true); binCards(); return; }
+      if (BB.lives <= 0){ BB.state = "over"; SFX.over(); lbSubmit("binary", BB.score); binOverlay(true); binCards(); return; }
     }
   }
   if (binTarget() !== hadTarget) binCards();
@@ -3067,7 +3089,7 @@ function lLanded(){
     LN.state = "won"; LN.hitAnim = 1.2; var pts = 4 - LN.tries; LN.score += pts; LN.stars++;
     if (LN.score > LN.best) LN.best = LN.score;
     if (LN.level + 1 > LN.maxLevel) LN.maxLevel = LN.level + 1;
-    launchSave(); SFX.fanfare(); award(1, "Robot charged!");
+    launchSave(); SFX.fanfare(); lbSubmit("launch", LN.score); award(1, "Robot charged!");
     for (var k = 0; k < 40; k++) LN.parts.push({ x:L.target.x, y:L.target.base + L.hitR, vx:(Math.random()-0.5)*L.W*0.5, vy:Math.random()*L.W*0.45, life:1.3, c:["#facc15","#22c55e","#38bdf8","#f472b6"][k%4] });
     lHud(); setTimeout(function(){ if (LN.state === "won") lOverlay("win"); }, 700);
     return;
@@ -3460,7 +3482,7 @@ function esCheckDone(){
   var les = esLesson(); if (ES.done[les.id]) return;
   var ok = les.leds.every(function(L){ return (ES.toggles[L.pin] || 0) >= 4; });
   if (!ok) return;
-  ES.done[les.id] = true; esSave(); award(3, "ESP32 lesson complete!");
+  ES.done[les.id] = true; esSave(); lbSubmit("esp32", 1, les.id); award(3, "ESP32 lesson complete!");
   var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
   var chip = document.querySelector('[data-esl="'+ES.lesson+'"]'); if (chip && !chip.querySelector(".tick")) chip.insertAdjacentHTML("beforeend", ' <span class="tick">✔</span>');
 }
@@ -3541,6 +3563,17 @@ var BUILDS = [
       { t:"Try it with a real class on tablets", d:false },
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
+  { id:"monthly-leaderboard", title:"🏆 Monthly Leaderboard", where:"Games › 🏆 Monthly Leaderboard (also minimakers.me/learn/test.html#leaderboard) · dashboard class page", status:"Testing", started:"2026-12-26",
+    notes:"Top 5 per game each calendar month (Kampala time): Star collector, Robot Catch, Robot Coder, Rover Lander, Binary Bots, Robot Launch, Circuit Lab, ESP32 Lab. Filters: month, age group, My class / Everyone. Public board shows only children a parent switched on (✏️ › 🏆) or classes an admin allowed. Nicknames + avatars only. LED Designer left out (no score).",
+    checks:[
+      { t:"Database: monthly scores, opt-in / hide / class switches, score caps + rate limit", d:true },
+      { t:"Games report results (only for signed-in family or class children)", d:true },
+      { t:"Leaderboard page: month, age and class/everyone filters; your own place", d:true },
+      { t:"Parent opt-in tick in ✏️ Edit; admin 🙈 hide in Families; class board + public switch in dashboard", d:true },
+      { t:"Owner tests with real play this month", d:false },
+      { t:"Privacy Notice: mention the leaderboard before copying to live", d:false },
+      { t:"Copy to live (games hooks + page + family accounts block)", d:false }
     ] },
   { id:"change-avatars", title:"🎨 Change avatars", where:"Account › My family (✏️) · account menu › 🎨 · class welcome page · dashboard class page (🎨)", status:"Testing", started:"2026-12-26",
     notes:"Avatars can be changed after a child is added: parents edit a child (avatar, nickname, age group — progress kept), kids pick their own while playing (family and class logins), and teachers/admins change a class child's avatar in the dashboard. Every change shows in the Activity log.",
@@ -3687,7 +3720,7 @@ function renderBuilds(){
 if (IS_TEST) TABS.splice(2, 0, {id:"builds",label:"🧪 Builds"});
 
 /* ================= STEM GAMES HUB ================= */
-var GAMES_SUB = ["coder","game","lander","binary","launch","leds"]; // pages that live inside the Games tab
+var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board"]; // pages that live inside the Games tab
 var GAME_CARDS = [
   { group:"🎮 Play", items:[
     {id:"game",age:5,e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
@@ -3702,7 +3735,8 @@ var GAME_CARDS = [
 ];
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
-    + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>';
+    + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
+    + (IS_TEST ? '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p></div></button>' : '');
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
@@ -3722,6 +3756,82 @@ function renderGames(){
 var SB_URL = "https://dpkeejuafdxtlniixeke.supabase.co";
 var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
 // Browser storage keys that are saved to the cloud for the active child (never rename these)
+
+// ===== MONTHLY LEADERBOARD (test page). Database: lb_events + functions lb_submit / leaderboard (guide 9G) =====
+// Games call lbSubmit(game, score, item) when a round ends. Only signed-in family children and class children count.
+function lbSubmit(game, score, item){
+  try {
+    if (typeof IS_TEST === "undefined" || !IS_TEST) return;
+    if (typeof AC === "undefined" || !AC.sb || !AC.child || !(score > 0)) return;
+    var a = { p_game:game, p_score:Math.round(score), p_item:item || null };
+    if (AC.mode === "class") a.p_token = AC.token; else a.p_child = AC.child.id;
+    AC.sb.rpc("lb_submit", a).then(function(){}, function(){});
+  } catch(e){}
+}
+var LB_CATS = [
+  { id:"stars",    e:"⭐", t:"Star collector", u:"stars",    how:"Stars earned this month in any game or lesson" },
+  { id:"catch",    e:"🎮", t:"Robot Catch",    u:"points",   how:"Best single game this month" },
+  { id:"coder",    e:"🤖", t:"Robot Coder",    u:"solved",   how:"Different challenges solved this month" },
+  { id:"lander",   e:"🚀", t:"Rover Lander",   u:"points",   how:"Best run this month" },
+  { id:"binary",   e:"🔢", t:"Binary Bots",    u:"points",   how:"Best game this month" },
+  { id:"launch",   e:"🎯", t:"Robot Launch",   u:"points",   how:"Best run this month" },
+  { id:"circuits", e:"🔌", t:"Circuit Lab",    u:"missions", how:"Different missions completed this month" },
+  { id:"esp32",    e:"📶", t:"ESP32 Lab",      u:"lessons",  how:"ESP32 lessons completed this month" }
+];
+var LB = { scope:null, age:"all", month:null, data:null, loading:false, err:"" };
+function lbMonthLabel(d){ return d.toLocaleDateString([], { month:"long", year:"numeric" }); }
+function lbThisMonth(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); }
+async function lbLoad(){
+  if (!AC.sb){ LB.err = "The leaderboard needs an internet connection."; renderBoard(); return; }
+  LB.loading = true; LB.err = "";
+  var m = LB.month || lbThisMonth();
+  var a = { p_scope:LB.scope, p_age:LB.age, p_month: m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0") + "-15", p_top:5 };
+  if (AC.mode === "class") a.p_token = AC.token; else if (AC.child) a.p_child = AC.child.id;
+  var r = await AC.sb.rpc("leaderboard", a);
+  LB.loading = false;
+  if (r.error){ LB.err = r.error.message; LB.data = null; } else LB.data = r.data;
+  if (S.tab === "board") renderBoard();
+}
+function renderBoard(){
+  var m = LB.month || lbThisMonth(), isNow = +m === +lbThisMonth();
+  if (!LB.scope) LB.scope = AC.mode === "class" ? "class" : "public";
+  if (AC.mode !== "class" && LB.scope === "class") LB.scope = "public";
+  var who = AC.child ? (AC.child.avatar + " " + acEsc(AC.child.nickname)) : null;
+  var h = '<div class="page"><h2 class="page-title">🏆 Monthly Leaderboard</h2>'
+    + '<p class="page-sub">The Top 5 makers in every game this month. Scores start again on the 1st of every month — anyone can reach the top!</p>'
+    + '<div class="lb-bar"><button class="lb-nav" id="lb-prev" aria-label="Previous month">◀</button><b>' + lbMonthLabel(m) + '</b><button class="lb-nav" id="lb-next" aria-label="Next month"' + (isNow ? ' disabled' : '') + '>▶</button></div>';
+  if (AC.mode === "class") h += '<div class="lb-chips">' + [["class","🏫 My class"],["public","🌍 Everyone"]].map(function(x){ return '<button class="lb-chip' + (LB.scope === x[0] ? ' on' : '') + '" data-lbs="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  h += '<div class="lb-chips">' + [["all","All ages"]].concat(Object.keys(AGE_GROUPS).map(function(g){ return [g, AGE_GROUPS[g]]; })).map(function(x){ return '<button class="lb-chip' + (LB.age === x[0] ? ' on' : '') + '" data-lba="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  if (!AC.child) h += '<p class="lb-note">👋 To get on the board, <b>sign in</b> as a family (then a grown-up switches on 🏆 for you in My family) or <b>join your class</b>. Then just play!</p>';
+  else if (AC.mode !== "class" && !((AC.kids.filter(function(k){ return k.id === AC.child.id; })[0] || AC.child).lb_public)) h += '<p class="lb-note">' + who + ', your scores are being counted, but you\'re not shown on the Everyone board yet. A grown-up can switch it on: 👤 › My family › ✏️ › 🏆.</p>';
+  if (LB.err) h += '<p class="lb-note" style="background:#fee2e2;border-color:#fca5a5">' + acEsc(LB.err) + '</p>';
+  if (!LB.data){ h += '<p style="text-align:center;color:#888;margin:30px 0">' + (LB.loading || !LB.err ? 'Loading the leaderboard…' : '') + '</p></div>'; el("app").innerHTML = h; lbBind(); if (!LB.loading && !LB.err) lbLoad(); return; }
+  if (LB.data.class && LB.scope === "class") h += '<p style="text-align:center;font-weight:800;color:#123;margin:6px 0 0">🏫 ' + acEsc(LB.data.class) + '</p>';
+  h += '<div class="lb-grid">';
+  LB_CATS.forEach(function(c){
+    var g = (LB.data.games || {})[c.id] || { top:[], players:0 };
+    h += '<div class="lb-card"><div class="lb-head"><span class="lb-e">' + c.e + '</span><div><b>' + c.t + '</b><div class="lb-how">' + c.how + '</div></div></div>';
+    if (!g.top.length) h += '<p class="lb-empty">No scores yet' + (isNow ? ' — be the first! 🚀' : '.') + '</p>';
+    else h += '<ol class="lb-list">' + g.top.map(function(p){
+      var medal = p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : (p.rank + ".");
+      return '<li class="' + (p.me ? 'me' : '') + '"><span class="lb-r">' + medal + '</span><span class="lb-av">' + acEsc(p.avatar || "🤖") + '</span><span class="lb-n">' + acEsc(p.nickname) + (p.me ? ' <small>(you)</small>' : '') + '</span><span class="lb-s">' + Number(p.score).toLocaleString() + ' <small>' + c.u + '</small></span></li>';
+    }).join("") + '</ol>';
+    if (g.me && g.me.rank > 5) h += '<p class="lb-mine">You: <b>#' + g.me.rank + '</b> of ' + g.players + ' · ' + Number(g.me.score).toLocaleString() + ' ' + c.u + '</p>';
+    else if (!g.me && g.my_score) h += '<p class="lb-mine">Your score: ' + Number(g.my_score).toLocaleString() + ' ' + c.u + ' (not shown on this board)</p>';
+    else if (g.players > 5) h += '<p class="lb-mine" style="color:#888">' + g.players + ' players this month</p>';
+    h += '</div>';
+  });
+  h += '</div><p class="tiny-tip" style="text-align:center">Only nicknames and avatars are shown. Months follow Uganda time.</p></div>';
+  el("app").innerHTML = h; lbBind();
+}
+function lbBind(){
+  var pv = el("lb-prev"), nx = el("lb-next"), m = LB.month || lbThisMonth();
+  if (pv) pv.onclick = function(){ LB.month = new Date(m.getFullYear(), m.getMonth() - 1, 1); LB.data = null; renderBoard(); };
+  if (nx) nx.onclick = function(){ var n = new Date(m.getFullYear(), m.getMonth() + 1, 1); LB.month = +n >= +lbThisMonth() ? null : n; LB.data = null; renderBoard(); };
+  document.querySelectorAll("[data-lbs]").forEach(function(b){ b.onclick = function(){ LB.scope = b.getAttribute("data-lbs"); LB.data = null; renderBoard(); }; });
+  document.querySelectorAll("[data-lba]").forEach(function(b){ b.onclick = function(){ LB.age = b.getAttribute("data-lba"); LB.data = null; renderBoard(); }; });
+}
+
 var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
 var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
@@ -3844,7 +3954,7 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") acMenu
 
 async function acLoadKids(){
   if (!AC.user) return;
-  var r = await AC.sb.from("children").select("id,nickname,age_group,avatar,created_at").order("created_at");
+  var r = await AC.sb.from("children").select(IS_TEST ? "id,nickname,age_group,avatar,created_at,lb_public" : "id,nickname,age_group,avatar,created_at").order("created_at");
   if (r.error){ AC.err = "Couldn't load your children: " + r.error.message; }
   else {
     AC.kids = r.data; AC.kidsLoaded = true;
@@ -4087,7 +4197,7 @@ function renderAccount(){
     if (!AC.kidsLoaded) h += '<p class="ac-small">Loading…</p>';
     AC.kids.forEach(function(k){
       var on = AC.child && AC.child.id === k.id;
-      h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+'</span></div>'
+      h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+(k.lb_public?' · 🏆 on leaderboard':'')+'</span></div>'
         + (on ? '<span class="ac-now">✔ Playing now</span>' : '<button class="btn-primary ac-play" data-acuse="'+k.id+'">Play as '+acEsc(k.nickname)+'</button>')
         + '<button class="ac-del" data-acedit="'+k.id+'" title="Edit '+acEsc(k.nickname)+'">✏️</button>'
         + '<button class="ac-del" data-acdel="'+k.id+'" title="Remove '+acEsc(k.nickname)+'">🗑️</button></div>';
@@ -4097,6 +4207,7 @@ function renderAccount(){
           + '<label>Nickname<input id="ac-enick" maxlength="30" required value="'+acEsc(k.nickname)+'"></label>'
           + '<label>Age group<select id="ac-egroup">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'"'+(g===k.age_group?' selected':'')+'>'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
           + '<label>Avatar</label><div class="ac-avs">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===ea?'on':'')+'" data-aceav="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+          + '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:10px"><input type="checkbox" id="ac-elb"'+(k.lb_public?' checked':'')+' style="width:auto;margin-top:3px"> <span>🏆 Show '+acEsc(k.nickname)+' on the public <b>Monthly Leaderboard</b> (nickname and avatar only — no surname, school or photo)</span></label>'
           + '<p class="ac-small">Stars and progress are kept.</p>'
           + '<button class="btn-primary" type="submit">Save changes</button> <button class="btn-primary" type="button" id="ac-ecancel" style="background:#94a3b8">Cancel</button></form></div>';
       }
@@ -4121,7 +4232,9 @@ function renderAccount(){
   var ec = el("ac-ecancel"); if (ec) ec.onclick = function(){ AC.editKid = null; AC.editAv = null; renderAccount(); };
   var ef = el("ac-editform"); if (ef) ef.onsubmit = async function(e){
     e.preventDefault(); var id = AC.editKid, k = AC.kids.filter(function(x){ return x.id === id; })[0], nick = el("ac-enick").value.trim(); if (!k || !nick) return;
-    var r = await AC.sb.from("children").update({ nickname:nick, age_group:el("ac-egroup").value, avatar:AC.editAv || k.avatar }).eq("id", id).select("id").single();
+    var upd = { nickname:nick, age_group:el("ac-egroup").value, avatar:AC.editAv || k.avatar };
+    if (el("ac-elb")) upd.lb_public = el("ac-elb").checked;
+    var r = await AC.sb.from("children").update(upd).eq("id", id).select("id").single();
     if (r.error) return acStatus("", "Couldn't save: " + r.error.message);
     AC.editKid = null; AC.editAv = null; acStatus("✔ " + nick + "'s profile saved."); acLoadKids();
   };
@@ -4309,10 +4422,12 @@ function render(){
   else if (S.tab==="leds") renderLeds();
   else if (S.tab==="esp32") renderEsp32();
   else if (S.tab==="builds" && IS_TEST) renderBuilds();
+  else if (S.tab==="board" && IS_TEST) renderBoard();
 }
 load();
 if (location.hash === "#game") S.tab = "game";
 if (location.hash === "#games") S.tab = "games";
+if (location.hash === "#leaderboard" && IS_TEST) S.tab = "board";
 if (location.hash === "#account") S.tab = "account";
 if (location.hash === "#learn") S.tab = "learn";
 if (location.hash === "#lab") S.tab = "lab";
