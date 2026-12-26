@@ -78,7 +78,7 @@
   .palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .blk-btn { color: #fff; font-weight: 800; border-radius: 12px; padding: 10px 14px; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
   .blk-btn:active { transform: scale(.93); }
-  .b-fwd { background: #0d9488; } .b-turn { background: #0066cc; } .b-loop { background: #ff8c00; }
+  .b-fwd { background: #0d9488; } .b-turn { background: #0066cc; } .b-wait { background: #7c3aed; } .b-loop { background: #ff8c00; }
   .program { min-height: 84px; border-radius: 16px; background: #f9fafb; border: 2px dashed #d1d5db; padding: 8px; }
   .program .empty { color: #9ca3af; font-size: .82rem; font-weight: 500; padding: 8px; }
   .blk-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -505,8 +505,14 @@ var CHALLENGES = [
   { name:"Zigzag Master", hint:"Go around the walls to the star ⭐", grid:5, start:{x:0,y:4}, goal:{x:4,y:4},
     stars:[{x:4,y:4}], walls:[{x:1,y:4},{x:1,y:3},{x:3,y:2},{x:3,y:1},{x:2,y:0}] },
   { name:"Collect the Stars", hint:"Grab ALL the stars, then reach the flag 🏁", grid:5, start:{x:0,y:4}, goal:{x:4,y:0},
-    stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] }
+    stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] },
+  // Every block takes one tick; the patrol robot steps once per tick, up and down column 2. Moving straight across crashes on tick 2.
+  { name:"Robot Patrol", hint:"A patrol robot moves up and down the crossing. Every block takes one tick — use ⏳ Wait to let it pass, then cross to the star!", grid:5, start:{x:0,y:2,dir:1}, goal:{x:4,y:2},
+    stars:[{x:4,y:2}], patrol:[{x:2,y:0},{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:2,y:3},{x:2,y:2},{x:2,y:1}],
+    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:4,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:4,y:1},{x:0,y:3},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:0,y:4},{x:1,y:4},{x:3,y:4},{x:4,y:4}] }
 ];
+function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
+function patrolAt(ch, t){ return ch.patrol ? ch.patrol[t % ch.patrol.length] : null; }
 
 var TABS = [ {id:"learn",label:"📚 Learn"},{id:"games",label:"🎮 Games"},{id:"esp32",label:"📶 ESP32 Lab"} ];
 var TRACKS = [
@@ -708,12 +714,12 @@ function renderLearn(){
 }
 
 /* ================= CODER ================= */
-var BLOCKS = { fwd:{label:"Move ⬆️"}, left:{label:"Turn ↰"}, right:{label:"Turn ↱"}, loopStart:{label:"Repeat ×"}, loopEnd:{label:"End repeat"} };
+var BLOCKS = { fwd:{label:"Move ⬆️"}, left:{label:"Turn ↰"}, right:{label:"Turn ↱"}, wait:{label:"Wait ⏳"}, loopStart:{label:"Repeat ×"}, loopEnd:{label:"End repeat"} };
 var DIRS = [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
 
 function renderCoder(){
   var ch = CHALLENGES[S.challenge];
-  if (S.robot === null) S.robot = { x:ch.start.x, y:ch.start.y, dir:0 };
+  if (S.robot === null){ S.robot = chStart(ch); S.ptick = 0; }
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
     + '<p class="page-sub">Challenge '+(S.challenge+1)+': <b>'+ch.name+'</b> — '+ch.hint+'</p><div class="ch-pills">';
   CHALLENGES.forEach(function(c,i){ html += '<button class="pill'+(i===S.challenge?" active":"")+'" data-c="'+i+'">'+(i+1)+'. '+c.name+'</button>'; });
@@ -721,13 +727,14 @@ function renderCoder(){
     + '<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'
     + '<button class="blk-btn b-turn" data-add="left">↰ Turn left</button>'
     + '<button class="blk-btn b-turn" data-add="right">↱ Turn right</button>'
+    + '<button class="blk-btn b-wait" data-add="wait">⏳ Wait</button>'
     + '<button class="blk-btn b-loop" data-add="loopStart">🔁 Repeat</button>'
     + '<button class="blk-btn b-loop" data-add="loopEnd">⏹ End repeat</button></div>'
     + '<h3>📝 Your program:</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
   S.program.forEach(function(b,i){
     var t = BLOCKS[b.type];
-    var bg = b.type==="fwd" ? "#0d9488" : (b.type==="loopStart"||b.type==="loopEnd") ? (b.type==="loopEnd"?"#ffd9a0":"#ff8c00") : "#0066cc";
+    var bg = b.type==="wait" ? "#7c3aed" : b.type==="fwd" ? "#0d9488" : (b.type==="loopStart"||b.type==="loopEnd") ? (b.type==="loopEnd"?"#ffd9a0":"#ff8c00") : "#0066cc";
     html += '<div class="blk-row">';
     if (b.type === "loopStart") html += '<input type="number" min="1" max="5" value="'+b.count+'" class="blk-count" data-cnt="'+i+'">';
     html += '<div class="blk'+(b.type==="loopEnd"?" end":"")+'" style="background:'+bg+'">'
@@ -738,9 +745,9 @@ function renderCoder(){
     + '<button class="btn-clear" id="clear-btn">🗑️</button></div></div>'
     + '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', 52px)"></div>';
   if (S.coderMsg) html += '<div class="'+(S.coderMsg.ok?"msg-ok":"msg-no")+'">'+S.coderMsg.text+'</div>';
-  html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.</p></div></div></div>';
+  html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
-  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var i=+b.getAttribute("data-c"); S.challenge=i; var c=CHALLENGES[i]; S.robot={x:c.start.x,y:c.start.y,dir:0}; S.program=[]; S.collected=[]; S.coderMsg=null; render(); }; });
+  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var i=+b.getAttribute("data-c"); S.challenge=i; var c=CHALLENGES[i]; S.robot=chStart(c); S.ptick=0; S.crashAt=null; S.program=[]; S.collected=[]; S.coderMsg=null; render(); }; });
   app.querySelectorAll("[data-add]").forEach(function(b){
     b.onclick = function(){
       if (S.running) return;
@@ -753,7 +760,7 @@ function renderCoder(){
   app.querySelectorAll("[data-cnt]").forEach(function(inp){
     inp.onchange = function(){ var i=+inp.getAttribute("data-cnt"); S.program[i].count = Math.max(1, Math.min(5, +inp.value||1)); render(); };
   });
-  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.robot={x:ch.start.x,y:ch.start.y,dir:0}; S.collected=[]; S.coderMsg=null; render(); } };
+  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.robot=chStart(ch); S.ptick=0; S.crashAt=null; S.collected=[]; S.coderMsg=null; render(); } };
   el("run-btn").onclick = runProgram;
   drawGrid();
 }
@@ -769,6 +776,10 @@ function drawGrid(){
       var hasStar = starIdx>=0 && S.collected.indexOf(starIdx)<0;
       var isGoal = ch.goal.x===x && ch.goal.y===y;
       var isRobot = S.robot.x===x && S.robot.y===y;
+      var pp = patrolAt(ch, S.ptick || 0), isPatrol = pp && pp.x===x && pp.y===y;
+      if (ch.patrol && !isWall && ch.patrol.some(function(q){ return q.x===x && q.y===y; })) c.style.background = "#fef3c7";
+      if (S.crashAt && S.crashAt.x===x && S.crashAt.y===y && ch.patrol){ c.textContent = "💥"; c.style.background = "#fecaca"; g.appendChild(c); continue; }
+      if (isPatrol){ var pr = document.createElement("div"); pr.className = "robot"; pr.textContent = "🤖"; pr.title = "Patrol robot"; pr.style.filter = "hue-rotate(150deg) saturate(2.2)"; pr.style.position = "absolute"; c.style.position = "relative"; c.style.background = "#fecaca"; c.appendChild(pr); }
       if (isWall) c.textContent = "🧱";
       else if (hasStar) c.textContent = "⭐";
       else if (isGoal) c.textContent = "🏁";
@@ -788,12 +799,14 @@ async function runProgram(){
   if (S.running || S.program.length===0) return;
   var ch = CHALLENGES[S.challenge];
   S.running = true; S.coderMsg = null; S.collected = [];
-  S.robot = { x:ch.start.x, y:ch.start.y, dir:0 };
+  S.robot = chStart(ch); S.ptick = 0; S.crashAt = null;
   render();
   await sleep(350);
-  var state = S.robot, got = [];
+  var state = S.robot, got = [], crashed = false;
 
   async function runBlock(b){
+    if (crashed) return;
+    var before = { x:state.x, y:state.y }, pBefore = patrolAt(ch, S.ptick);
     if (b.type==="left") state = { x:state.x, y:state.y, dir:(state.dir+3)%4 };
     else if (b.type==="right") state = { x:state.x, y:state.y, dir:(state.dir+1)%4 };
     else if (b.type==="fwd"){
@@ -802,6 +815,13 @@ async function runProgram(){
         state = { x:nx, y:ny, dir:state.dir };
     }
     S.robot = state;
+    if (ch.patrol){
+      S.ptick++;
+      var pNow = patrolAt(ch, S.ptick);
+      var same = pNow.x===state.x && pNow.y===state.y;
+      var swapped = pBefore.x===state.x && pBefore.y===state.y && pNow.x===before.x && pNow.y===before.y;
+      if (same || swapped){ crashed = true; S.crashAt = { x:state.x, y:state.y }; drawGrid(); await sleep(420); return; }
+    }
     var hit = ch.stars.findIndex(function(s){ return s.x===state.x && s.y===state.y; });
     if (hit>=0 && got.indexOf(hit)<0){ got.push(hit); S.collected = got.slice(); }
     drawGrid();
@@ -829,7 +849,9 @@ async function runProgram(){
     i++;
   }
 
-  if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
+  if (crashed){
+    S.coderMsg = { ok:false, text:"💥 Bump! You crashed into the patrol robot. Watch where it goes, then add ⏳ Wait blocks so it passes before you cross." };
+  } else if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
@@ -3518,6 +3540,23 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"change-avatars", title:"🎨 Change avatars", where:"Account › My family (✏️) · account menu › 🎨 · class welcome page · dashboard class page (🎨)", status:"Testing", started:"2026-12-26",
+    notes:"Avatars can be changed after a child is added: parents edit a child (avatar, nickname, age group — progress kept), kids pick their own while playing (family and class logins), and teachers/admins change a class child's avatar in the dashboard. Every change shows in the Activity log.",
+    checks:[
+      { t:"Parent ✏️ Edit on each child card (avatar, nickname, age group)", d:true },
+      { t:"Kid picks own avatar: account menu + class welcome page (database checks the class login)", d:true },
+      { t:"Teacher/admin 🎨 on the dashboard class page", d:true },
+      { t:"Owner tries all three on a phone", d:false },
+      { t:"Copy to live (with family accounts block)", d:false }
+    ] },
+  { id:"robot-patrol", title:"⏳ Robot Coder: Wait block + Robot Patrol mission", where:"Games › Robot Coder › Challenge 4", status:"Testing", started:"2026-12-26",
+    notes:"New ⏳ Wait block. In Challenge 4 a red patrol robot walks up and down a crossing one square per block; driving straight across crashes, so kids must Wait for it to pass — but not too long, or it comes back. Teaches timing: every block takes one tick.",
+    checks:[
+      { t:"⏳ Wait block in the palette (works in every challenge)", d:true },
+      { t:"Robot Patrol mission: patrol robot, crash detection, 💥 and hint", d:true },
+      { t:"Owner/kids play-test (too easy? too hard?)", d:false },
+      { t:"When copied to live: add \"Robot Patrol\" to R_CODE in admin.html so progress reports count it", d:false }
+    ] },
   { id:"activity-log", title:"🕒 Activity log", where:"learn/admin.html › 🕒 Activity log (admins only)", link:"admin.html", status:"Testing", started:"2026-12-16",
     notes:"Permanent record of who changed what and when: enrollments, payments, classes, children, teachers, premium lessons, admins. Written by the database itself; nobody can edit or delete entries. Removed items keep a copy.",
     checks:[
@@ -3735,13 +3774,39 @@ async function acSignOut(){
   acMenuClose(); await acPush(); if (AC.sb) await AC.sb.auth.signOut();
   acClearLocal("👋 Signed out. This device is back to guest mode.");
 }
+// Avatar picker for the child who is playing (family child: saved by the parent's login; class child: by their class login)
+function acAvatarPicker(){
+  if (!AC.child || !AC.sb) return;
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;background:rgba(10,30,60,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+  box.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)">'
+    + '<div style="font-size:3rem" id="avp-now">'+acEsc(AC.child.avatar)+'</div><h3 style="margin:4px 0 12px;color:#123">Pick your avatar, '+acEsc(AC.child.nickname)+'!</h3>'
+    + '<div class="ac-avs" style="justify-content:center">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===AC.child.avatar?'on':'')+'" data-avp="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+    + '<p id="avp-err" style="color:#b91c1c;font-size:.8rem;min-height:1em;margin:10px 0 4px"></p>'
+    + '<button class="btn-primary" id="avp-close" style="border:none;cursor:pointer;background:#94a3b8">Close</button></div>';
+  document.body.appendChild(box);
+  box.onclick = function(e){ if (e.target === box) box.remove(); };
+  box.querySelector("#avp-close").onclick = function(){ box.remove(); };
+  box.querySelectorAll("[data-avp]").forEach(function(b){ b.onclick = async function(){
+    var a = b.getAttribute("data-avp"); if (a === AC.child.avatar){ box.remove(); return; }
+    box.querySelectorAll("[data-avp]").forEach(function(x){ x.disabled = true; });
+    var r = AC.mode === "class"
+      ? await AC.sb.rpc("class_set_avatar", { p_token: AC.token, p_avatar: a })
+      : await AC.sb.from("children").update({ avatar: a }).eq("id", AC.child.id).select("id").single();
+    if (r.error){ box.querySelector("#avp-err").textContent = "Couldn't save: " + r.error.message; box.querySelectorAll("[data-avp]").forEach(function(x){ x.disabled = false; }); return; }
+    AC.child.avatar = a; AC.kids.forEach(function(k){ if (k.id === AC.child.id) k.avatar = a; });
+    acSaveState(); acPill(); box.remove(); acToast(a + " Looking good, " + AC.child.nickname + "!");
+    if (S.tab === "account") renderAccount();
+  }; });
+}
+
 function acMenuRender(){
   var m = el("acct-menu"), h = "";
   if (!AC.sb){
     h = '<div class="mh"><b>Accounts are offline</b><span>Check your internet and refresh.</span></div>';
   } else if (AC.mode === "class" && AC.child){
     h = '<div class="mh"><b>'+acEsc(AC.child.avatar)+' '+acEsc(AC.child.nickname)+'</b><span>'+acEsc(AC.cls.name)+'</span></div>'
-      + '<button data-acm="kid">🏫 My class</button><button data-acm="switchkid">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button>'
+      + '<button data-acm="kid">🏫 My class</button><button data-acm="avatar">🎨 Change my avatar</button><button data-acm="switchkid">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button>'
       + '<div class="sep"></div><button data-acm="kidout" class="danger">🚪 Log out of class</button>';
   } else if (!AC.user){
     h = '<div class="mh"><b>Family account</b><span>Save stars on any device</span></div>'
@@ -3750,6 +3815,7 @@ function acMenuRender(){
   } else {
     h = '<div class="mh"><b>'+acEsc(acParentName())+'</b><span>'+acEsc(AC.user.email)+'</span>'
       + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
+      + (AC.child ? '<button data-acm="avatar">🎨 Change '+acEsc(AC.child.nickname)+'\'s avatar</button>' : '')
       + '<button data-acm="details">⚙️ Account details</button>'
       + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
       + (AC.isAdmin || AC.hasClasses ? '<button data-acm="dash">🛠️ Dashboard <span class="ac-small">· '+(AC.isAdmin ? 'admin' : 'my classes')+'</span></button>' : '')
@@ -3764,6 +3830,7 @@ function acMenuRender(){
     else if (a === "join") acStartJoin("");
     else if (a === "kid") acGo("kid");
     else if (a === "dash"){ acMenuClose(); location.href = "admin.html"; }
+    else if (a === "avatar"){ acMenuClose(); acAvatarPicker(); }
     else acGo(a);
   }; });
 }
@@ -4019,7 +4086,17 @@ function renderAccount(){
       var on = AC.child && AC.child.id === k.id;
       h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+'</span></div>'
         + (on ? '<span class="ac-now">✔ Playing now</span>' : '<button class="btn-primary ac-play" data-acuse="'+k.id+'">Play as '+acEsc(k.nickname)+'</button>')
+        + '<button class="ac-del" data-acedit="'+k.id+'" title="Edit '+acEsc(k.nickname)+'">✏️</button>'
         + '<button class="ac-del" data-acdel="'+k.id+'" title="Remove '+acEsc(k.nickname)+'">🗑️</button></div>';
+      if (AC.editKid === k.id){
+        var ea = AC.editAv || k.avatar;
+        h += '<div class="ac-card" style="margin:-4px 0 10px;border:2px solid #ffb466"><h3>✏️ Edit '+acEsc(k.nickname)+'</h3><form id="ac-editform">'
+          + '<label>Nickname<input id="ac-enick" maxlength="30" required value="'+acEsc(k.nickname)+'"></label>'
+          + '<label>Age group<select id="ac-egroup">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'"'+(g===k.age_group?' selected':'')+'>'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
+          + '<label>Avatar</label><div class="ac-avs">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===ea?'on':'')+'" data-aceav="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+          + '<p class="ac-small">Stars and progress are kept.</p>'
+          + '<button class="btn-primary" type="submit">Save changes</button> <button class="btn-primary" type="button" id="ac-ecancel" style="background:#94a3b8">Cancel</button></form></div>';
+      }
     });
     if (AC.kidsLoaded && !AC.kids.length) h += '<p class="ac-small">No children added yet — add your first MiniMaker below.</p>';
     h += '</div>';
@@ -4036,6 +4113,15 @@ function renderAccount(){
   document.querySelectorAll("[data-acv]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); AC.view = b.getAttribute("data-acv"); AC.msg = AC.err = ""; renderAccount(); }; });
   document.querySelectorAll("[data-acav]").forEach(function(b){ b.onclick = function(){ AC.avatar = b.getAttribute("data-acav"); document.querySelectorAll("[data-acav]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
   document.querySelectorAll("[data-acuse]").forEach(function(b){ b.onclick = function(){ acUseChild(b.getAttribute("data-acuse")); }; });
+  document.querySelectorAll("[data-acedit]").forEach(function(b){ b.onclick = function(){ var id = b.getAttribute("data-acedit"); AC.editKid = AC.editKid === id ? null : id; AC.editAv = null; renderAccount(); }; });
+  document.querySelectorAll("[data-aceav]").forEach(function(b){ b.onclick = function(){ AC.editAv = b.getAttribute("data-aceav"); document.querySelectorAll("[data-aceav]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
+  var ec = el("ac-ecancel"); if (ec) ec.onclick = function(){ AC.editKid = null; AC.editAv = null; renderAccount(); };
+  var ef = el("ac-editform"); if (ef) ef.onsubmit = async function(e){
+    e.preventDefault(); var id = AC.editKid, k = AC.kids.filter(function(x){ return x.id === id; })[0], nick = el("ac-enick").value.trim(); if (!k || !nick) return;
+    var r = await AC.sb.from("children").update({ nickname:nick, age_group:el("ac-egroup").value, avatar:AC.editAv || k.avatar }).eq("id", id).select("id").single();
+    if (r.error) return acStatus("", "Couldn't save: " + r.error.message);
+    AC.editKid = null; AC.editAv = null; acStatus("✔ " + nick + "'s profile saved."); acLoadKids();
+  };
   document.querySelectorAll("[data-acdel]").forEach(function(b){ b.onclick = async function(){
     var id = b.getAttribute("data-acdel"), k = AC.kids.filter(function(x){ return x.id === id; })[0];
     if (!confirm("Remove " + k.nickname + "? Their stars and saved progress will be deleted for good.")) return;
@@ -4150,11 +4236,12 @@ function acRenderJoin(){
   if (AC.mode === "class"){
     h += '<h2 class="page-title">'+acEsc(AC.child.avatar)+' Hi '+acEsc(AC.child.nickname)+'!</h2><p class="page-sub">You\'re logged in to <b>'+acEsc(AC.cls.name)+'</b>. Your stars and progress save automatically.</p>'
       + '<div class="ac-sync" id="ac-sync"></div>'
-      + '<div class="ac-card"><button class="btn-primary" data-jgo="play">🎮 Let\'s play!</button><button class="btn-primary" style="background:#123a6b" data-jgo="switch">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button><button class="btn-primary" style="background:#e2e8f0;color:#334155" data-jgo="logout">🚪 Log out of class</button></div></div>';
+      + '<div class="ac-card"><button class="btn-primary" data-jgo="play">🎮 Let\'s play!</button><button class="btn-primary" style="background:#7c3aed" data-jgo="avatar">🎨 Change my avatar</button><button class="btn-primary" style="background:#123a6b" data-jgo="switch">🔄 Not '+acEsc(AC.child.nickname)+'? Switch</button><button class="btn-primary" style="background:#e2e8f0;color:#334155" data-jgo="logout">🚪 Log out of class</button></div></div>';
     el("app").innerHTML = h; acSyncLine();
     document.querySelectorAll("[data-jgo]").forEach(function(b){ b.onclick = function(){
       var a = b.getAttribute("data-jgo");
       if (a === "play"){ S.tab = "home"; render(); }
+      else if (a === "avatar") acAvatarPicker();
       else if (a === "switch"){ var c = AC.cls.code; acClassLogoutThen(c); }
       else acClassLogout();
     }; });

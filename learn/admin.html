@@ -441,11 +441,11 @@ async function classPage(m){
   D.roster.forEach(function(k){
     var s = report(k.progress), en = (D.enr[k.child_id] || []).map(function(e){ return '<span class="pill g">'+TRACK[e.track]+' · '+fdate(e.ends_at)+'</span>'; }).join(" ");
     h += '<tr><td><button class="kidlink" data-kid="'+k.child_id+'">'+esc(k.avatar)+' '+esc(k.nickname)+'</button></td><td class="pin">'+esc(k.pin || "—")+'</td><td>'+s.stars+'</td><td>'+s.qok+'/'+s.qn+'</td><td>'+s.nCode+'/'+R_CODE.length+'</td><td>'+s.nCirc+'/'+R_CIRC.length+'</td><td>'+s.exps+'/'+R_EXP.length+'</td><td style="min-width:90px"><div class="pbar"><i style="width:'+s.pct+'%"></i></div><span class="small">'+s.pct+'%</span></td><td>'+(en || '<span class="small">—</span>')+'</td><td class="small">'+ago(k.last_active)+'</td>'
-      + '<td style="white-space:nowrap"><button class="btn light" title="New picture password" data-pin="'+k.child_id+'">🔑</button> <button class="btn red" title="Remove" data-rm="'+k.child_id+'">🗑️</button></td></tr>';
+      + '<td style="white-space:nowrap"><button class="btn light" title="Change avatar" data-avc="'+k.child_id+'">🎨</button> <button class="btn light" title="New picture password" data-pin="'+k.child_id+'">🔑</button> <button class="btn red" title="Remove" data-rm="'+k.child_id+'">🗑️</button></td></tr>';
   });
   h += '</table></div><div class="card"><h2 style="margin-top:0">➕ Add children</h2><form id="af"><label>Names <span class="small">(first name or nickname only — one per line)</span><textarea class="in" id="names" required placeholder="Akello&#10;Brian&#10;Zuri"></textarea></label>'
     + '<label>Age group<select class="in" id="kage" style="max-width:280px">'+Object.keys(AGE).map(function(g){ return '<option value="'+g+'"'+(g === c.age_group ? ' selected' : '')+'>'+AGE[g]+'</option>'; }).join("")+'</select></label>'
-    + '<button class="btn" type="submit" style="margin-top:12px">Add children</button></form><p class="small" style="margin-top:8px">Each child gets an avatar and a 2-picture secret password automatically. 🔑 gives a child a new one (and logs them out everywhere).</p></div>';
+    + '<button class="btn" type="submit" style="margin-top:12px">Add children</button></form><p class="small" style="margin-top:8px">Each child gets an avatar and a 2-picture secret password automatically. 🎨 changes the avatar (children can also change their own). 🔑 gives a child a new picture password (and logs them out everywhere).</p></div>';
   m.innerHTML = h;
   $("back").onclick = function(){ D.view = "classes"; D.msg = D.err = ""; draw(); };
   $("print").onclick = printCards;
@@ -462,6 +462,22 @@ async function classPage(m){
     else { D.msg = "✔ Added " + added + " child" + (added === 1 ? "" : "ren") + "."; D.err = ""; }
     classPage(m);
   };
+  document.querySelectorAll("[data-avc]").forEach(function(b){ b.onclick = function(){
+    var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-avc"); })[0];
+    var box = document.createElement("div");
+    box.style.cssText = "position:fixed;inset:0;background:rgba(10,30,60,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px";
+    box.innerHTML = '<div class="card" style="max-width:340px;width:100%;text-align:center;margin:0"><h2 style="margin-top:0">'+esc(k.avatar)+' '+esc(k.nickname)+'</h2><p class="small">Pick a new avatar</p><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">'
+      + AVATARS.map(function(a){ return '<button class="btn light" style="font-size:1.4rem;padding:6px 10px'+(a === k.avatar ? ';outline:3px solid #ff8c00' : '')+'" data-pav="'+a+'">'+a+'</button>'; }).join("")
+      + '</div><button class="btn light" data-pav="">Cancel</button></div>';
+    document.body.appendChild(box);
+    box.onclick = function(e){ if (e.target === box) box.remove(); };
+    box.querySelectorAll("[data-pav]").forEach(function(x){ x.onclick = async function(){
+      var a = x.getAttribute("data-pav"); box.remove(); if (!a || a === k.avatar) return;
+      var r = await sb.rpc("class_set_child_avatar", { p_class:c.id, p_child:k.child_id, p_avatar:a });
+      if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ " + k.nickname + "'s avatar is now " + a + "."; D.err = ""; }
+      classPage(m);
+    }; });
+  }; });
   document.querySelectorAll("[data-pin]").forEach(function(b){ b.onclick = async function(){
     var k = D.roster.filter(function(x){ return x.child_id === b.getAttribute("data-pin"); })[0];
     if (!confirm("Give " + k.nickname + " a new picture password? The old one stops working.")) return;

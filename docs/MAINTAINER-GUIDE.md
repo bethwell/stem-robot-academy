@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 25 December 2026"
+date: "Last updated: 26 December 2026"
 ---
 
 # 1. Read this first
@@ -291,7 +291,7 @@ To move a game between groups, cut its line from one group's `items` and paste i
 
 | Game (page id) | Code block | Easy things to change | Saved as |
 |---|---|---|---|
-| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start`, `goal`, `stars`, `walls`); `BLOCKS` (block labels) | stars in `miniMakersAcademy` |
+| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start` (optional `dir`: 0 up, 1 right, 2 down, 3 left), `goal`, `stars`, `walls`, optional `patrol` — a list of squares a patrol robot walks through, one square per block run; touching or swapping places with it = crash); `BLOCKS` (block labels: Move, Turn left/right, **⏳ Wait** — does nothing for one tick, Repeat). *Test page:* Challenge 4 "Robot Patrol" uses `patrol` + Wait | stars in `miniMakersAcademy` |
 | Robot Catch (`game`) | GAME (v2…) | Speeds and scoring inside the block; all art is drawn by code, sounds in `SFX` | best score in `miniMakersAcademy` |
 | LED Designer (`leds`) | micro:bit LED DESIGNER | `STAMPS` (ready-made pictures). Help page: `learn/led-designer-guide.html` | `miniMakersLeds` |
 | Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
@@ -439,7 +439,8 @@ Code block "ACCOUNTS" in both `learn/index.html` and `learn/test.html` (keep the
 - **Account icon** in the header (`id="acct-pill"`): a round avatar (👤, or the active child's emoji) plus a name on wider screens. It opens a **drop-down menu** (`acMenuRender`): signed out → Sign in / Create account; signed in → the parent's name and email, who is playing, **⚙️ Account details**, **👨‍👩‍👧 My family** (switch child) and **🚪 Sign out**. The menu closes on a tap outside it or the Esc key, and opens towards whichever side of the screen has room.
 - **Account details** (`AC.view = "details"`): change the parent's name (saved to the login and the `profiles` table), see the email and "member since", change password (asked twice), link to the Privacy Notice, and an "Email us a deletion request" link that opens an email to minimakersug@gmail.com.
 - **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name, the password twice (they must match; a "Show passwords" tick-box reveals them) and a tick-box "I am a parent or guardian, aged 18 or over, and I agree to the Privacy Notice (including storage outside Uganda)" — this is the parent consent the law requires for children's data. Supabase emails a confirmation link.
-- **Signed in (My family):** list of children with **Play as …**, 🗑️ remove, and an **Add a child** form (nickname, age group, avatar). Sign out is in the account menu and on the Account details page.
+- **Signed in (My family):** list of children with **Play as …**, *(test page)* ✏️ **edit** (avatar, nickname, age group — progress kept), 🗑️ remove, and an **Add a child** form (nickname, age group, avatar). Sign out is in the account menu and on the Account details page.
+- *(Test page)* **Change avatar while playing:** account menu › 🎨 (and a button on the class welcome page) opens `acAvatarPicker`. A family child is saved with the parent's login; a class child through `class_set_avatar` (checks the class login token). Only the 12 avatars in `AVATARS` are accepted (database function `avatar_ok` — if you add an avatar, add it there too).
 - **Syncing** (`acPush`): every 20 seconds, and when the page is hidden or closed, any changed `SYNC_KEYS` values are uploaded for the active child.
 - **Play as** (`acUseChild`): saves the current child, downloads the chosen child's progress into the browser, then reloads the page so every game picks it up. The **first** time a child with no cloud data is chosen on a device that already has guest progress, that guest progress is kept and saved to the child.
 - **Sign out** saves, then clears the synced keys so the next person on the device starts fresh as a guest.
@@ -551,8 +552,8 @@ Teachers get their accounts from an admin (9D.2).
 | `children` (new columns) | `pin` (the 2 emoji), `pin_fails`, `pin_locked_until`; `parent_id` is empty for class-only children |
 | `child_tokens` | hashed login tokens for class children (no direct access) |
 | `admin_create_class`, `admin_set_class_teacher`, `enroll_class` | admin only |
-| `class_add_child`, `class_remove_child`, `class_reset_pin`, `class_roster` | the class's teacher or an admin |
-| `class_lookup`, `class_login`, `class_logout`, `class_progress_get/put`, `class_enrollments`, `class_premium_lessons` | used by the child's device (work without an account; protected by the class code, picture password and token) |
+| `class_add_child`, `class_remove_child`, `class_reset_pin`, `class_roster`, `class_set_child_avatar` (🎨 in the dashboard) | the class's teacher or an admin |
+| `class_lookup`, `class_login`, `class_logout`, `class_progress_get/put`, `class_enrollments`, `class_premium_lessons`, `class_set_avatar` | used by the child's device (work without an account; protected by the class code, picture password and token) |
 
 Migrations: `classes_and_class_logins`, `fix_class_login_lockout`. Access rules were tested with pretend admin, teacher, other teacher, parent and signed-out users (28 checks).
 
@@ -654,12 +655,12 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 | Enrollments | added, dates changed, removed | "Removed tendo's sumo enrollment (was until 16 Dec 2027)" |
 | Payments | started, and each status change (processing / successful / failed / cancelled); unmatched payments | "Payment successful: UGX 1000 for tendo · mega (sandbox)" |
 | Classes | created, teacher changed, details changed, deleted; child added to / removed from a class | "Class "P5 Blue" at Test School created (code AB1-CD2)" |
-| Children | added, removed, details changed, picture password reset | "Picture password reset for Zawadi" |
+| Children | added, removed, avatar / nickname / age group changed (says what changed), picture password reset | "Zawadi: avatar 🦁 → 🚀" |
 | Teachers | account created, temporary password issued, removed | "Temporary password issued for teacher@school.ug" |
 | Premium lessons | added, edited, removed (the old lesson text is kept) | "Premium lesson mega-3-1 (mega, level 3) edited" |
 | Admins | added, removed | |
 
-**Who:** the email of the signed-in person who made the change. Automatic changes show **Nylon Pay (automatic)** (payment results and the enrollments they create), **someone@email (Pay button)** for a payment a parent started, or **System** (e.g. a class losing its teacher when that teacher is removed).
+**Who:** the email of the signed-in person who made the change; a class child who changes their own avatar shows as e.g. **Zawadi (class login)**. Automatic changes show **Nylon Pay (automatic)** (payment results and the enrollments they create), **someone@email (Pay button)** for a payment a parent started, or **System** (e.g. a class losing its teacher when that teacher is removed).
 
 **Not recorded (on purpose):** game/lesson progress (too frequent), wrong picture-password attempts, and passwords or picture passwords (never stored in the log).
 
@@ -741,6 +742,8 @@ Add one line per change, newest first: date — what changed — where.
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-26 | *(test page)* Robot Coder: ⏳ Wait block and Challenge 4 "Robot Patrol" (patrol robot, crash detection) (section 6 games table) | `learn/test.html` |
 | 2026-12-25 | Quest mode added to the pending builds tracker (status Idea) and written up in the ideas document (5.9); nothing built yet | `learn/test.html` (tracker), `docs/ideas/FEATURE-IDEAS.md` |
 | 2026-12-17 | Learner progress reports: Play & Learn now records lesson-quiz results and coding challenges solved; dashboard gets per-child progress pages, class summary, extra class columns and CSV report download (6.7, 9D.1) | `learn/index.html`, `learn/test.html`, `learn/admin.html` |
 | 2026-12-16 | Nylon Pay KYC Level 1 approved; staying on sandbox for now (9E) | — |

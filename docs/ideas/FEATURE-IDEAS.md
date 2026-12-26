@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 25 December 2026"
+date: "Started: 15 December 2026 · Last updated: 26 December 2026"
 ---
 
 # 1. How to use this document
@@ -253,6 +253,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-26 | Change avatars (parents, kids, teachers) and Robot Coder Wait block + "Robot Patrol" mission (patrolling robot chosen over traffic light, sliding door and charging pad) — built on the test page | 🧪 In the tracker |
 | 2026-12-25 | Quest mode in Play & Learn (5.9): story missions that link the existing labs and games; first quest suggested: "Rescue on Mars" | 🧪 In the tracker |
 | 2026-12-17 | Learner progress reports in the dashboard (per-child page, class summary, CSV) — groundwork for 3.3 | ✅ Built |
 | 2026-12-16 | Nylon Pay KYC approved; staying on sandbox until the owner chooses a price and goes live | 🧪 In the tracker |
