@@ -148,7 +148,7 @@ function draw(){
     $("so").onclick = signOut; return;
   }
   var nav = D.isAdmin
-    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["activity","🕒 Activity log"]]
+    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["review","⚠️ Check scores"],["activity","🕒 Activity log"]]
     : [["classes","🏫 My classes"]];
   var cur = D.view === "class" ? "classes" : D.view === "child" ? (D.child && D.child.from === "class" ? "classes" : "families") : D.view;
   r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
@@ -165,6 +165,7 @@ function draw(){
   else if (D.view === "teachers") teachers(m);
   else if (D.view === "lessons") lessons(m);
   else if (D.view === "activity" && D.isAdmin) activity(m);
+  else if (D.view === "review" && D.isAdmin) review(m);
 }
 async function signOut(){ await sb.auth.signOut(); D.data = D.teachers = D.cls = D.roster = null; D.view = "overview"; draw(); }
 
@@ -663,6 +664,51 @@ async function classBoard(c){
       return '<div style="display:flex;gap:6px;margin-top:4px"><span>'+(p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : "🥉")+'</span><span style="flex:1">'+esc(p.avatar)+' '+esc(p.nickname)+'</span><b>'+p.score+'</b> <span class="small">'+n[2]+'</span></div>';
     }).join("") + '</div>';
   }).join("") + '</div>';
+}
+
+/* ---------- leaderboard score review (admins) ---------- */
+var REV = { month:0, flagged:true };
+var REV_FLAGS = { cap:["🔝","hit the game's maximum score"], outlier:["📈","at least double the next best"], burst:["⚡","100+ results in one hour"], stars:["⭐","150+ stars in one day"] };
+function revMonth(off){ var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth() - off, 15); return d; }
+async function review(m){
+  m.innerHTML = '<h1>⚠️ Check scores</h1><p class="small">Loading…</p>';
+  var d = revMonth(REV.month), iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-15";
+  var r = await sb.rpc("admin_lb_review", { p_month: iso });
+  if (r.error){ m.innerHTML = '<h1>⚠️ Check scores</h1><div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  var rows = (r.data && r.data.rows) || [], flagged = rows.filter(function(x){ return x.flags.length; });
+  var list = REV.flagged ? flagged : rows;
+  var h = '<h1>⚠️ Check scores</h1><p class="sub">Monthly Leaderboard results that look unusual. A flag doesn\'t mean cheating — a great player can trigger one too — it just asks for a look. Removing scores takes them off every board for that month (a copy is kept in the Activity log).</p><div id="msg">'+msgHtml()+'</div>'
+    + '<div class="row" style="margin-bottom:10px"><select class="in" id="revm" style="width:auto">' + [0,1,2,3,4,5].map(function(o){ return '<option value="'+o+'"'+(o === REV.month ? ' selected' : '')+'>'+revMonth(o).toLocaleDateString([], { month:"long", year:"numeric" })+'</option>'; }).join("") + '</select>'
+    + '<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="revf"'+(REV.flagged ? ' checked' : '')+'> Only flagged ('+flagged.length+')</label></div>'
+    + '<p class="small">' + Object.keys(REV_FLAGS).map(function(k){ return REV_FLAGS[k][0]+' '+REV_FLAGS[k][1]; }).join(" · ") + '</p>';
+  if (!list.length) h += '<div class="card"><p style="margin:0">'+(REV.flagged ? '✅ Nothing flagged this month.' : 'No leaderboard results this month.')+'</p></div>';
+  else {
+    h += '<div class="tw"><table><tr><th>Game</th><th>#</th><th>Child</th><th>Family / class</th><th>Score</th><th>Results</th><th>Flags</th><th></th></tr>'
+      + list.map(function(x, i){
+          var n = LB_NAMES[x.game] || ["•", x.game, ""];
+          return '<tr><td style="white-space:nowrap">'+n[0]+' '+esc(n[1])+'</td><td>'+x.rank+' <span class="small">/ '+x.players+'</span></td><td style="white-space:nowrap">'+esc(x.avatar)+' '+esc(x.nickname)+(x.lb_hidden ? ' <span class="pill">🙈 hidden</span>' : '')+'</td><td class="small">'+esc(x.who || "—")+'</td>'
+            + '<td><b>'+x.score+'</b> <span class="small">'+n[2]+'</span>'+(x.best !== x.score ? '<div class="small">best single: '+x.best+'</div>' : '')+'</td><td>'+x.results+'</td>'
+            + '<td>'+(x.flags.length ? x.flags.map(function(f){ return '<span class="pill" title="'+esc((REV_FLAGS[f] || ["",f])[1])+'">'+(REV_FLAGS[f] || ["⚠️"])[0]+' '+esc(f)+'</span>'; }).join(" ") : '<span class="small">—</span>')+'</td>'
+            + '<td style="white-space:nowrap"><button class="btn light" style="padding:4px 10px;font-size:.76rem" data-revdel="'+i+'">🗑️ Remove scores</button> <button class="btn light" style="padding:4px 10px;font-size:.76rem" data-revhide="'+i+'">'+(x.lb_hidden ? '🏆 Un-hide' : '🙈 Hide child')+'</button></td></tr>';
+        }).join("") + '</table></div>';
+  }
+  m.innerHTML = h;
+  $("revm").onchange = function(){ REV.month = +this.value; D.msg = D.err = ""; review(m); };
+  $("revf").onchange = function(){ REV.flagged = this.checked; review(m); };
+  document.querySelectorAll("[data-revdel]").forEach(function(b){ b.onclick = async function(){
+    var x = list[+b.getAttribute("data-revdel")], n = LB_NAMES[x.game] || ["", x.game];
+    var why = prompt("Remove ALL of " + x.nickname + "'s " + n[1] + " scores for " + revMonth(REV.month).toLocaleDateString([], { month:"long", year:"numeric" }) + " (" + x.results + " results)?\n\nOptional reason (saved in the Activity log):", "");
+    if (why === null) return;
+    var r = await sb.rpc("admin_lb_remove", { p_child:x.child_id, p_game:x.game, p_month:iso, p_reason:why });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ Removed " + r.data + " " + n[1] + " results for " + x.nickname + "."; D.err = ""; }
+    review(m);
+  }; });
+  document.querySelectorAll("[data-revhide]").forEach(function(b){ b.onclick = async function(){
+    var x = list[+b.getAttribute("data-revhide")];
+    var r = await sb.rpc("admin_set_lb", { p_child:x.child_id, p_hidden:!x.lb_hidden });
+    if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ " + x.nickname + (x.lb_hidden ? " can appear on leaderboards again." : " is hidden from all leaderboards."); D.err = ""; }
+    review(m);
+  }; });
 }
 
 init();

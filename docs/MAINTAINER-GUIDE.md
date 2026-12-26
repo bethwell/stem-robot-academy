@@ -569,7 +569,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 | Signed in as | Sidebar |
 |---|---|
-| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons · 🕒 Activity log |
+| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons · ⚠️ Check scores · 🕒 Activity log |
 | **Teacher** | 🏫 My classes only (their own classes) |
 | Anyone else | "No access" |
 
@@ -659,6 +659,7 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 | Teachers | account created, temporary password issued, removed | "Temporary password issued for teacher@school.ug" |
 | Premium lessons | added, edited, removed (the old lesson text is kept) | "Premium lesson mega-3-1 (mega, level 3) edited" |
 | Admins | added, removed | |
+| Leaderboard | an admin removed a child's scores (with a copy of every removed result); children/classes switched on or off the public board, children hidden | "Removed tendo's Robot Catch leaderboard scores for December 2026 (1 results, best 5000)" |
 
 **Who:** the email of the signed-in person who made the change; a class child who changes their own avatar shows as e.g. **Zawadi (class login)**. Automatic changes show **Nylon Pay (automatic)** (payment results and the enrollments they create), **someone@email (Pay button)** for a payment a parent started, or **System** (e.g. a class losing its teacher when that teacher is removed).
 
@@ -707,7 +708,25 @@ LED Designer is not included (it's a drawing tool with no score). Ties: whoever 
 - Database: table `lb_events` (no direct access), columns `children.lb_public`, `children.lb_hidden`, `classes.lb_public`. Functions: `lb_submit` (checks the parent's login or the class login token; caps each score with `lb_cap`; at most 300 results per child per hour), `leaderboard` (builds the board), `admin_set_lb` (admins: hide child / class on public board). Parents can't change `lb_hidden` (trigger `guard_lb_hidden`). Migrations: `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`.
 - Monthly score = for each child and game, the sum over items of the best score per item this month (arcade games have no item → best round; Coder/labs → one point per different challenge/mission; stars → each award is its own item → total).
 - **Adding a new game:** give it an id, add a cap in `lb_cap`, call `lbSubmit("id", score)` at the end of a round, and add it to `LB_CATS` (test page) and `LB_NAMES` (dashboard).
-- **Honest limit:** scores are sent by the child's device, so a determined child with developer tools could send a fake score (up to the cap). If a score looks wrong, hide the child.
+- **Honest limit:** scores are sent by the child's device, so a determined child with developer tools could send a fake score (up to the cap). Use **⚠️ Check scores** (9G.4) to find and remove them. Stronger protections (replaying Robot Coder solutions, timed game tickets) are in the ideas doc (4.6).
+
+## 9G.4 ⚠️ Check scores (dashboard, admins)
+
+Dashboard › **⚠️ Check scores** lists this month's leaderboard results that look unusual (tick off **Only flagged** to see every game's Top 10). Choose an earlier month from the drop-down.
+
+| Flag | Meaning |
+|---|---|
+| 🔝 cap | one result hit the game's maximum score |
+| 📈 outlier | #1 with at least double the #2 score (game has 3+ players) |
+| ⚡ burst | 100+ results from one child in one game within an hour |
+| ⭐ stars | 150+ stars in one day |
+
+A flag is a reason to look, not proof — a really good player can trigger one. Buttons on each row:
+
+- **🗑️ Remove scores** — deletes that child's results for that game in that month (asks for an optional reason). The board updates straight away. The Activity log keeps a copy of every removed result, so it can be checked later.
+- **🙈 Hide child / 🏆 Un-hide** — the same switch as in Families: hides the child from every board (their results are kept).
+
+Database: functions `admin_lb_review` (builds the list; thresholds are written at the top of it — change them there) and `admin_lb_remove`. Migrations `leaderboard_review`, `leaderboard_review_labels`.
 
 # 10. Other pages
 
@@ -779,6 +798,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-26 | *(test page)* ⚠️ Check scores in the dashboard: flags unusual leaderboard results; admins remove a child's scores for a month (logged with a copy) (section 9G.4) | migrations `leaderboard_review`, `leaderboard_review_labels`; `learn/admin.html` |
 | 2026-12-26 | *(test page)* 🏆 Monthly Leaderboard: Top 5 per game per month, age and class filters, parent opt-in, admin hide, class board + public switch in the dashboard (section 9G) | migrations `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`; `learn/test.html`, `learn/admin.html` |
 | 2026-12-26 | *(test page)* Robot Patrol made harder after testing: turns before and after the crossing (section 6 games table) | `learn/test.html` |
 | 2026-12-26 | *(test page)* Robot Coder: ⏳ Wait block and Challenge 4 "Robot Patrol" (patrol robot, crash detection) (section 6 games table) | `learn/test.html` |

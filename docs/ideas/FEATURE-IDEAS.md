@@ -140,6 +140,14 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 - **Needs:** link codes, consent step, merge logic.
 - **Effort:** M.
 
+## 4.6 Stronger protection against fake leaderboard scores — 💡 Idea
+
+- **Why:** the Monthly Leaderboard (4.4) trusts the score the child's device sends. ⚠️ Check scores in the dashboard catches and removes fakes, but doesn't stop them being sent.
+- **1. Replay Robot Coder solutions:** the page sends the program the child built; the database re-runs it on the same grid (moves, turns, walls, repeats, patrol robot) and only counts it if the robot really reaches the star. Makes faking Robot Coder impossible. Needs the challenge maps kept in the database too, with a check that warns if the page and database copies differ. **Effort:** M.
+- **2. Timed game tickets for Robot Catch, Rover Lander, Binary Bots, Robot Launch:** the page asks for a ticket when a round starts (the database notes the time); the score is accepted once per ticket and only if it's possible in the time played (e.g. no more than about 2 Robot Catch points a second). Start the limits generous and send borderline scores to ⚠️ Check scores rather than rejecting them; tighten after a month of real scores. **Effort:** S–M.
+- **Not worth doing:** hiding a secret signing code in the page — anyone can read the page's code.
+- **When:** once children are really using the leaderboard and fakes show up in ⚠️ Check scores.
+
 # 5. Other platform ideas
 
 ## 5.1 Automatic mobile money payments — 🧪 In the tracker
@@ -254,6 +262,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-26 | Fake-score protection: ⚠️ Check scores built (dashboard); Robot Coder replay and timed game tickets saved as 4.6 for later | 💡 Idea (4.6) |
 | 2026-12-26 | Monthly Leaderboard built on the test page (one board per game, class + opt-in public, age filter, Top 5) — covers most of 4.4 | 🧪 In the tracker |
 | 2026-12-26 | Change avatars (parents, kids, teachers) and Robot Coder Wait block + "Robot Patrol" mission (patrolling robot chosen over traffic light, sliding door and charging pad) — built on the test page | 🧪 In the tracker |
 | 2026-12-25 | Quest mode in Play & Learn (5.9): story missions that link the existing labs and games; first quest suggested: "Rescue on Mars" | 🧪 In the tracker |
