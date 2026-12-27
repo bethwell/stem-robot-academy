@@ -683,7 +683,7 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 
 ## 9G.1 What it shows
 
-The **Top 5** in each category for one calendar month (Uganda time). Scores start again on the 1st, so new children can reach the top. Filters: ◀ ▶ month, **age group** (All / Mini / Mega / Sumo), and for class children **🏫 My class / 🌍 Everyone** (class children start on My class). The child who is playing is highlighted, and if they're not in the Top 5 they see "You: #12 of 30".
+The **Top 5** in each category for one calendar month (Uganda time), **one category at a time**: tap a game button at the top (each shows how many players it has). The board is a navy card with a **podium** for the top 3 (👑 on #1, the bigger circle in the middle) and ranked bars with orange scores below; empty podium places show “?”. Styles: CSS classes starting `lbx-`. Scores start again on the 1st, so new children can reach the top. Filters: ◀ ▶ month, **age group** (All / Mini / Mega / Sumo), and for class children **🏫 My class / 🌍 Everyone** (class children start on My class). The child who is playing is highlighted, and if they're not in the Top 5 they see "You: #12 of 30".
 
 | Category | Monthly score |
 |---|---|
@@ -802,6 +802,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-28 | *(test page)* Monthly Leaderboard redesigned to the owner's design: one game at a time, podium with crown + ranked bars, MiniMakers navy/orange (section 9G.1) | `learn/test.html` |
 | 2026-12-28 | *(test page)* New game ⚙️ Chain Reaction Lab: physics puzzles with ramps, dominoes, levers, bouncy pads and fans (6 levels + Sandbox, 💡 hints); new progress key `miniMakersMachines`; Monthly Leaderboard category `machines` (sections 6, 9G) | `learn/test.html`, `learn/admin.html`, migration `leaderboard_machines` |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |

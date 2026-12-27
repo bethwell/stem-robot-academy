@@ -551,6 +551,42 @@
   .cr-tip { margin:8px 0 0; } .cr-rotate-tip { display:none; } @media (max-width:560px) and (orientation:portrait){ .cr-rotate-tip { display:inline; } }
   .cr-ctrl { display:flex; gap:8px; margin-top:10px; }
   .cr-ctrl .btn-run { flex:1; }
+
+  /* Leaderboard — podium style in MiniMakers colours */
+  .lbx-cats { display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; margin:10px 0 4px; scrollbar-width:thin; }
+  .lbx-cat { flex:0 0 auto; border:2px solid #dbe4ee; background:#fff; border-radius:14px; padding:6px 12px; font-weight:800; font-size:.8rem; color:#123a6b; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:6px; }
+  .lbx-cat span { font-size:1.15rem; } .lbx-cat i { font-style:normal; background:#e0f2fe; color:#0369a1; border-radius:999px; padding:0 6px; font-size:.7rem; }
+  .lbx-cat.on { background:#ff8c00; border-color:#ff8c00; color:#fff; } .lbx-cat.on i { background:rgba(255,255,255,.25); color:#fff; }
+  .lbx { max-width:460px; margin:8px auto 10px; border-radius:22px; padding:22px 18px 18px; color:#fff; background:linear-gradient(160deg,#0b2545 0%,#123a6b 55%,#1d4e89 100%); box-shadow:0 12px 30px rgba(7,27,51,.35); position:relative; overflow:hidden; }
+  .lbx:before { content:""; position:absolute; width:260px; height:260px; right:-90px; top:-110px; border-radius:50%; background:radial-gradient(circle,rgba(255,140,0,.28),transparent 70%); }
+  .lbx-title { text-align:center; font-weight:900; font-size:1.7rem; letter-spacing:.08em; position:relative; }
+  .lbx-sub { text-align:center; font-weight:700; font-size:.85rem; color:#cfe3ff; margin-top:2px; position:relative; }
+  .lbx-how { text-align:center; font-size:.72rem; color:#9db8dc; margin-top:2px; position:relative; }
+  .lbx-podium { display:flex; justify-content:center; align-items:flex-end; gap:10px; margin:22px 0 16px; position:relative; }
+  .lbx-pod { width:31%; text-align:center; }
+  .lbx-rank { font-weight:900; color:#cfe3ff; font-size:1rem; height:30px; line-height:30px; }
+  .lbx-crown { font-size:2rem; height:38px; line-height:38px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); animation:lbxBob 2.4s ease-in-out infinite; }
+  .lbx-av { width:70px; height:70px; margin:0 auto; border-radius:50%; background:linear-gradient(160deg,#dbeafe,#93c5fd); border:4px solid #fff; display:flex; align-items:center; justify-content:center; font-size:2.1rem; box-shadow:0 6px 14px rgba(0,0,0,.3); color:#123a6b; font-weight:900; }
+  .lbx-p1 .lbx-av { width:92px; height:92px; font-size:2.8rem; border-color:#ffb020; box-shadow:0 0 0 4px rgba(255,176,32,.35), 0 8px 18px rgba(0,0,0,.35); }
+  .lbx-pod.empty .lbx-av { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.35); color:rgba(255,255,255,.5); box-shadow:none; }
+  .lbx-pname { font-weight:800; font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lbx-pscore { font-weight:900; color:#ffb347; font-size:.9rem; }
+  .lbx-p1 .lbx-pscore { font-size:1.05rem; }
+  .lbx-pod.me .lbx-av { border-color:#facc15; }
+  .lbx-rows { list-style:none; margin:0; padding:0; position:relative; }
+  .lbx-rows li { display:flex; align-items:center; gap:10px; margin:9px 0; }
+  .lbx-n { width:18px; text-align:center; font-weight:900; color:#ffb347; }
+  .lbx-rav { flex:0 0 auto; width:42px; height:42px; border-radius:50%; background:linear-gradient(160deg,#dbeafe,#93c5fd); border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:1.35rem; margin-right:-26px; position:relative; z-index:1; }
+  .lbx-bar { flex:1; display:flex; align-items:stretch; border-radius:10px; overflow:hidden; min-height:36px; background:rgba(255,255,255,.14); }
+  .lbx-bar b { flex:1; padding:0 10px 0 34px; display:flex; align-items:center; font-weight:800; font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lbx-bar b small { text-transform:none; color:#cfe3ff; margin-left:4px; font-weight:700; }
+  .lbx-bar em { font-style:normal; min-width:84px; padding:0 12px; display:flex; align-items:center; justify-content:flex-end; font-weight:900; color:#ffb347; background:rgba(7,27,51,.35); }
+  .lbx-rows li.me .lbx-bar { background:rgba(255,140,0,.35); box-shadow:inset 0 0 0 2px #ffb347; }
+  .lbx-empty { text-align:center; color:#cfe3ff; font-weight:700; margin:4px 0 6px; }
+  .lbx-mine { margin-top:12px; text-align:center; background:rgba(255,255,255,.1); border-radius:12px; padding:8px; font-size:.85rem; font-weight:700; }
+  .lbx-mine.dim { color:#9db8dc; background:none; padding:2px; }
+  @keyframes lbxBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+  @media (max-width:420px){ .lbx { padding:18px 12px 14px; } .lbx-av { width:58px; height:58px; font-size:1.7rem; } .lbx-p1 .lbx-av { width:78px; height:78px; font-size:2.3rem; } .lbx-title { font-size:1.45rem; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -4206,6 +4242,7 @@ var BUILDS = [
       { t:"Leaderboard page: month, age and class/everyone filters; your own place", d:true },
       { t:"Parent opt-in tick in ✏️ Edit; admin 🙈 hide in Families; class board + public switch in dashboard", d:true },
       { t:"Dashboard ⚠️ Check scores: flags unusual results; remove a child's scores for a month (logged with a copy)", d:true },
+      { t:"New look (owner design, 28 Dec): one game at a time — podium with 👑 for the top 3 + ranked bars, MiniMakers navy and orange; game buttons on top", d:true },
       { t:"Owner tests with real play this month", d:false },
       { t:"Privacy Notice: mention the leaderboard before copying to live", d:false },
       { t:"Copy to live (games hooks + page + family accounts block)", d:false }
@@ -4444,21 +4481,30 @@ function renderBoard(){
   if (LB.err) h += '<p class="lb-note" style="background:#fee2e2;border-color:#fca5a5">' + acEsc(LB.err) + '</p>';
   if (!LB.data){ h += '<p style="text-align:center;color:#888;margin:30px 0">' + (LB.loading || !LB.err ? 'Loading the leaderboard…' : '') + '</p></div>'; el("app").innerHTML = h; lbBind(); if (!LB.loading && !LB.err) lbLoad(); return; }
   if (LB.data.class && LB.scope === "class") h += '<p style="text-align:center;font-weight:800;color:#123;margin:6px 0 0">🏫 ' + acEsc(LB.data.class) + '</p>';
-  h += '<div class="lb-grid">';
-  LB_CATS.forEach(function(c){
-    var g = (LB.data.games || {})[c.id] || { top:[], players:0 };
-    h += '<div class="lb-card"><div class="lb-head"><span class="lb-e">' + c.e + '</span><div><b>' + c.t + '</b><div class="lb-how">' + c.how + '</div></div></div>';
-    if (!g.top.length) h += '<p class="lb-empty">No scores yet' + (isNow ? ' — be the first! 🚀' : '.') + '</p>';
-    else h += '<ol class="lb-list">' + g.top.map(function(p){
-      var medal = p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : (p.rank + ".");
-      return '<li class="' + (p.me ? 'me' : '') + '"><span class="lb-r">' + medal + '</span><span class="lb-av">' + acEsc(p.avatar || "🤖") + '</span><span class="lb-n">' + acEsc(p.nickname) + (p.me ? ' <small>(you)</small>' : '') + '</span><span class="lb-s">' + Number(p.score).toLocaleString() + ' <small>' + c.u + '</small></span></li>';
-    }).join("") + '</ol>';
-    if (g.me && g.me.rank > 5) h += '<p class="lb-mine">You: <b>#' + g.me.rank + '</b> of ' + g.players + ' · ' + Number(g.me.score).toLocaleString() + ' ' + c.u + '</p>';
-    else if (!g.me && g.my_score) h += '<p class="lb-mine">Your score: ' + Number(g.my_score).toLocaleString() + ' ' + c.u + ' (not shown on this board)</p>';
-    else if (g.players > 5) h += '<p class="lb-mine" style="color:#888">' + g.players + ' players this month</p>';
-    h += '</div>';
-  });
-  h += '</div><p class="tiny-tip" style="text-align:center">Only nicknames and avatars are shown. Months follow Uganda time.</p></div>';
+  // one game at a time, podium style
+  if (!LB.cat) LB.cat = "stars";
+  var c = LB_CATS.filter(function(x){ return x.id === LB.cat; })[0] || LB_CATS[0];
+  var g = (LB.data.games || {})[c.id] || { top:[], players:0 };
+  h += '<div class="lbx-cats" role="tablist">' + LB_CATS.map(function(x){ var n = ((LB.data.games || {})[x.id] || { players:0 }).players; return '<button class="lbx-cat' + (x.id === c.id ? ' on' : '') + '" data-lbc="' + x.id + '" role="tab"><span>' + x.e + '</span>' + x.t + (n ? ' <i>' + n + '</i>' : '') + '</button>'; }).join("") + '</div>';
+  var top = g.top, num = function(v){ return Number(v).toLocaleString(); };
+  var slot = function(p, place){
+    if (!p) return '<div class="lbx-pod lbx-p' + place + ' empty"><div class="lbx-rank">' + place + '</div><div class="lbx-av">?</div><div class="lbx-pname">—</div><div class="lbx-pscore">&nbsp;</div></div>';
+    return '<div class="lbx-pod lbx-p' + place + (p.me ? ' me' : '') + '">' + (place === 1 ? '<div class="lbx-crown">👑</div>' : '<div class="lbx-rank">' + place + '</div>')
+      + '<div class="lbx-av">' + acEsc(p.avatar || "🤖") + '</div><div class="lbx-pname">' + acEsc(p.nickname) + (p.me ? ' (you)' : '') + '</div><div class="lbx-pscore">' + num(p.score) + '</div></div>';
+  };
+  h += '<div class="lbx"><div class="lbx-title">LEADERBOARD</div><div class="lbx-sub">' + c.e + ' ' + c.t + ' · ' + lbMonthLabel(m) + (LB.data.class && LB.scope === "class" ? ' · 🏫 ' + acEsc(LB.data.class) : '') + '</div>'
+    + '<div class="lbx-how">' + c.how + ' (' + c.u + ')</div>';
+  if (!top.length){
+    h += '<div class="lbx-podium">' + slot(null, 2) + slot(null, 1) + slot(null, 3) + '</div><p class="lbx-empty">No scores yet' + (isNow ? ' — be the first! 🚀' : '.') + '</p>';
+  } else {
+    h += '<div class="lbx-podium">' + slot(top[1], 2) + slot(top[0], 1) + slot(top[2], 3) + '</div><ol class="lbx-rows">'
+      + top.map(function(p){ return '<li class="' + (p.me ? 'me' : '') + '"><span class="lbx-n">' + p.rank + '</span><span class="lbx-rav">' + acEsc(p.avatar || "🤖") + '</span><span class="lbx-bar"><b>' + acEsc(p.nickname) + (p.me ? ' <small>(you)</small>' : '') + '</b><em>' + num(p.score) + '</em></span></li>'; }).join("") + '</ol>';
+  }
+  if (g.me && g.me.rank > 5) h += '<div class="lbx-mine">You: <b>#' + g.me.rank + '</b> of ' + g.players + ' · ' + num(g.me.score) + ' ' + c.u + '</div>';
+  else if (!g.me && g.my_score) h += '<div class="lbx-mine">Your score: ' + num(g.my_score) + ' ' + c.u + ' (not shown on this board)</div>';
+  else if (g.players > 5) h += '<div class="lbx-mine dim">' + g.players + ' players this month</div>';
+  h += '</div>';
+  h += '<p class="tiny-tip" style="text-align:center">Only nicknames and avatars are shown. Months follow Uganda time.</p></div>';
   el("app").innerHTML = h; lbBind();
 }
 function lbBind(){
@@ -4467,6 +4513,8 @@ function lbBind(){
   if (nx) nx.onclick = function(){ var n = new Date(m.getFullYear(), m.getMonth() + 1, 1); LB.month = +n >= +lbThisMonth() ? null : n; LB.data = null; renderBoard(); };
   document.querySelectorAll("[data-lbs]").forEach(function(b){ b.onclick = function(){ LB.scope = b.getAttribute("data-lbs"); LB.data = null; renderBoard(); }; });
   document.querySelectorAll("[data-lba]").forEach(function(b){ b.onclick = function(){ LB.age = b.getAttribute("data-lba"); LB.data = null; renderBoard(); }; });
+  document.querySelectorAll("[data-lbc]").forEach(function(b){ b.onclick = function(){ LB.cat = b.getAttribute("data-lbc"); renderBoard(); }; });
+  var onCat = document.querySelector(".lbx-cat.on"); if (onCat && onCat.parentNode){ var row = onCat.parentNode; row.scrollLeft = onCat.offsetLeft - (row.clientWidth - onCat.offsetWidth) / 2; }
 }
 
 var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32","miniMakersMachines"];
