@@ -249,6 +249,22 @@ Fridge alarm, Wi-Fi, Sound; then move ESP32 Lab into Learn › Labs as a 10+ lab
 - **Risks / privacy:** no new personal data. Keep it fair: no real-money purchases for kids; stars only. Avoid "loot box" style random rewards — kids always see what they're buying.
 - **Status / date:** idea added 28 December 2026 (owner request); not started.
 
+## 5.11 New puzzle + creativity games (inspired by popular STEM games) — 💡 Idea
+
+Pattern that works: **solve set puzzles first, then build your own and share it with the class.** All are original MiniMakers games (own art and names) inspired by well-loved genres.
+
+| Game | Inspired by | What kids do | STEM idea | Ages | Effort | Status |
+|---|---|---|---|---|---|---|
+| ⚙️ **Chain Reaction Lab** | The Incredible Machine, Contraption Maker | Place ramps, balls, dominoes, levers, bouncy pads and fans so a chain reaction rings the bell / fills the basket; free-build Sandbox | Simple machines, energy transfer, forces | 7+ | M | 🧪 In the tracker (28 Dec 2026) |
+| 🌉 **Bridge Builder** | Poly Bridge, Bridge Constructor | Build a bridge over a river with sticks and rope on a budget; a boda-boda / matatu drives over — it holds or collapses | Structures, triangles, load, budget | 8+ | M | 💡 Idea |
+| 💡 **Gate Garden** | Minecraft redstone, Turing Complete | Wire AND / OR / NOT gates so the lamp lights only for the right buttons | Logic gates, digital circuits (leads into Circuit Lab / ESP32) | 10+ | S–M | 💡 Idea |
+| 🔵 **Marble Run** | ThinkFun Gravity Maze | Place tiles so the marble rolls to the goal; then design your own run | Spatial reasoning, gravity, planning | 7+ | S–M | 💡 Idea |
+| 📜 **Rule Robots** | Baba Is You | Change the rules of the level ("WALL IS STOP" → "WALL IS OPEN") to win | If/then logic, rules as code | 10+ | M | 💡 Idea |
+
+- **Already covered by existing games:** Lightbot-style coding (Robot Coder) and assembly-line programming à la Human Resource Machine (Robot Coder › Sorting Factory).
+- **Shared extras for any of them:** a "share with my class" button for kid-made levels (needs a small database table and teacher moderation), stars + Monthly Leaderboard category, Parts Shop rewards (5.10).
+- **Status / date:** added 28 December 2026 (owner request); Chain Reaction Lab chosen to build first.
+
 # 6. Suggested order (as of December 2026)
 
 1. Finish testing and approving what's on the test page (paid tracks, class codes, dashboard).
@@ -277,6 +293,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-28 | Five puzzle + creativity games added (5.11): Chain Reaction Lab, Bridge Builder, Gate Garden, Marble Run, Rule Robots. Chain Reaction Lab chosen and put in the tracker | 🧪 In the tracker (Chain Reaction Lab) |
 | 2026-12-28 | Build-your-own robot + ⭐ Parts Shop added (5.10), from a discussion about making Play & Learn more engaging than entertainment games | 💡 Idea |
 | 2026-12-27 | Robot Coder conditions built on the test page: Maze Runner (grid + visible sensor) and Sorting Factory (new conveyor-belt world). Not built yet: Smart Crossing (If 🤖 patrol ahead, random start), Colour Path (line-follower tiles), Smart Home / Garden rules world, a 3-colour factory with nested If | 🧪 In the tracker |
 | 2026-12-26 | Fake-score protection: ⚠️ Check scores built (dashboard); Robot Coder replay and timed game tickets saved as 4.6 for later | 💡 Idea (4.6) |
