@@ -475,6 +475,26 @@
   .lb-r { width:28px; text-align:center; } .lb-av { font-size:1.25rem; } .lb-n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lb-s { white-space:nowrap; } .lb-s small, .lb-n small { color:#999; font-weight:600; }
   .lb-empty { color:#999; font-size:.85rem; margin:6px 0; } .lb-mine { font-size:.8rem; color:#555; margin:8px 0 0; }
+
+  /* Robot Coder: conditions + factory */
+  .b-if { background:#db2777; }
+  .blk-cond { margin-left:6px; border:none; border-radius:8px; padding:3px 4px; font-weight:700; font-size:.78rem; font-family:inherit; color:#831843; background:#fff; }
+  .blk-row.active .blk { outline:3px solid #facc15; outline-offset:1px; }
+  .blk-limit { font-size:.75rem; background:#e0f2fe; color:#0369a1; border-radius:999px; padding:2px 8px; margin-left:6px; }
+  .blk-limit.over, .blk-over { background:#fee2e2; color:#b91c1c; }
+  .blk-over { border-radius:10px; padding:6px 10px; font-size:.8rem; font-weight:700; margin:6px 0; }
+  .sense { margin:10px 0 0; background:#fdf2f8; border:2px solid #f9a8d4; border-radius:12px; padding:6px 10px; font-size:.85rem; color:#831843; text-align:center; }
+  #factory { display:flex; flex-direction:column; gap:12px; }
+  .fac-belt { display:flex; align-items:center; gap:4px; background:repeating-linear-gradient(90deg,#475569 0 14px,#334155 14px 28px); border-radius:12px; padding:8px 10px; min-height:44px; font-size:1.5rem; overflow:hidden; }
+  .fac-lbl { font-size:.75rem; color:#e2e8f0; font-weight:800; margin-right:4px; } .fac-arrow { margin-left:auto; font-size:1.1rem; }
+  .fac-mid { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:end; }
+  .coder-grid-2 > .panel { min-width:0; }
+  .fac-bin { background:#fff7ed; border:3px solid #fdba74; border-radius:14px; padding:6px; text-align:center; min-height:110px; }
+  .fac-bin-lbl { font-size:.72rem; color:#9a3412; font-weight:700; } .fac-bin-in { display:flex; flex-wrap:wrap; gap:2px; justify-content:center; font-size:1.3rem; margin-top:4px; }
+  .fac-wrong { outline:3px solid #ef4444; border-radius:4px; } .fac-empty { font-size:.75rem; color:#aaa; }
+  .fac-arm { text-align:center; } .fac-arm-e { font-size:2.4rem; transition:transform .2s; } .fac-l { transform:translateX(-26px) rotate(-20deg); } .fac-r { transform:translateX(26px) rotate(20deg) scaleX(-1); }
+  .fac-cur { font-size:2.2rem; border-radius:12px; padding:2px 8px; border:3px dashed #cbd5e1; display:inline-block; } .fac-cur.yes { border-color:#db2777; background:#fdf2f8; } .fac-cur.no { border-color:#22c55e; background:#f0fdf4; }
+  .fac-cur-lbl { font-size:.68rem; color:#888; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -530,7 +550,15 @@ var CHALLENGES = [
   // 1–3 Waits before crossing are safe, 4 crash again (it comes back). Checked by simulation 26 Dec 2026.
   { name:"Robot Patrol", hint:"Drive up, cross the patrol robot's path, then turn and climb to the star ⭐. Every block takes one tick — use ⏳ Wait so the patrol robot has passed when you cross!", grid:5, start:{x:0,y:4,dir:0}, goal:{x:4,y:0},
     stars:[{x:4,y:0}], patrol:[{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:2,y:3},{x:2,y:2},{x:2,y:1},{x:2,y:0}],
-    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:1,y:4},{x:3,y:4},{x:4,y:4}] }
+    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:1,y:4},{x:3,y:4},{x:4,y:4}] },
+  // Conditions on the grid. Hard-coding the route needs 24+ blocks; the 7-block limit forces
+  // Repeat until ⭐ + If 🧱 wall ahead → Turn right, Else → Move. Checked by simulation 27 Dec 2026.
+  { name:"Maze Runner", hint:"This maze is long — but you may only use 7 blocks! Make a smart robot: 🔁 Repeat until ⭐ with ❓ If 🧱 wall ahead → turn, Else → move. Watch the 🔍 sensor check the square ahead.", grid:6, start:{x:0,y:0,dir:1}, goal:{x:1,y:3},
+    stars:[{x:1,y:3}], walls:[{x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:1,y:4},{x:2,y:4},{x:3,y:4},{x:4,y:4}], maxBlocks:7, speed:260,
+    palette:["fwd","left","right","untilStart","loopEnd","ifStart","elseMark","ifEnd"], conds:[["wall","🧱 wall ahead"],["open","🟩 path ahead"]] },
+  // A different world: a sorting factory. Parcels come in a NEW random order every run, so only If/Else works.
+  { name:"Sorting Factory", type:"factory", hint:"Parcels arrive in a different order every time you press Run! Sort every 🟥 into the LEFT bin and every 🟦 into the RIGHT bin. Use ❓ If to check each parcel with the robot's colour sensor.", parcels:8, maxBlocks:7, speed:380,
+    palette:["untilStart","loopEnd","ifStart","elseMark","ifEnd","pushL","pushR"], conds:[["red","🟥 parcel is red"],["blue","🟦 parcel is blue"]] }
 ];
 function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
 function patrolAt(ch, t){ return ch.patrol ? ch.patrol[t % ch.patrol.length] : null; }
@@ -736,45 +764,77 @@ function renderLearn(){
 }
 
 /* ================= CODER ================= */
-var BLOCKS = { fwd:{label:"Move ⬆️"}, left:{label:"Turn ↰"}, right:{label:"Turn ↱"}, wait:{label:"Wait ⏳"}, loopStart:{label:"Repeat ×"}, loopEnd:{label:"End repeat"} };
+var BLOCKS = {
+  fwd:{label:"Move ⬆️", bg:"#0d9488", pal:'<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'},
+  left:{label:"Turn ↰", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="left">↰ Turn left</button>'},
+  right:{label:"Turn ↱", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="right">↱ Turn right</button>'},
+  wait:{label:"Wait ⏳", bg:"#7c3aed", pal:'<button class="blk-btn b-wait" data-add="wait">⏳ Wait</button>'},
+  loopStart:{label:"Repeat ×", bg:"#ff8c00", pal:'<button class="blk-btn b-loop" data-add="loopStart">🔁 Repeat</button>'},
+  untilStart:{label:"Repeat until ⭐", bg:"#ff8c00", pal:'<button class="blk-btn b-loop" data-add="untilStart">🔁 Repeat until…</button>'},
+  loopEnd:{label:"End repeat", bg:"#ffd9a0", end:true, pal:'<button class="blk-btn b-loop" data-add="loopEnd">⏹ End repeat</button>'},
+  ifStart:{label:"If", bg:"#db2777", pal:'<button class="blk-btn b-if" data-add="ifStart">❓ If…</button>'},
+  elseMark:{label:"Else", bg:"#f472b6", pal:'<button class="blk-btn b-if" data-add="elseMark">↪️ Else</button>'},
+  ifEnd:{label:"End if", bg:"#fbcfe8", end:true, pal:'<button class="blk-btn b-if" data-add="ifEnd">⏹ End if</button>'},
+  pushL:{label:"Push ⬅️ left", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushL">⬅️ Push left</button>'},
+  pushR:{label:"Push ➡️ right", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushR">➡️ Push right</button>'}
+};
 var DIRS = [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+var CODER_PALETTE = ["fwd","left","right","wait","loopStart","loopEnd"];
+function chIsFactory(ch){ return ch.type === "factory"; }
+function blkLabel(b, ch){
+  if (b.type === "untilStart") return chIsFactory(ch) ? "Repeat until belt is empty" : "Repeat until ⭐";
+  return BLOCKS[b.type].label;
+}
+// A new random line of parcels (at least two of each colour)
+function facNew(ch){
+  var q;
+  do { q = []; for (var i=0; i<(ch.parcels||8); i++) q.push(Math.random() < 0.5 ? "red" : "blue"); }
+  while (q.filter(function(x){ return x==="red"; }).length < 2 || q.filter(function(x){ return x==="blue"; }).length < 2);
+  return { cur:q.shift(), queue:q, left:[], right:[], wrong:0, anim:null };
+}
+function coderReset(ch){ S.robot = chStart0(ch); S.ptick = 0; S.crashAt = null; S.collected = []; S.sense = null; S.activeIdx = -1; if (chIsFactory(ch)) S.fac = facNew(ch); }
+function chStart0(ch){ return ch.start ? chStart(ch) : { x:0, y:0, dir:0 }; }
 
 function renderCoder(){
   var ch = CHALLENGES[S.challenge];
-  if (S.robot === null){ S.robot = chStart(ch); S.ptick = 0; }
+  if (S.robot === null) coderReset(ch);
+  if (chIsFactory(ch) && !S.fac) S.fac = facNew(ch);
+  var pal = ch.palette || CODER_PALETTE, limit = ch.maxBlocks, over = limit && S.program.length > limit;
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
     + '<p class="page-sub">Challenge '+(S.challenge+1)+': <b>'+ch.name+'</b> — '+ch.hint+'</p><div class="ch-pills">';
   CHALLENGES.forEach(function(c,i){ html += '<button class="pill'+(i===S.challenge?" active":"")+'" data-c="'+i+'">'+(i+1)+'. '+c.name+'</button>'; });
   html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap blocks to build your program:</h3><div class="palette">'
-    + '<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'
-    + '<button class="blk-btn b-turn" data-add="left">↰ Turn left</button>'
-    + '<button class="blk-btn b-turn" data-add="right">↱ Turn right</button>'
-    + '<button class="blk-btn b-wait" data-add="wait">⏳ Wait</button>'
-    + '<button class="blk-btn b-loop" data-add="loopStart">🔁 Repeat</button>'
-    + '<button class="blk-btn b-loop" data-add="loopEnd">⏹ End repeat</button></div>'
-    + '<h3>📝 Your program:</h3><div class="program" id="program">';
+    + pal.map(function(t){ return BLOCKS[t].pal; }).join("") + '</div>'
+    + '<h3>📝 Your program:' + (limit ? ' <span class="blk-limit'+(over?" over":"")+'">'+S.program.length+' / '+limit+' blocks</span>' : '') + '</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
+  var depth = 0;
   S.program.forEach(function(b,i){
     var t = BLOCKS[b.type];
-    var bg = b.type==="wait" ? "#7c3aed" : b.type==="fwd" ? "#0d9488" : (b.type==="loopStart"||b.type==="loopEnd") ? (b.type==="loopEnd"?"#ffd9a0":"#ff8c00") : "#0066cc";
-    html += '<div class="blk-row">';
+    if (b.type==="loopEnd" || b.type==="ifEnd" || b.type==="elseMark") depth = Math.max(0, depth-1);
+    html += '<div class="blk-row" data-row="'+i+'" style="margin-left:'+(Math.min(depth,4)*14)+'px">';
     if (b.type === "loopStart") html += '<input type="number" min="1" max="5" value="'+b.count+'" class="blk-count" data-cnt="'+i+'">';
-    html += '<div class="blk'+(b.type==="loopEnd"?" end":"")+'" style="background:'+bg+'">'
-      + '<span>'+t.label+'</span><button class="blk-del" data-del="'+i+'">×</button></div></div>';
+    html += '<div class="blk'+(t.end?" end":"")+'" style="background:'+t.bg+'"><span>'+blkLabel(b, ch)+'</span>';
+    if (b.type === "ifStart") html += '<select class="blk-cond" data-cond="'+i+'">' + (ch.conds||[]).map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===b.cond?' selected':'')+'>'+c[1]+'</option>'; }).join("") + '</select>';
+    html += '<button class="blk-del" data-del="'+i+'">×</button></div></div>';
+    if (b.type==="loopStart" || b.type==="untilStart" || b.type==="ifStart" || b.type==="elseMark") depth++;
   });
-  html += '</div><div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0?"disabled":"")+'>'
+  html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.</p>' : '')
+    + '<div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0||over?"disabled":"")+'>'
     + (S.running?"▶ Running…":"▶ Run Program!")+'</button>'
-    + '<button class="btn-clear" id="clear-btn">🗑️</button></div></div>'
-    + '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', 52px)"></div>';
+    + '<button class="btn-clear" id="clear-btn">🗑️</button></div></div>';
+  if (chIsFactory(ch)) html += '<div class="panel grid-wrap"><h3>🏭 Sorting Factory</h3><div id="factory"></div>';
+  else html += '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', '+cellPx(ch)+'px)"></div>';
+  html += '<div class="sense" id="sense"'+(S.sense?'':' style="display:none"')+'>'+(S.sense ? S.sense.text : '')+'</div>';
   if (S.coderMsg) html += '<div class="'+(S.coderMsg.ok?"msg-ok":"msg-no")+'">'+S.coderMsg.text+'</div>';
-  html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+'</p></div></div></div>';
+  if (chIsFactory(ch)) html += '<p class="tiny-tip">🦾 The robot arm\'s colour sensor checks the parcel in front of it. Each Push sends that parcel into a bin and the next one rolls up.</p></div></div></div>';
+  else html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+(ch.conds ? ' 🔍 The sensor checks the square in front of the robot.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
-  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var i=+b.getAttribute("data-c"); S.challenge=i; var c=CHALLENGES[i]; S.robot=chStart(c); S.ptick=0; S.crashAt=null; S.program=[]; S.collected=[]; S.coderMsg=null; render(); }; });
+  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if (S.running) return; S.challenge = +b.getAttribute("data-c"); S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); }; });
   app.querySelectorAll("[data-add]").forEach(function(b){
     b.onclick = function(){
       if (S.running) return;
       var t = b.getAttribute("data-add");
-      S.program.push(t==="loopStart" ? {type:t,count:2} : {type:t});
+      S.program.push(t==="loopStart" ? {type:t,count:2} : t==="ifStart" ? {type:t,cond:(ch.conds||[["wall"]])[0][0]} : {type:t});
       S.coderMsg = null; render();
     };
   });
@@ -782,17 +842,20 @@ function renderCoder(){
   app.querySelectorAll("[data-cnt]").forEach(function(inp){
     inp.onchange = function(){ var i=+inp.getAttribute("data-cnt"); S.program[i].count = Math.max(1, Math.min(5, +inp.value||1)); render(); };
   });
-  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.robot=chStart(ch); S.ptick=0; S.crashAt=null; S.collected=[]; S.coderMsg=null; render(); } };
+  app.querySelectorAll("[data-cond]").forEach(function(sel){ sel.onchange = function(){ S.program[+sel.getAttribute("data-cond")].cond = sel.value; }; });
+  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } };
   el("run-btn").onclick = runProgram;
-  drawGrid();
+  coderDraw();
 }
+function cellPx(ch){ return ch.grid > 5 ? 44 : 52; }
+function coderDraw(){ if (chIsFactory(CHALLENGES[S.challenge])) drawFactory(); else drawGrid(); }
 
 function drawGrid(){
   var ch = CHALLENGES[S.challenge]; var g = el("robot-grid"); if(!g) return;
   g.innerHTML = "";
   for (var y=0; y<ch.grid; y++){
     for (var x=0; x<ch.grid; x++){
-      var c = document.createElement("div"); c.className = "cell"; c.style.width="52px"; c.style.height="52px";
+      var c = document.createElement("div"); c.className = "cell"; c.style.width = c.style.height = cellPx(ch) + "px";
       var isWall = ch.walls.some(function(w){ return w.x===x&&w.y===y; });
       var starIdx = ch.stars.findIndex(function(s){ return s.x===x&&s.y===y; });
       var hasStar = starIdx>=0 && S.collected.indexOf(starIdx)<0;
@@ -805,6 +868,7 @@ function drawGrid(){
       if (isWall) c.textContent = "🧱";
       else if (hasStar) c.textContent = "⭐";
       else if (isGoal) c.textContent = "🏁";
+      if (S.sense && S.sense.cell && S.sense.cell.x===x && S.sense.cell.y===y) c.style.boxShadow = "inset 0 0 0 4px " + (S.sense.yes ? "#db2777" : "#22c55e");
       if (isRobot){
         var r = document.createElement("div"); r.className = "robot"; r.textContent = "🤖";
         r.style.transform = "rotate("+(S.robot.dir*90)+"deg)";
@@ -813,30 +877,107 @@ function drawGrid(){
       g.appendChild(c);
     }
   }
+  // the sensor "eye" can look past the edge of the grid
+  if (S.sense && S.sense.cell && (S.sense.cell.x<0 || S.sense.cell.y<0 || S.sense.cell.x>=ch.grid || S.sense.cell.y>=ch.grid)){
+    var cells = g.children, rc = cells[S.robot.y*ch.grid + S.robot.x];
+    if (rc) rc.style.boxShadow = "inset 0 0 0 4px #db2777";
+  }
+}
+
+var FAC_EMOJI = { red:"🟥", blue:"🟦" };
+function drawFactory(){
+  var f = S.fac, box = el("factory"); if (!box || !f) return;
+  var bin = function(side){
+    var items = f[side], want = side === "left" ? "red" : "blue";
+    return '<div class="fac-bin"><div class="fac-bin-lbl">'+(side==="left" ? "⬅️ LEFT bin" : "RIGHT bin ➡️")+'<br><b>'+FAC_EMOJI[want]+' only</b></div><div class="fac-bin-in">'
+      + (items.length ? items.map(function(x){ return '<span class="'+(x===want?"":"fac-wrong")+'">'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '</div></div>';
+  };
+  box.innerHTML = '<div class="fac-belt"><span class="fac-lbl">Belt:</span>' + (f.queue.length ? f.queue.slice().reverse().map(function(x){ return '<span>'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '<span class="fac-arrow">➡️</span></div>'
+    + '<div class="fac-mid">' + bin("left") + '<div class="fac-arm"><div class="fac-arm-e'+(f.anim ? " fac-"+f.anim : "")+'">🦾</div><div class="fac-cur'+(S.sense && S.sense.fac ? (S.sense.yes ? " yes" : " no") : "")+'">'+(f.cur ? FAC_EMOJI[f.cur] : "✅")+'</div><div class="fac-cur-lbl">'+(f.cur ? "parcel at the arm" : "all done")+'</div></div>' + bin("right") + '</div>';
 }
 
 function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 
+// Turn the flat block list into a tree. Forgiving: a missing End closes at the end of the program,
+// and an End without a matching start is ignored.
+function parseProgram(p){
+  var i = 0;
+  function seq(stops){
+    var out = [];
+    while (i < p.length){
+      var b = p[i];
+      if (stops.indexOf(b.type) >= 0) return out;
+      var idx = i; i++;
+      if (b.type === "loopStart" || b.type === "untilStart"){
+        var body = seq(stops.concat(["loopEnd"]));
+        if (i < p.length && p[i].type === "loopEnd") i++;
+        out.push({ k:b.type, b:b, idx:idx, body:body });
+      } else if (b.type === "ifStart"){
+        var yes = seq(stops.concat(["elseMark","ifEnd"])), no = [];
+        if (i < p.length && p[i].type === "elseMark"){ i++; no = seq(stops.concat(["ifEnd"])); }
+        if (i < p.length && p[i].type === "ifEnd") i++;
+        out.push({ k:"if", b:b, idx:idx, yes:yes, no:no });
+      } else if (b.type === "loopEnd" || b.type === "elseMark" || b.type === "ifEnd"){
+        /* stray end: ignore */
+      } else out.push({ k:"act", b:b, idx:idx });
+    }
+    return out;
+  }
+  return seq([]);
+}
+
 async function runProgram(){
-  if (S.running || S.program.length===0) return;
   var ch = CHALLENGES[S.challenge];
-  S.running = true; S.coderMsg = null; S.collected = [];
-  S.robot = chStart(ch); S.ptick = 0; S.crashAt = null;
+  if (S.running || S.program.length===0 || (ch.maxBlocks && S.program.length > ch.maxBlocks)) return;
+  var fac = chIsFactory(ch), speed = ch.speed || 420;
+  S.running = true; S.coderMsg = null; S.fac = null; coderReset(ch);
   render();
   await sleep(350);
-  var state = S.robot, got = [], crashed = false;
+  var state = S.robot, got = [], crashed = false, stuck = false, steps = 0, MAX_STEPS = 400;
+  var tree = parseProgram(S.program);
 
-  async function runBlock(b){
-    if (crashed) return;
+  function mark(idx){
+    S.activeIdx = idx;
+    document.querySelectorAll(".blk-row.active").forEach(function(r){ r.classList.remove("active"); });
+    var row = document.querySelector('.blk-row[data-row="'+idx+'"]'); if (row) row.classList.add("active");
+  }
+  function showSense(){
+    var s = el("sense"); if (!s) return;
+    if (S.sense){ s.style.display = ""; s.innerHTML = S.sense.text; } else s.style.display = "none";
+  }
+  function ahead(){ var d = DIRS[state.dir]; return { x:state.x+d.dx, y:state.y+d.dy }; }
+  function isBlocked(c){ return c.x<0 || c.y<0 || c.x>=ch.grid || c.y>=ch.grid || ch.walls.some(function(w){ return w.x===c.x && w.y===c.y; }); }
+  function test(cond){
+    if (fac){
+      var f = S.fac, yes = f.cur === cond;
+      S.sense = { fac:true, yes:yes, text:'🔍 Colour sensor: is the parcel '+(cond==="red"?"🟥 red":"🟦 blue")+'? <b>'+(f.cur ? (yes ? "YES ✅" : "NO ❌") : "no parcel ❌")+'</b>' };
+      return yes;
+    }
+    var c = ahead(), blocked = isBlocked(c), yes = cond === "open" ? !blocked : blocked;
+    S.sense = { cell:c, yes:blocked, text:'🔍 Sensor: '+(cond==="open" ? "is there a 🟩 path ahead?" : "is there a 🧱 wall ahead?")+' <b>'+(yes ? "YES ✅" : "NO ❌")+'</b>' };
+    return yes;
+  }
+  function done(){ return fac ? !S.fac.cur : (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length); }
+
+  async function act(b){
+    steps++; if (steps > MAX_STEPS){ stuck = true; return; }
+    if (fac){
+      var f = S.fac;
+      if ((b.type === "pushL" || b.type === "pushR") && f.cur){
+        f.anim = b.type === "pushL" ? "l" : "r"; drawFactory(); await sleep(speed/2);
+        var want = b.type === "pushL" ? "red" : "blue";
+        (b.type === "pushL" ? f.left : f.right).push(f.cur);
+        if (f.cur !== want) f.wrong++;
+        f.cur = f.queue.length ? f.queue.shift() : null; f.anim = null;
+      }
+      S.sense = null; showSense(); drawFactory(); await sleep(speed);
+      return;
+    }
     var before = { x:state.x, y:state.y }, pBefore = patrolAt(ch, S.ptick);
     if (b.type==="left") state = { x:state.x, y:state.y, dir:(state.dir+3)%4 };
     else if (b.type==="right") state = { x:state.x, y:state.y, dir:(state.dir+1)%4 };
-    else if (b.type==="fwd"){
-      var d = DIRS[state.dir]; var nx = state.x+d.dx, ny = state.y+d.dy;
-      if (nx>=0 && ny>=0 && nx<ch.grid && ny<ch.grid && !ch.walls.some(function(w){ return w.x===nx&&w.y===ny; }))
-        state = { x:nx, y:ny, dir:state.dir };
-    }
-    S.robot = state;
+    else if (b.type==="fwd"){ var n = ahead(); if (!isBlocked(n)) state = { x:n.x, y:n.y, dir:state.dir }; }
+    S.robot = state; S.sense = null; showSense();
     if (ch.patrol){
       S.ptick++;
       var pNow = patrolAt(ch, S.ptick);
@@ -847,41 +988,49 @@ async function runProgram(){
     var hit = ch.stars.findIndex(function(s){ return s.x===state.x && s.y===state.y; });
     if (hit>=0 && got.indexOf(hit)<0){ got.push(hit); S.collected = got.slice(); }
     drawGrid();
-    await sleep(420);
+    await sleep(speed);
   }
-
-  var i = 0;
-  outer: while (i < S.program.length){
-    var b = S.program[i];
-    if (b.type === "loopStart"){
-      var j = i+1, depth = 1;
-      while (j < S.program.length){
-        if (S.program[j].type==="loopStart") depth++;
-        if (S.program[j].type==="loopEnd"){ depth--; if (depth===0) break; }
-        j++;
-      }
-      if (depth===0){
-        var body = S.program.slice(i+1, j);
-        for (var k=0; k<(b.count||2); k++)
-          for (var m=0; m<body.length; m++) await runBlock(body[m]);
-        i = j+1; continue outer;
+  function halted(){ return crashed || stuck; }
+  async function exec(nodes){
+    for (var n=0; n<nodes.length; n++){
+      if (halted()) return;
+      var node = nodes[n]; mark(node.idx);
+      if (node.k === "act") await act(node.b);
+      else if (node.k === "loopStart"){ for (var k=0; k<(node.b.count||2) && !halted(); k++) await exec(node.body); }
+      else if (node.k === "untilStart"){
+        var guard = 0;
+        while (!done() && !halted()){
+          if (++guard > 120 || node.body.length === 0){ stuck = true; break; }
+          var s0 = steps; await exec(node.body); mark(node.idx);
+          if (steps === s0 && !node.body.some(function(x){ return x.k !== "act"; })) { stuck = true; break; }
+        }
+      } else if (node.k === "if"){
+        var yes = test(node.b.cond || "wall"); showSense(); coderDraw();
+        steps++; if (steps > MAX_STEPS){ stuck = true; return; }
+        await sleep(Math.max(160, speed * 0.6));
+        await exec(yes ? node.yes : node.no);
       }
     }
-    if (b.type !== "loopEnd") await runBlock(b);
-    i++;
   }
+  await exec(tree);
+  mark(-1);
 
+  var success = !crashed && !stuck && (fac ? (!S.fac.cur && S.fac.wrong === 0) : done());
   if (crashed){
     S.coderMsg = { ok:false, text:"💥 Bump! You crashed into the patrol robot. Watch where it goes, then add ⏳ Wait blocks so it passes before you cross." };
-  } else if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
-    S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
+  } else if (stuck){
+    S.coderMsg = { ok:false, text:"🔄 Your robot got stuck going round and round! Check your 🔁 Repeat until loop has blocks inside that move it towards the goal." };
+  } else if (success){
+    S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks!" + (fac ? " Your robot sorted all "+(S.fac.left.length+S.fac.right.length)+" parcels. Press Run again — new order, same program, still works? That's the power of ❓ If!" : ch.conds ? " Your smart robot used its sensor to decide — just like a real robot!" : " Just like our Mega-makers class.") };
     lbSubmit("coder", 1, ch.name);
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
+  } else if (fac){
+    S.coderMsg = { ok:false, text: S.fac.wrong ? "😬 "+S.fac.wrong+" parcel"+(S.fac.wrong>1?"s went":" went")+" into the wrong bin! 🟥 goes LEFT, 🟦 goes RIGHT. Use ❓ If to check the colour first." : "📦 There are still parcels left on the belt. Use 🔁 Repeat until the belt is empty." };
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
     S.coderMsg = { ok:false, text:"You reached the flag, but missed some stars! ⭐ Try collecting ALL of them." };
   } else {
-    S.coderMsg = { ok:false, text:"Hmm, the robot didn't reach the flag 🏁. Adjust your blocks and try again!" };
+    S.coderMsg = { ok:false, text:"Hmm, the robot didn't reach the "+(ch.goal && ch.stars.length===1 && ch.goal.x===ch.stars[0].x && ch.goal.y===ch.stars[0].y ? "star ⭐" : "flag 🏁")+". Adjust your blocks and try again!" };
   }
   S.running = false;
   render();
@@ -3563,6 +3712,16 @@ var BUILDS = [
       { t:"Try it with a real class on tablets", d:false },
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
+  { id:"coder-conditions", title:"❓ Robot Coder: If / Else + Repeat until (Maze Runner, Sorting Factory)", where:"Games › Robot Coder › Challenges 5 and 6", status:"Testing", started:"2026-12-27",
+    notes:"New blocks: ❓ If (pick a condition) / ↪️ Else / End if and 🔁 Repeat until. Challenge 5 Maze Runner: a long 6×6 maze with a 7-block limit, so kids must build a 'smart robot' (Repeat until ⭐ → If 🧱 wall ahead → Turn right, Else → Move); a 🔍 sensor bubble shows each check. Challenge 6 Sorting Factory: a new conveyor-belt world; parcels arrive in a new random order every run, so only If/Else sorting works (🟥 left, 🟦 right). The running block is highlighted.",
+    checks:[
+      { t:"New block runner (nested Repeat / Repeat until / If / Else); challenges 1–4 unchanged", d:true },
+      { t:"Maze Runner: 7-block limit, sensor bubble, stuck-in-a-loop message", d:true },
+      { t:"Sorting Factory: random parcels each run, wrong-bin and leftover messages", d:true },
+      { t:"Fits a small phone screen (360 px)", d:true },
+      { t:"Owner/kids play-test", d:false },
+      { t:"When copied to live: add \"Maze Runner\" and \"Sorting Factory\" (and \"Robot Patrol\") to R_CODE in admin.html", d:false }
     ] },
   { id:"monthly-leaderboard", title:"🏆 Monthly Leaderboard", where:"Games › 🏆 Monthly Leaderboard (also minimakers.me/learn/test.html#leaderboard) · dashboard class page", status:"Testing", started:"2026-12-26",
     notes:"Top 5 per game each calendar month (Kampala time): Star collector, Robot Catch, Robot Coder, Rover Lander, Binary Bots, Robot Launch, Circuit Lab, ESP32 Lab. Filters: month, age group, My class / Everyone. Public board shows only children a parent switched on (✏️ › 🏆) or classes an admin allowed. Nicknames + avatars only. LED Designer left out (no score).",

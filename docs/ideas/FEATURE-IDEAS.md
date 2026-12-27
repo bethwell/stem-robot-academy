@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 26 December 2026"
+date: "Started: 15 December 2026 · Last updated: 27 December 2026"
 ---
 
 # 1. How to use this document
@@ -262,6 +262,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-27 | Robot Coder conditions built on the test page: Maze Runner (grid + visible sensor) and Sorting Factory (new conveyor-belt world). Not built yet: Smart Crossing (If 🤖 patrol ahead, random start), Colour Path (line-follower tiles), Smart Home / Garden rules world, a 3-colour factory with nested If | 🧪 In the tracker |
 | 2026-12-26 | Fake-score protection: ⚠️ Check scores built (dashboard); Robot Coder replay and timed game tickets saved as 4.6 for later | 💡 Idea (4.6) |
 | 2026-12-26 | Monthly Leaderboard built on the test page (one board per game, class + opt-in public, age filter, Top 5) — covers most of 4.4 | 🧪 In the tracker |
 | 2026-12-26 | Change avatars (parents, kids, teachers) and Robot Coder Wait block + "Robot Patrol" mission (patrolling robot chosen over traffic light, sliding door and charging pad) — built on the test page | 🧪 In the tracker |

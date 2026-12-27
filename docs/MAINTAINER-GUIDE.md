@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 26 December 2026"
+date: "Last updated: 27 December 2026"
 ---
 
 # 1. Read this first
@@ -291,7 +291,7 @@ To move a game between groups, cut its line from one group's `items` and paste i
 
 | Game (page id) | Code block | Easy things to change | Saved as |
 |---|---|---|---|
-| Robot Coder (`coder`) | CODER | `CHALLENGES` (grid puzzles: `name`, `hint`, `grid` size, `start` (optional `dir`: 0 up, 1 right, 2 down, 3 left), `goal`, `stars`, `walls`, optional `patrol` — a list of squares a patrol robot walks through, one square per block run; touching or swapping places with it = crash); `BLOCKS` (block labels: Move, Turn left/right, **⏳ Wait** — does nothing for one tick, Repeat). *Test page:* Challenge 4 "Robot Patrol" uses `patrol` + Wait — route: up, turn right, cross, turn left, climb to the star; shortest answer 11 blocks. If you change its walls or patrol, re-check the timing (no Wait should crash; a few Waits should work) | stars in `miniMakersAcademy` |
+| Robot Coder (`coder`) | CODER | `CHALLENGES` — each challenge has `name`, `hint`, and either a **grid** world (`grid` size, `start` with optional `dir` 0 up / 1 right / 2 down / 3 left, `goal`, `stars`, `walls`, optional `patrol` — squares a patrol robot walks through one per block; touching/swapping = crash) or `type:"factory"` (Sorting Factory: `parcels` = how many random 🟥/🟦 parcels per run). Optional for any challenge: `palette` (which blocks to offer — default Move, Turn left/right, Wait, Repeat, End repeat), `conds` (the If menu: grid `wall`/`open`, factory `red`/`blue`), `maxBlocks` (block limit — forces smart programs), `speed` (ms per step). `BLOCKS` holds every block: Move, Turn, ⏳ Wait, 🔁 Repeat ×, 🔁 Repeat until (⭐ reached / belt empty), ❓ If / ↪️ Else / End if, Push left/right. `parseProgram` turns the block list into a tree (a missing End closes at the end; a stray End is ignored); `runProgram` runs it (max 400 steps, then "stuck"). *Test page:* challenges 4 Robot Patrol, 5 Maze Runner, 6 Sorting Factory. If you change a maze, re-check that the smart program still works and that hard-coding needs more than `maxBlocks` | stars in `miniMakersAcademy` |
 | Robot Catch (`game`) | GAME (v2…) | Speeds and scoring inside the block; all art is drawn by code, sounds in `SFX` | best score in `miniMakersAcademy` |
 | LED Designer (`leds`) | micro:bit LED DESIGNER | `STAMPS` (ready-made pictures). Help page: `learn/led-designer-guide.html` | `miniMakersLeds` |
 | Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
@@ -798,6 +798,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |
 | 2026-12-26 | *(test page)* ⚠️ Check scores in the dashboard: flags unusual leaderboard results; admins remove a child's scores for a month (logged with a copy) (section 9G.4) | migrations `leaderboard_review`, `leaderboard_review_labels`; `learn/admin.html` |
 | 2026-12-26 | *(test page)* 🏆 Monthly Leaderboard: Top 5 per game per month, age and class filters, parent opt-in, admin hide, class board + public switch in the dashboard (section 9G) | migrations `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`; `learn/test.html`, `learn/admin.html` |
 | 2026-12-26 | *(test page)* Robot Patrol made harder after testing: turns before and after the crossing (section 6 games table) | `learn/test.html` |
