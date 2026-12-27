@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 27 December 2026"
+date: "Last updated: 28 December 2026"
 ---
 
 # 1. Read this first
@@ -297,6 +297,7 @@ To move a game between groups, cut its line from one group's `items` and paste i
 | Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
 | Binary Bots (`binary`) | BINARY BOTS | `BMODES` (how many cards / difficulty) | `miniMakersBinary` |
 | Robot Launch (`launch`) | ROBOT LAUNCH | `LWORLDS` (worlds and gravity), `LV_MAX` (launcher speed), `LTYPES` (level shapes) | `miniMakersLaunch` |
+| ⚙️ Chain Reaction Lab (`machines`, *test page*) | CHAIN REACTION LAB | `CR_LEVELS` — each level: `id`, `name`, `idea` (STEM idea), `goal`, `learn` (shown on success), `tray` (which parts and how many the child gets), `fixed` (parts already in the level: `ball`, `heavy`, `ramp`, `block`, `domino`, `box`, `seesaw`, `pad`, `fan`, goals `bell` / `button` / `basket`; position `x`,`y` in an 800×480 world, angle `a` in radians, `len`/`w`/`h`), `hint` (one placement that works — shown as a dotted ghost by 💡). `CR_PARTS` = part names and descriptions. Physics in `crMakeWorld` / `crStep` (Matter.js **0.20.0**, loaded from jsdelivr only when the game opens — `CR_MATTER_URL`). Note: Matter resets bounciness on fixed bodies, so the bouncy pad sets `restitution` after creating the body. **If you change a level, re-check it:** it must fail with no parts placed and its `hint` must still solve it | `miniMakersMachines` (`done` levels, `sandbox` parts; synced) |
 
 When changing numbers in a game, change one thing at a time and play it on both a phone and a PC.
 
@@ -320,6 +321,7 @@ All browser storage keys used by the site:
 | `miniMakersEsp32` | ESP32 Lab (test page only for now) |
 | `miniMakersBuilds` | Builds tracker edits (test page only) |
 | `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (section 9A) |
+| `miniMakersMachines` | Chain Reaction Lab: levels solved and the Sandbox machine (test page; synced) |
 | `miniMakersCoderSlow` | Robot Coder 🐢 Slow speed switch (test page; not synced) |
 | `miniMakersClassKid` | A class child logged in on this device: login token, name, class, sync bookkeeping (test page, section 9C) |
 | `mmCart` | Shop cart |
@@ -693,6 +695,7 @@ The **Top 5** in each category for one calendar month (Uganda time). Scores star
 | 🎯 Robot Launch | best run this month |
 | 🔌 Circuit Lab | different missions completed this month |
 | 📶 ESP32 Lab | lessons completed for the first time this month |
+| ⚙️ Chain Reaction Lab | different machine levels solved this month (test page) |
 
 LED Designer is not included (it's a drawing tool with no score). Ties: whoever reached the score first ranks higher.
 
@@ -799,6 +802,7 @@ Add one line per change, newest first: date — what changed — where.
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-26 | *(test page)* Change avatars: parent ✏️ edit, kids pick their own (family + class logins), teacher/admin 🎨 in the dashboard class page; Activity log now says what changed (9A.4, 9C.4, 9F) | migrations `change_avatars`, `class_set_avatar_clear_actor`; `learn/test.html`, `learn/admin.html` |
+| 2026-12-28 | *(test page)* New game ⚙️ Chain Reaction Lab: physics puzzles with ramps, dominoes, levers, bouncy pads and fans (6 levels + Sandbox, 💡 hints); new progress key `miniMakersMachines`; Monthly Leaderboard category `machines` (sections 6, 9G) | `learn/test.html`, `learn/admin.html`, migration `leaderboard_machines` |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

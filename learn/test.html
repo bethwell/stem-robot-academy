@@ -531,6 +531,26 @@
   @keyframes facLand { from { transform:scale(1.9) translateY(-14px); } to { transform:none; } }
   @keyframes facOk { 0%,100% { border-color:#fdba74; background:#fff7ed; } 40% { border-color:#22c55e; background:#dcfce7; } }
   @keyframes facBad { 0%,100% { border-color:#fdba74; background:#fff7ed; } 20%,60% { border-color:#ef4444; background:#fee2e2; transform:translateX(-3px); } 40%,80% { transform:translateX(3px); } }
+
+  /* Chain Reaction Lab */
+  .cr-panel { padding:14px; }
+  .cr-goal { background:#f0f9ff; border:2px solid #bae6fd; border-radius:12px; padding:8px 12px; font-size:.9rem; color:#0c4a6e; margin-bottom:10px; }
+  .cr-idea { display:inline-block; background:#fef3c7; color:#92400e; border-radius:999px; padding:1px 8px; font-size:.75rem; font-weight:800; margin-left:4px; }
+  .cr-stage { position:relative; border-radius:14px; overflow:hidden; border:3px solid #0ea5e9; background:#e0f2fe; }
+  #cr-canvas { display:block; width:100%; height:auto; aspect-ratio:800/480; touch-action:none; cursor:grab; }
+  .cr-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.7); font-weight:800; color:#0369a1; }
+  .cr-tray { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:6px; margin-top:10px; align-items:stretch; }
+  .cr-tray-lbl { grid-column:1/-1; font-weight:800; font-size:.85rem; color:#334155; }
+  .cr-part { display:flex; align-items:center; gap:8px; text-align:left; border:2px solid #bae6fd; background:#fff; border-radius:12px; padding:6px 10px; cursor:pointer; font-family:inherit; color:#0f172a; }
+  .cr-part.goal { border-color:#fde68a; background:#fffbeb; }
+  .cr-part:disabled { opacity:.45; cursor:default; }
+  .cr-part b { display:block; font-size:.85rem; } .cr-part small { display:block; font-size:.68rem; color:#64748b; line-height:1.2; }
+  .cr-pe { font-size:1.4rem; } .cr-left { margin-left:auto; font-weight:900; color:#0369a1; }
+  .cr-tools { margin-top:10px; background:#fff7ed; border:2px solid #fed7aa; border-radius:12px; padding:8px 10px; font-size:.85rem; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .cr-tools button { border:none; background:#ff8c00; color:#fff; border-radius:10px; padding:6px 10px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .cr-tip { margin:8px 0 0; } .cr-rotate-tip { display:none; } @media (max-width:560px) and (orientation:portrait){ .cr-rotate-tip { display:inline; } }
+  .cr-ctrl { display:flex; gap:8px; margin-top:10px; }
+  .cr-ctrl .btn-run { flex:1; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -1124,6 +1144,357 @@ async function runProgram(){
   }
   S.running = false;
   render();
+}
+
+
+/* ================= CHAIN REACTION LAB (test page; physics: Matter.js 0.20.0, loaded only when the game opens) ================= */
+// ===== CHAIN REACTION LAB core (physics: Matter.js 0.20.0) =====
+var CR_W = 800, CR_H = 480, CR_GROUND = 460;
+// Parts a child can place. size: ramp/pad length; all angles in radians (positive = clockwise on screen)
+var CR_PARTS = {
+  ball:   { e:"⚪", name:"Ball",        does:"Rolls down ramps and knocks things over", idea:"gravity" },
+  heavy:  { e:"⚫", name:"Heavy ball",  does:"10× heavier — great for pushing and launching", idea:"mass" },
+  ramp:   { e:"📏", name:"Ramp",        does:"A slope: turns falling into rolling", len:200, idea:"inclined plane" },
+  domino: { e:"🁢", name:"Domino",      does:"Falls over and pushes the next one", idea:"energy transfer" },
+  box:    { e:"📦", name:"Box",         does:"Slides and gets pushed around", idea:"friction" },
+  seesaw: { e:"⚖️", name:"Lever",       does:"A plank on a pivot — push one end down, the other goes up", len:220, idea:"lever" },
+  pad:    { e:"🟩", name:"Bouncy pad",  does:"Bounces balls off at an angle", len:90, idea:"elastic energy" },
+  fan:    { e:"🌀", name:"Fan",         does:"Blows things the way it points", idea:"force" },
+  bell:   { e:"🔔", name:"Bell",        does:"The goal: ring it!", goal:true },
+  basket: { e:"🧺", name:"Basket",      does:"The goal: get a ball inside", goal:true },
+  button: { e:"🔴", name:"Button",      does:"The goal: press it to light the lamp", goal:true }
+};
+function crLen(p){ return p.len || (CR_PARTS[p.t] && CR_PARTS[p.t].len) || 0; }
+// Build a Matter world from a level's fixed parts + the child's placed parts
+function crMakeWorld(M, level, placed){
+  var E = M.Engine.create({ gravity:{ x:0, y:1, scale:0.001 } });
+  E.positionIterations = 20; E.velocityIterations = 20;
+  var B = M.Bodies, W = { M:M, engine:E, items:[], fans:[], goals:[], won:false, t:0, rung:0 };
+  var add = function(body, spec, extra){ M.Composite.add(E.world, body); var it = { body:body, spec:spec }; for (var k in extra) it[k] = extra[k]; W.items.push(it); return it; };
+  // floor + side walls
+  add(B.rectangle(CR_W/2, CR_GROUND + 30, CR_W + 200, 60, { isStatic:true, friction:0.9, frictionStatic:1.2, label:"floor" }), { t:"floor" });
+  add(B.rectangle(-30, CR_H/2, 60, CR_H*2, { isStatic:true, label:"wall" }), { t:"wallL" });
+  add(B.rectangle(CR_W + 30, CR_H/2, 60, CR_H*2, { isStatic:true, label:"wall" }), { t:"wallR" });
+  var all = (level.fixed || []).map(function(p){ return [p, true]; }).concat((placed || []).map(function(p){ return [p, false]; }));
+  all.forEach(function(pair){
+    var p = pair[0], fixed = pair[1], a = p.a || 0, o;
+    switch (p.t){
+      case "ball":   o = add(B.circle(p.x, p.y, 14, { restitution:0.35, friction:0.02, frictionAir:0.001, density:0.002, label:"ball" }), p, { fixed:fixed }); break;
+      case "heavy":  o = add(B.circle(p.x, p.y, 18, { restitution:0.1, friction:0.05, frictionAir:0.001, density:0.02, label:"heavy" }), p, { fixed:fixed }); break;
+      case "ramp":   o = add(B.rectangle(p.x, p.y, crLen(p), 12, { isStatic:true, angle:a, friction:0.03, label:"ramp" }), p, { fixed:fixed }); break;
+      case "block":  o = add(B.rectangle(p.x, p.y, p.w, p.h, { isStatic:true, angle:a, friction:0.4, label:"block" }), p, { fixed:fixed }); break;
+      case "domino": o = add(B.rectangle(p.x, p.y, 12, 80, { angle:a, density:0.001, friction:0.1, restitution:0, label:"domino" }), p, { fixed:fixed }); break;
+      case "box":    o = add(B.rectangle(p.x, p.y, 40, 40, { angle:a, density:0.001, friction:0.3, label:"box" }), p, { fixed:fixed }); break;
+      case "pad":    var pb = B.rectangle(p.x, p.y, crLen(p), 14, { isStatic:true, angle:a, label:"pad" });
+                     pb.restitution = 1.25; pb.friction = 0; // Matter resets these on static bodies, so set them afterwards
+                     o = add(pb, p, { fixed:fixed }); break;
+      case "seesaw":
+        // plank with a small lip at each end (like a catapult spoon), built flat then rotated
+        var L = crLen(p);
+        var plank = M.Body.create({ parts:[
+          B.rectangle(p.x, p.y, L, 12, { density:0.002 }),
+          B.rectangle(p.x - L/2 + 4, p.y - 14, 8, 18, { density:0.002 }),
+          B.rectangle(p.x + L/2 - 4, p.y - 14, 8, 18, { density:0.002 })
+        ], friction:0.5, label:"seesaw" });
+        M.Body.setCentre(plank, { x:p.x, y:p.y }, false);
+        M.Body.setAngle(plank, a);
+        M.Composite.add(E.world, M.Constraint.create({ bodyA:plank, pointA:{x:0,y:0}, pointB:{ x:p.x, y:p.y }, stiffness:1, length:0 }));
+        o = add(plank, p, { fixed:fixed, pivot:{ x:p.x, y:p.y } });
+        M.Composite.add(E.world, plank); W.items.pop(); W.items.push(o); // (constraint first, keep one item)
+        break;
+      case "fan":    W.fans.push(p); W.items.push({ spec:p, fixed:fixed, fan:true }); break;
+      case "bell":   o = add(B.circle(p.x, p.y, 24, { isStatic:true, isSensor:true, label:"bell" }), p, { fixed:fixed, goal:true }); W.goals.push(o); break;
+      case "button": o = add(B.rectangle(p.x, p.y, (p.w || 54), 18, { isStatic:true, isSensor:true, label:"button" }), p, { fixed:fixed, goal:true }); W.goals.push(o); break;
+      case "basket":
+        // a U shape: two walls + floor, and a sensor inside
+        var bw = p.w || 110, bh = p.h || 70;
+        add(B.rectangle(p.x - bw/2, p.y - bh/2, 8, bh, { isStatic:true, label:"block" }), { t:"basketWall" });
+        add(B.rectangle(p.x + bw/2, p.y - bh/2, 8, bh, { isStatic:true, label:"block" }), { t:"basketWall" });
+        add(B.rectangle(p.x, p.y, bw + 8, 8, { isStatic:true, label:"block" }), { t:"basketWall" });
+        o = add(B.rectangle(p.x, p.y - bh/2 + 6, bw - 12, bh - 16, { isStatic:true, isSensor:true, label:"basket" }), p, { fixed:fixed, goal:true, inside:0 }); W.goals.push(o); break;
+    }
+  });
+  W.dyn = W.items.filter(function(it){ return it.body && !it.body.isStatic; });
+  M.Events.on(E, "collisionStart", function(ev){
+    ev.pairs.forEach(function(pr){
+      [[pr.bodyA, pr.bodyB],[pr.bodyB, pr.bodyA]].forEach(function(x){
+        var g = x[0], other = x[1];
+        if (other.isStatic) return;
+        if (g.label === "bell" || g.label === "button"){ var it = W.goals.filter(function(q){ return q.body === g; })[0]; if (it && !it.hit){ it.hit = true; it.hitAt = W.t; } }
+      });
+    });
+  });
+  return W;
+}
+// one physics step (1/60 s): fans push, baskets count balls resting inside
+function crStep(W){
+  var M = W.M;
+  W.fans.forEach(function(f){
+    var a = f.a || 0, dx = Math.cos(a), dy = Math.sin(a), reach = f.reach || 300, half = 45;
+    W.dyn.forEach(function(it){
+      var b = it.body, rx = b.position.x - f.x, ry = b.position.y - f.y;
+      var along = rx*dx + ry*dy, side = -rx*dy + ry*dx;
+      if (along > 10 && along < reach && Math.abs(side) < half){
+        var k = 0.0032 * (1 - along/reach*0.6) * b.mass;
+        M.Body.applyForce(b, b.position, { x:dx*k, y:dy*k });
+      }
+    });
+  });
+  M.Engine.update(W.engine, 1000/60);
+  W.t += 1/60;
+  W.goals.forEach(function(g){
+    if (g.spec.t !== "basket" || g.hit) return;
+    var s = g.body.bounds, any = W.dyn.some(function(it){ var p = it.body.position; return (it.spec.t === "ball" || it.spec.t === "heavy") && p.x > s.min.x && p.x < s.max.x && p.y > s.min.y && p.y < s.max.y; });
+    g.inside = any ? g.inside + 1 : 0;
+    if (g.inside > 20){ g.hit = true; g.hitAt = W.t; }
+  });
+  if (!W.won && W.goals.length && W.goals.every(function(g){ return g.hit; })){ W.won = true; W.wonAt = W.t; }
+}
+
+// Level designs (checked by simulation 28 Dec 2026). hint = one placement that works (shown as a ghost by 💡 Hint)
+var CR_LEVELS = [
+  { id:"ramp", name:"Roll to the Bell", idea:"Ramps (inclined planes)", age:7,
+    goal:"Make the ball ring the 🔔 bell.", learn:"A ramp is an <b>inclined plane</b> — one of the six simple machines. It turns a straight fall into a roll, and the steeper the ramp, the faster the ball goes.",
+    tray:{ ramp:1 }, fixed:[ {t:"ball",x:110,y:60}, {t:"bell",x:660,y:425} ],
+    hint:[ {t:"ramp",x:165,y:190,a:0.55,len:200} ] },
+  { id:"domino", name:"Domino Run", idea:"Energy transfer", age:7,
+    goal:"The ball can't reach the 🔴 button on the shelf. Use dominoes to carry the push to it!", learn:"Each domino passes its <b>energy</b> to the next one. A small push at the start can travel a long way — that's a <b>chain reaction</b>.",
+    tray:{ domino:6 }, fixed:[ {t:"ball",x:50,y:150}, {t:"ramp",x:110,y:300,a:0.55,len:220}, {t:"block",x:140,y:430,w:280,h:60}, {t:"block",x:660,y:445,w:140,h:30}, {t:"button",x:625,y:421,w:80} ],
+    hint:[ {t:"domino",x:300,y:420}, {t:"domino",x:346,y:420}, {t:"domino",x:392,y:420}, {t:"domino",x:438,y:420}, {t:"domino",x:484,y:420}, {t:"domino",x:530,y:420} ] },
+  { id:"lever", name:"Lever Launch", idea:"Levers", age:8,
+    goal:"Launch the small ball up to the 🔔 bell. Drop the heavy ball on the lever!", learn:"A <b>lever</b> is a plank that turns on a <b>pivot (fulcrum)</b>. Push one end down and the other end goes up. Drop the heavy ball from higher up and it has more <b>energy</b> to launch the small ball higher.",
+    tray:{ heavy:1 }, fixed:[ {t:"seesaw",x:330,y:420,a:-0.3,len:220}, {t:"ball",x:236,y:400}, {t:"bell",x:450,y:215} ],
+    hint:[ {t:"heavy",x:410,y:90} ] },
+  { id:"bounce", name:"Bounce Over", idea:"Elastic energy", age:8,
+    goal:"Bounce the ball over the wall into the 🧺 basket.", learn:"A <b>bouncy pad</b> stores the ball's energy for a moment and gives it back — that's <b>elastic energy</b>. The angle of the pad decides which way the ball flies.",
+    tray:{ pad:1, ramp:1 }, fixed:[ {t:"ball",x:140,y:50}, {t:"block",x:420,y:370,w:24,h:180}, {t:"basket",x:655,y:452,w:190,h:70} ],
+    hint:[ {t:"pad",x:150,y:360,a:0.2,len:90} ] },
+  { id:"fan", name:"Fan Power", idea:"Forces (push)", age:8,
+    goal:"The ball won't move by itself. Blow it up the ramp and into the 🧺 basket!", learn:"A <b>force</b> is a push or a pull. The fan pushes air, and the air pushes the ball. A bigger push for longer makes the ball go faster.",
+    tray:{ fan:1 }, fixed:[ {t:"ball",x:200,y:444}, {t:"ramp",x:500,y:430,a:-0.5,len:150}, {t:"basket",x:660,y:452,w:120,h:60} ],
+    hint:[ {t:"fan",x:110,y:440,a:0} ] },
+  { id:"machine", name:"Grand Machine", idea:"Putting machines together", age:9,
+    goal:"Use a ramp AND dominoes: get the falling ball to set off a domino run that presses the 🔴 button.", learn:"Real machines join simple machines together — a ramp feeds a chain reaction that does the job at the end. Engineers call each step a <b>stage</b>.",
+    tray:{ ramp:1, domino:6 }, fixed:[ {t:"ball",x:60,y:60}, {t:"block",x:140,y:430,w:280,h:60}, {t:"block",x:660,y:445,w:140,h:30}, {t:"button",x:625,y:421,w:80} ],
+    hint:[ {t:"ramp",x:120,y:250,a:0.5,len:200}, {t:"domino",x:300,y:420}, {t:"domino",x:346,y:420}, {t:"domino",x:392,y:420}, {t:"domino",x:438,y:420}, {t:"domino",x:484,y:420}, {t:"domino",x:530,y:420} ] }
+];
+
+// ===== CHAIN REACTION LAB: page, editor and drawing (test page) =====
+var CR_MATTER_URL = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";
+var CRS = { lv:0, placed:{}, sel:-1, mode:"edit", W:null, raf:0, msg:null, hintUntil:0, drag:null, runStart:0, loading:false, failed:false, spin:0 };
+var CR_SAVE = "miniMakersMachines";
+function crLoad(){ try { return JSON.parse(localStorage.getItem(CR_SAVE)) || {}; } catch(e){ return {}; } }
+function crSave(d){ try { localStorage.setItem(CR_SAVE, JSON.stringify(d)); } catch(e){} }
+var CR_SANDBOX = { id:"sandbox", name:"Sandbox", idea:"Your own machine", goal:"Build anything you like! Add a 🔔 bell, 🔴 button or 🧺 basket as the goal, then press ▶ Start.", learn:"",
+  tray:{ ball:99, heavy:99, ramp:99, domino:99, box:99, seesaw:99, pad:99, fan:99, bell:3, button:3, basket:3 }, fixed:[] };
+function crLevel(){ return CRS.lv === "sandbox" ? CR_SANDBOX : CR_LEVELS[CRS.lv]; }
+function crPlaced(){ var id = crLevel().id; if (!CRS.placed[id]){ CRS.placed[id] = id === "sandbox" ? (crLoad().sandbox || []) : []; } return CRS.placed[id]; }
+function crLeft(t){ return crLevel().tray[t] - crPlaced().filter(function(p){ return p.t === t; }).length; }
+function crNeedMatter(cb){
+  if (window.Matter) return cb();
+  if (CRS.loading) return;
+  CRS.loading = true;
+  var s = document.createElement("script"); s.src = CR_MATTER_URL; s.crossOrigin = "anonymous";
+  s.onload = function(){ CRS.loading = false; cb(); };
+  s.onerror = function(){ CRS.loading = false; CRS.failed = true; CRS.msg = { ok:false, text:"Couldn't load the physics engine. Check your internet connection and open the game again." }; if (S.tab === "machines") renderMachines(); };
+  document.head.appendChild(s);
+}
+function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; if (CRS.W && window.Matter){ Matter.Engine.clear(CRS.W.engine); } CRS.W = null; CRS.mode = "edit"; }
+
+function renderMachines(){
+  var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
+  var h = '<div class="page"><h2 class="page-title">⚙️ Chain Reaction Lab</h2>'
+    + '<p class="page-sub">Build a machine that does the job! Place parts, press <b>▶ Start</b> and watch the chain reaction. If it doesn\'t work, move things and try again — that\'s what engineers do.</p><div class="ch-pills">';
+  CR_LEVELS.forEach(function(l, i){ h += '<button class="pill'+(CRS.lv === i ? " active" : "")+'" data-crl="'+i+'">'+(done[l.id] ? "✅ " : "")+(i+1)+'. '+l.name+'</button>'; });
+  h += '<button class="pill'+(sandbox ? " active" : "")+'" data-crl="sandbox">🎨 Sandbox</button></div>'
+    + '<div class="panel cr-panel"><div class="cr-goal"><b>'+(sandbox ? "🎨 Sandbox" : "Level "+(CRS.lv+1)+": "+lv.name)+'</b> — '+lv.goal+(sandbox ? '' : ' <span class="cr-idea">🧪 '+lv.idea+'</span>')+'</div>'
+    + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
+    + (CRS.loading || !window.Matter ? '<div class="cr-loading">'+(CRS.failed ? '⚠️ Physics engine not loaded' : '⚙️ Loading the physics engine…')+'</div>' : '') + '</div>';
+  // part tray
+  h += '<div class="cr-tray"><span class="cr-tray-lbl">'+(sandbox ? 'Parts:' : 'Your parts:')+'</span>';
+  Object.keys(lv.tray).forEach(function(t){
+    var P = CR_PARTS[t], left = crLeft(t);
+    h += '<button class="cr-part'+(P.goal ? " goal" : "")+'" data-crp="'+t+'" '+(left <= 0 || CRS.mode !== "edit" ? "disabled" : "")+' title="'+P.does+'"><span class="cr-pe">'+P.e+'</span><span><b>'+P.name+'</b><small>'+P.does+'</small></span>'+(sandbox ? '' : '<span class="cr-left">×'+left+'</span>')+'</button>';
+  });
+  h += '</div>';
+  // selected part tools
+  var sel = CRS.mode === "edit" ? crPlaced()[CRS.sel] : null;
+  if (sel){
+    var turn = ["ramp","pad","domino","box","fan","seesaw"].indexOf(sel.t) >= 0, longer = sel.t === "ramp" || sel.t === "pad" || sel.t === "seesaw";
+    h += '<div class="cr-tools"><b>'+CR_PARTS[sel.t].e+' '+CR_PARTS[sel.t].name+'</b> — drag it to move.'
+      + (turn ? ' <button data-crt="rotL">↺ Turn</button><button data-crt="rotR">↻ Turn</button>' : '')
+      + (longer ? ' <button data-crt="short">➖ Shorter</button><button data-crt="long">➕ Longer</button>' : '')
+      + ' <button data-crt="del">🗑️ Remove</button></div>';
+  } else if (CRS.mode === "edit") h += '<p class="tiny-tip cr-tip">👆 Tap a part above to add it, then <b>drag</b> it into place. Tap a part in the machine to turn, resize or remove it. Grey parts are fixed.<span class="cr-rotate-tip"> 📱 Tip: turn your phone sideways for a bigger machine.</span></p>';
+  h += '<div class="cr-ctrl">'
+    + (CRS.mode === "edit" ? '<button class="btn-run" id="cr-go" '+(window.Matter ? '' : 'disabled')+'>▶ Start</button>' : '<button class="btn-run" id="cr-reset">⟲ Reset (keep my parts)</button>')
+    + (sandbox ? '' : '<button class="btn-clear" id="cr-hint" title="Show a hint">💡</button>')
+    + '<button class="btn-clear" id="cr-clear" title="Remove all my parts">🧹</button></div>';
+  if (CRS.msg) h += '<div class="'+(CRS.msg.ok ? "msg-ok" : "msg-no")+'">'+CRS.msg.text+'</div>';
+  h += '</div></div>';
+  el("app").innerHTML = h;
+  crBind();
+  if (!window.Matter) crNeedMatter(function(){ if (S.tab === "machines") renderMachines(); });
+  crDrawNow();
+}
+function crBind(){
+  var app = el("app");
+  app.querySelectorAll("[data-crl]").forEach(function(b){ b.onclick = function(){ crStopRun(); var v = b.getAttribute("data-crl"); CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); }; });
+  app.querySelectorAll("[data-crp]").forEach(function(b){ b.onclick = function(){
+    var t = b.getAttribute("data-crp"); if (crLeft(t) <= 0 || CRS.mode !== "edit") return;
+    var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
+    if (P.len) p.len = P.len;
+    if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
+    crPlaced().push(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
+  }; });
+  app.querySelectorAll("[data-crt]").forEach(function(b){ b.onclick = function(){
+    var p = crPlaced()[CRS.sel]; if (!p) return; var a = b.getAttribute("data-crt"), step = Math.PI/12;
+    if (a === "rotL") p.a = (p.a || 0) - step; else if (a === "rotR") p.a = (p.a || 0) + step;
+    else if (a === "long" || a === "short"){ var lim = p.t === "pad" ? [60,140,20] : p.t === "seesaw" ? [160,280,40] : [120,360,40]; p.len = Math.max(lim[0], Math.min(lim[1], (p.len || CR_PARTS[p.t].len) + (a === "long" ? lim[2] : -lim[2]))); }
+    else if (a === "del"){ crPlaced().splice(CRS.sel, 1); CRS.sel = -1; }
+    crSaveSandbox(); renderMachines();
+  }; });
+  var go = el("cr-go"); if (go) go.onclick = crStart;
+  var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); CRS.msg = null; renderMachines(); };
+  var hi = el("cr-hint"); if (hi) hi.onclick = function(){ crStopRun(); CRS.hintUntil = Date.now() + 5000; CRS.msg = { ok:false, text:"💡 Hint: the faint dotted shapes show one way that works. Try putting your parts there — there are other ways too!" }; renderMachines(); crHintTick(); };
+  el("cr-clear").onclick = function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
+  var cv = el("cr-canvas"); if (!cv) return;
+  cv.style.touchAction = "none";
+  cv.onpointerdown = function(e){
+    if (CRS.mode !== "edit") return;
+    var pt = crPoint(cv, e), list = crPlaced(), hit = -1, pad = 16 * CR_W / cv.getBoundingClientRect().width; // ~16 screen pixels of finger room
+    for (var i = list.length - 1; i >= 0; i--){ if (crHit(list[i], pt, pad)){ hit = i; break; } }
+    if (hit !== CRS.sel){ CRS.sel = hit; CRS.msg = null; renderMachines(); cv = el("cr-canvas"); }
+    if (hit >= 0){ CRS.drag = { i:hit, dx:list[hit].x - pt.x, dy:list[hit].y - pt.y, id:e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch(x){} }
+  };
+  cv.onpointermove = function(e){
+    if (!CRS.drag || CRS.mode !== "edit") return;
+    var pt = crPoint(cv, e), p = crPlaced()[CRS.drag.i]; if (!p) return;
+    p.x = Math.max(10, Math.min(CR_W - 10, pt.x + CRS.drag.dx)); p.y = Math.max(10, Math.min(CR_GROUND - 4, pt.y + CRS.drag.dy));
+    crDrawNow();
+  };
+  cv.onpointerup = cv.onpointercancel = function(){ if (CRS.drag){ CRS.drag = null; crSaveSandbox(); } };
+}
+function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
+function crHintTick(){ crDrawNow(); if (Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit") setTimeout(crHintTick, 250); }
+function crPoint(cv, e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * CR_W / r.width, y:(e.clientY - r.top) * CR_H / r.height }; }
+function crSize(p){
+  switch (p.t){
+    case "ball": return [18,18]; case "heavy": return [22,22]; case "domino": return [12,44]; case "box": return [24,24];
+    case "ramp": case "pad": case "seesaw": return [crLen(p)/2 + 4, 16]; case "fan": return [28,28];
+    case "bell": return [30,30]; case "button": return [(p.w||54)/2 + 4, 16]; case "basket": return [(p.w||110)/2 + 6, (p.h||70)/2 + 6];
+  }
+  return [20,20];
+}
+function crHit(p, pt, pad){
+  pad = Math.max(6, pad || 6);
+  var a = -(p.a || 0), dx = pt.x - p.x, dy = pt.y - (p.t === "basket" ? p.y - (p.h||70)/2 : p.y);
+  var lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a), s = crSize(p);
+  return Math.abs(lx) <= s[0] + pad && Math.abs(ly) <= s[1] + pad;
+}
+function crStart(){
+  if (!window.Matter || CRS.mode !== "edit") return;
+  var lv = crLevel();
+  CRS.W = crMakeWorld(Matter, lv, crPlaced()); CRS.mode = "run"; CRS.sel = -1; CRS.msg = null; CRS.runStart = Date.now(); CRS.hintUntil = 0;
+  renderMachines();
+  var acc = 0, last = performance.now();
+  function frame(now){
+    if (!CRS.W || S.tab !== "machines"){ CRS.raf = 0; return; }
+    acc += Math.min(100, now - last); last = now;
+    while (acc >= 1000/60){ crStep(CRS.W); acc -= 1000/60; }
+    CRS.spin += 0.3;
+    crDrawNow();
+    var W = CRS.W;
+    if (W.won && !W.celebrated){ W.celebrated = true; crWin(); }
+    if (!W.won && W.t > 25 && !W.toldFail){ W.toldFail = true; CRS.msg = { ok:false, text:lv.id === "sandbox" ? "⏹ Your machine has stopped. Tap ⟲ Reset to change it." : "🤔 Not quite! Tap ⟲ Reset, move or turn your parts, and try again. Stuck? Tap 💡 for a hint." }; crMsgOnly(); }
+    if (W.t > 40){ CRS.raf = 0; return; }
+    CRS.raf = requestAnimationFrame(frame);
+  }
+  CRS.raf = requestAnimationFrame(frame);
+}
+function crMsgOnly(){ var app = el("app"), old = app.querySelector(".cr-panel .msg-ok, .cr-panel .msg-no"); if (old) old.remove(); if (!CRS.msg) return; var d = document.createElement("div"); d.className = CRS.msg.ok ? "msg-ok" : "msg-no"; d.innerHTML = CRS.msg.text; app.querySelector(".cr-panel").appendChild(d); }
+function crWin(){
+  var lv = crLevel(), d = crLoad(); d.done = d.done || {};
+  if (lv.id === "sandbox"){ CRS.msg = { ok:true, text:"🎉 Your machine did it! Great engineering. Can you make it even crazier?" }; crMsgOnly(); return; }
+  var first = !d.done[lv.id]; d.done[lv.id] = true; crSave(d);
+  lbSubmit("machines", 1, lv.id);
+  var next = CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' Now try the 🎨 Sandbox and build your own machine!';
+  CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
+  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  award(first ? 3 : 1, first ? "Machine level complete! ⚙️⭐" : "Machine works again! ⚙️");
+  var pills = document.querySelectorAll("[data-crl]"); if (pills[CRS.lv] && pills[CRS.lv].textContent.indexOf("✅") < 0) pills[CRS.lv].textContent = "✅ " + pills[CRS.lv].textContent;
+}
+
+// ---------- drawing ----------
+function crDrawNow(){
+  var cv = el("cr-canvas"); if (!cv) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(CR_W * dpr), ch = Math.round(CR_H * dpr);
+  if (cv.width !== cw){ cv.width = cw; cv.height = ch; }
+  var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // sky + floor
+  var g = c.createLinearGradient(0, 0, 0, CR_H); g.addColorStop(0, "#e0f2fe"); g.addColorStop(1, "#f0f9ff"); c.fillStyle = g; c.fillRect(0, 0, CR_W, CR_H);
+  c.strokeStyle = "rgba(14,116,144,.07)"; c.lineWidth = 1; for (var gx = 0; gx < CR_W; gx += 40){ c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, CR_GROUND); c.stroke(); } for (var gy = 0; gy < CR_GROUND; gy += 40){ c.beginPath(); c.moveTo(0, gy); c.lineTo(CR_W, gy); c.stroke(); }
+  c.fillStyle = "#a3e635"; c.fillRect(0, CR_GROUND, CR_W, 4); c.fillStyle = "#84cc16"; c.fillRect(0, CR_GROUND + 4, CR_W, CR_H - CR_GROUND);
+  var lv = crLevel(), W = CRS.W;
+  if (W){
+    W.items.forEach(function(it){ if (!it.spec || /^(floor|wallL|wallR|basketWall)$/.test(it.spec.t)) return;
+      var b = it.body, sp = b ? Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle }) : it.spec;
+      if (it.spec.t === "basket") sp = it.spec;
+      if (it.spec.t === "seesaw") sp = Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle });
+      crDrawPart(c, sp, { fixed:it.fixed, hit:it.hit, run:true }); });
+  } else {
+    lv.fixed.forEach(function(p){ crDrawPart(c, p, { fixed:true }); });
+    crPlaced().forEach(function(p, i){ crDrawPart(c, p, { placed:true, sel:i === CRS.sel }); });
+    if (Date.now() < CRS.hintUntil && lv.hint){ c.save(); c.globalAlpha = 0.45; c.setLineDash([6,5]); lv.hint.forEach(function(p){ crDrawPart(c, p, { ghost:true }); }); c.restore(); }
+  }
+}
+function crRect(c, w, h, fill, stroke){ c.fillStyle = fill; c.fillRect(-w/2, -h/2, w, h); if (stroke){ c.strokeStyle = stroke; c.lineWidth = 2; c.strokeRect(-w/2, -h/2, w, h); } }
+function crDrawPart(c, p, o){
+  o = o || {};
+  c.save(); c.translate(p.x, p.y);
+  var ghost = o.ghost;
+  if (o.sel){ var s = crSize(p); c.save(); c.rotate(p.a || 0); c.setLineDash([6,4]); c.strokeStyle = "#f59e0b"; c.lineWidth = 3; c.strokeRect(-s[0]-6, -s[1]-6 - (p.t === "basket" ? (p.h||70)/2 : 0), 2*s[0]+12, 2*s[1]+12); c.restore(); }
+  switch (p.t){
+    case "ramp": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#92400e"; c.lineWidth = 2; c.strokeRect(-crLen(p)/2, -6, crLen(p), 12); break; }
+      crRect(c, crLen(p), 12, o.fixed ? "#a8a29e" : "#c2853c", o.fixed ? "#78716c" : "#7c4a1e"); c.strokeStyle = "rgba(0,0,0,.15)"; for (var i = -crLen(p)/2 + 16; i < crLen(p)/2; i += 22){ c.beginPath(); c.moveTo(i, -6); c.lineTo(i, 6); c.stroke(); } break;
+    case "block": c.rotate(p.a || 0); crRect(c, p.w, p.h, "#cbd5e1", "#64748b"); c.strokeStyle = "rgba(100,116,139,.35)"; c.lineWidth = 1; for (var by = -p.h/2 + 12; by < p.h/2; by += 12){ c.beginPath(); c.moveTo(-p.w/2, by); c.lineTo(p.w/2, by); c.stroke(); } break;
+    case "pad": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#15803d"; c.lineWidth = 2; c.strokeRect(-crLen(p)/2, -7, crLen(p), 14); break; }
+      crRect(c, crLen(p), 14, "#22c55e", "#15803d"); c.strokeStyle = "#166534"; c.lineWidth = 2; c.beginPath(); for (var sx = -crLen(p)/2 + 6, k = 0; sx <= crLen(p)/2 - 6; sx += 8, k++){ c.lineTo(sx, 7 + (k % 2 ? 6 : 1)); } c.stroke(); break;
+    case "domino": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#334155"; c.lineWidth = 2; c.strokeRect(-6, -40, 12, 80); break; }
+      crRect(c, 12, 80, o.fixed ? "#e5e7eb" : "#fefce8", "#1f2937"); c.fillStyle = "#1f2937"; [-22,-10,12,24].forEach(function(dy){ c.beginPath(); c.arc(0, dy, 2.2, 0, 7); c.fill(); }); c.fillRect(-6, 0, 12, 1.5); break;
+    case "box": c.rotate(p.a || 0); crRect(c, 40, 40, "#d6a46c", "#8b5a2b"); c.strokeStyle = "#8b5a2b"; c.beginPath(); c.moveTo(-20, -6); c.lineTo(20, -6); c.stroke(); break;
+    case "ball": case "heavy":
+      var r = p.t === "ball" ? 14 : 18;
+      if (ghost){ c.strokeStyle = "#0f172a"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); break; }
+      var gr = c.createRadialGradient(-r/3, -r/3, 2, 0, 0, r); gr.addColorStop(0, p.t === "ball" ? "#ffffff" : "#9ca3af"); gr.addColorStop(1, p.t === "ball" ? "#38bdf8" : "#1f2937");
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.rotate(p.a || 0); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r*0.6, -0.6, 0.6); c.stroke(); break;
+    case "seesaw":
+      var L = crLen(p);
+      if (!o.run || true){ c.save(); c.rotate(0); c.fillStyle = "#64748b"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, CR_GROUND - p.y); c.lineTo(18, CR_GROUND - p.y); c.closePath(); c.fill(); c.restore(); }
+      c.rotate(p.a || 0); crRect(c, L, 12, o.fixed ? "#d4a373" : "#c2853c", "#7c4a1e"); c.fillStyle = "#7c4a1e"; c.fillRect(-L/2, -23, 8, 18); c.fillRect(L/2 - 8, -23, 8, 18);
+      c.fillStyle = "#334155"; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill(); break;
+    case "fan":
+      c.rotate(p.a || 0);
+      c.strokeStyle = "rgba(14,165,233,.35)"; c.lineWidth = 2; c.setLineDash([8,8]); c.lineDashOffset = -CRS.spin * 6;
+      for (var wy = -30; wy <= 30; wy += 20){ c.beginPath(); c.moveTo(26, wy); c.lineTo(o.run ? 280 : 120, wy); c.stroke(); }
+      c.setLineDash([]); c.fillStyle = "#475569"; c.fillRect(-22, -26, 10, 52);
+      c.save(); c.translate(-2, 0); c.rotate(o.run ? CRS.spin : 0.3); c.fillStyle = "#0ea5e9"; for (var bl = 0; bl < 3; bl++){ c.rotate(Math.PI*2/3); c.beginPath(); c.ellipse(0, -11, 6, 12, 0, 0, 7); c.fill(); } c.restore();
+      c.fillStyle = "#1e293b"; c.beginPath(); c.arc(-2, 0, 4, 0, 7); c.fill(); break;
+    case "bell":
+      var sw = o.hit ? Math.sin(Date.now()/70) * 0.4 : 0; c.rotate(sw); c.font = "40px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🔔", 0, 0);
+      if (o.hit){ c.strokeStyle = "rgba(245,158,11,.7)"; c.lineWidth = 3; [30,40].forEach(function(rr){ c.beginPath(); c.arc(0, 0, rr, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(0, 0, rr, Math.PI-0.9, Math.PI+0.9); c.stroke(); }); } break;
+    case "button":
+      var bw = p.w || 54; c.fillStyle = "#475569"; c.fillRect(-bw/2, 4, bw, 6);
+      c.fillStyle = o.hit ? "#16a34a" : "#ef4444"; c.beginPath(); c.ellipse(0, o.hit ? 6 : 2, bw/2 - 8, o.hit ? 3 : 8, 0, Math.PI, 0); c.fill();
+      c.font = "30px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = o.hit ? 1 : 0.35; c.fillText("💡", 0, -34); c.globalAlpha = 1;
+      if (o.hit){ c.fillStyle = "rgba(250,204,21,.35)"; c.beginPath(); c.arc(0, -36, 28, 0, 7); c.fill(); } break;
+    case "basket":
+      var w2 = p.w || 110, h2 = p.h || 70; c.strokeStyle = o.hit ? "#16a34a" : "#92400e"; c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(-w2/2, -h2); c.lineTo(-w2/2, 0); c.lineTo(w2/2, 0); c.lineTo(w2/2, -h2); c.stroke();
+      c.strokeStyle = "rgba(146,64,14,.35)"; c.lineWidth = 2; for (var yy = -h2 + 12; yy < 0; yy += 14){ c.beginPath(); c.moveTo(-w2/2, yy); c.lineTo(w2/2, yy); c.stroke(); }
+      if (o.hit){ c.font = "28px serif"; c.textAlign = "center"; c.fillText("✅", 0, -h2 - 14); } break;
+  }
+  c.restore();
+  if (o.fixed && !o.run && ["ball","heavy","bell","button","basket"].indexOf(p.t) < 0 && p.t !== "block"){ /* fixed parts are drawn greyer */ }
 }
 
 /* ================= CIRCUIT LAB (v2: build-your-own circuits + real simulation) ================= */
@@ -3803,6 +4174,17 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"chain-reaction-lab", title:"⚙️ Chain Reaction Lab", where:"Games › Make & Code › ⚙️ Chain Reaction Lab (also test.html#machines)", status:"Testing", started:"2026-12-28",
+    notes:"Physics puzzle + creativity game (inspired by The Incredible Machine). Place ramps, balls, dominoes, levers, bouncy pads and fans, press ▶ Start and watch the chain reaction ring the bell / press the button / fill the basket. 6 levels, each teaching a simple-machine idea (inclined plane, energy transfer, lever, elastic energy, force, combining stages) + 🎨 Sandbox to build anything. 💡 Hint shows a ghost of one solution. Physics engine: Matter.js, loaded only when the game opens.",
+    checks:[
+      { t:"Physics + 6 levels; every level checked by simulation (fails empty, hint solves it, still solves when nudged)", d:true },
+      { t:"Editor: add from tray, drag, turn, longer/shorter, remove; grey fixed parts; works with touch", d:true },
+      { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
+      { t:"🎨 Sandbox with every part and goal; saved on the device", d:true },
+      { t:"Owner/kids play-test (too easy? too hard? fun?)", d:false },
+      { t:"Ideas: share a sandbox machine with the class; more levels (pulley, conveyor, magnet)", d:false },
+      { t:"Copy to live", d:false }
+    ] },
   { id:"coder-conditions", title:"❓ Robot Coder: If / Else + Repeat until (Maze Runner, Sorting Factory)", where:"Games › Robot Coder › Challenges 5 and 6", status:"Testing", started:"2026-12-27",
     notes:"New blocks: ❓ If (pick a condition) / ↪️ Else / End if and 🔁 Repeat until. Challenge 5 Maze Runner: a long 6×6 maze with a 7-block limit, so kids must build a 'smart robot' (Repeat until ⭐ → If 🧱 wall ahead → Turn right, Else → Move); a 🔍 sensor bubble shows each check. Challenge 6 Sorting Factory: a new conveyor-belt world; parcels arrive in a new random order every run, so only If/Else sorting works (🟥 left, 🟦 right). The running block is highlighted.",
     checks:[
@@ -3973,7 +4355,7 @@ function renderBuilds(){
 if (IS_TEST) TABS.splice(2, 0, {id:"builds",label:"🧪 Builds"});
 
 /* ================= STEM GAMES HUB ================= */
-var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board"]; // pages that live inside the Games tab
+var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board","machines"]; // pages that live inside the Games tab
 var GAME_CARDS = [
   { group:"🎮 Play", items:[
     {id:"game",age:5,e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
@@ -3986,6 +4368,7 @@ var GAME_CARDS = [
     {id:"leds",age:5,e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
   ]}
 ];
+if (IS_TEST) GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain Reaction Lab",d:"Build crazy machines with ramps, dominoes, levers and fans!",c:"g-sky"});
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
     + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
@@ -4029,7 +4412,8 @@ var LB_CATS = [
   { id:"binary",   e:"🔢", t:"Binary Bots",    u:"points",   how:"Best game this month" },
   { id:"launch",   e:"🎯", t:"Robot Launch",   u:"points",   how:"Best run this month" },
   { id:"circuits", e:"🔌", t:"Circuit Lab",    u:"missions", how:"Different missions completed this month" },
-  { id:"esp32",    e:"📶", t:"ESP32 Lab",      u:"lessons",  how:"ESP32 lessons completed this month" }
+  { id:"esp32",    e:"📶", t:"ESP32 Lab",      u:"lessons",  how:"ESP32 lessons completed this month" },
+  { id:"machines", e:"⚙️", t:"Chain Reaction Lab", u:"levels", how:"Different machine levels solved this month" }
 ];
 var LB = { scope:null, age:"all", month:null, data:null, loading:false, err:"" };
 function lbMonthLabel(d){ return d.toLocaleDateString([], { month:"long", year:"numeric" }); }
@@ -4085,7 +4469,7 @@ function lbBind(){
   document.querySelectorAll("[data-lba]").forEach(function(b){ b.onclick = function(){ LB.age = b.getAttribute("data-lba"); LB.data = null; renderBoard(); }; });
 }
 
-var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
+var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32","miniMakersMachines"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
 var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
 var AC = { mode:null, token:null, cls:null, hasClasses:false, enr:{}, prem:{}, premLoading:{}, isAdmin:false, adm:null, admQ:"", sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
@@ -4676,11 +5060,13 @@ function render(){
   else if (S.tab==="esp32") renderEsp32();
   else if (S.tab==="builds" && IS_TEST) renderBuilds();
   else if (S.tab==="board" && IS_TEST) renderBoard();
+  else if (S.tab==="machines" && IS_TEST) renderMachines();
 }
 load();
 if (location.hash === "#game") S.tab = "game";
 if (location.hash === "#games") S.tab = "games";
 if (location.hash === "#leaderboard" && IS_TEST) S.tab = "board";
+if (location.hash === "#machines" && IS_TEST) S.tab = "machines";
 if (location.hash === "#account") S.tab = "account";
 if (location.hash === "#learn") S.tab = "learn";
 if (location.hash === "#lab") S.tab = "lab";

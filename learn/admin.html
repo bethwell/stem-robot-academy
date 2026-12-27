@@ -650,7 +650,7 @@ async function activity(m, keep){
 }
 
 /* ---------- class leaderboard (this month, top 3 per game) ---------- */
-var LB_NAMES = { stars:["⭐","Star collector","stars"], "catch":["🎮","Robot Catch","points"], coder:["🤖","Robot Coder","solved"], lander:["🚀","Rover Lander","points"], binary:["🔢","Binary Bots","points"], launch:["🎯","Robot Launch","points"], circuits:["🔌","Circuit Lab","missions"], esp32:["📶","ESP32 Lab","lessons"] };
+var LB_NAMES = { stars:["⭐","Star collector","stars"], "catch":["🎮","Robot Catch","points"], coder:["🤖","Robot Coder","solved"], lander:["🚀","Rover Lander","points"], binary:["🔢","Binary Bots","points"], launch:["🎯","Robot Launch","points"], circuits:["🔌","Circuit Lab","missions"], esp32:["📶","ESP32 Lab","lessons"], machines:["⚙️","Chain Reaction Lab","levels"] };
 async function classBoard(c){
   var box = $("clb"); if (!box) return;
   var r = await sb.rpc("leaderboard", { p_scope:"class", p_class:c.id, p_top:3 });
