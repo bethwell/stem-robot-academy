@@ -507,6 +507,30 @@
   .pal-blk b { display:block; font-size:.92rem; } .pal-blk small { display:block; font-size:.72rem; font-weight:600; opacity:.92; line-height:1.25; margin-top:2px; }
   .pal-e { font-size:1.35rem; } .pal-plus { margin-left:auto; font-size:1.1rem; font-weight:900; opacity:.8; }
   .blk-ifrow { display:inline-flex; align-items:center; gap:6px; margin-left:6px; margin-right:auto; }
+
+  /* Sorting Factory animation */
+  .speed-btn { margin-top:8px; width:100%; border:2px dashed #cbd5e1; background:#fff; border-radius:12px; padding:7px; font-weight:700; font-size:.8rem; color:#475569; cursor:pointer; font-family:inherit; }
+  .fac-cur-wrap { position:relative; display:inline-block; }
+  .fac-scan { position:absolute; left:50%; top:-22px; transform:translateX(-50%); white-space:nowrap; font-size:.72rem; font-weight:800; color:#be185d; background:#fdf2f8; border:2px solid #f9a8d4; border-radius:999px; padding:1px 8px; animation:facBlink .5s ease-in-out infinite alternate; }
+  .fac-cur.ph-scan { animation:facScan .55s ease-in-out infinite alternate; }
+  .fac-cur.ph-fly-l { animation:facFlyL var(--d) ease-in forwards; }
+  .fac-cur.ph-fly-r { animation:facFlyR var(--d) ease-in forwards; }
+  .fac-cur.ph-arrive { animation:facArrive var(--d) ease-out; }
+  .fac-belt.moving { animation:facBelt .7s linear infinite; }
+  .fac-belt.moving span:not(.fac-lbl):not(.fac-arrow):not(.fac-empty) { animation:facShift .6s ease-out; }
+  .fac-bin-in span.land { animation:facLand .5s cubic-bezier(.3,1.6,.5,1); display:inline-block; }
+  .fac-bin.hit-ok { animation:facOk .6s; } .fac-bin.hit-bad { animation:facBad .6s; }
+  .fac-count { font-size:.7rem; font-weight:800; color:#0369a1; margin-top:2px; }
+  @keyframes facBlink { from { opacity:.55; } to { opacity:1; } }
+  @keyframes facScan { from { box-shadow:0 0 0 0 rgba(219,39,119,.0); } to { box-shadow:0 0 0 8px rgba(219,39,119,.35); } }
+  @keyframes facFlyL { 0% { transform:translate(0,0); } 45% { transform:translate(-45px,-38px) rotate(-25deg); } 100% { transform:translate(-110px,20px) rotate(-40deg) scale(.55); opacity:.15; } }
+  @keyframes facFlyR { 0% { transform:translate(0,0); } 45% { transform:translate(45px,-38px) rotate(25deg); } 100% { transform:translate(110px,20px) rotate(40deg) scale(.55); opacity:.15; } }
+  @keyframes facArrive { from { transform:translateY(-78px) scale(.75); opacity:.35; } 70% { transform:translateY(4px); opacity:1; } to { transform:none; } }
+  @keyframes facBelt { from { background-position:0 0; } to { background-position:28px 0; } }
+  @keyframes facShift { from { transform:translateX(-14px); } to { transform:none; } }
+  @keyframes facLand { from { transform:scale(1.9) translateY(-14px); } to { transform:none; } }
+  @keyframes facOk { 0%,100% { border-color:#fdba74; background:#fff7ed; } 40% { border-color:#22c55e; background:#dcfce7; } }
+  @keyframes facBad { 0%,100% { border-color:#fdba74; background:#fff7ed; } 20%,60% { border-color:#ef4444; background:#fee2e2; transform:translateX(-3px); } 40%,80% { transform:translateX(3px); } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -569,7 +593,7 @@ var CHALLENGES = [
     stars:[{x:1,y:3}], walls:[{x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:1,y:4},{x:2,y:4},{x:3,y:4},{x:4,y:4}], maxBlocks:7, speed:260,
     palette:["fwd","left","right","untilStart","loopEnd","ifStart","elseMark","ifEnd"], conds:[["wall","🧱 wall ahead"],["open","🟩 path ahead"]] },
   // A different world: a sorting factory. Parcels come in a NEW random order every run, so only If/Else works.
-  { name:"Sorting Factory", type:"factory", hint:"Parcels arrive in a different order every time you press Run! Sort every 🟥 into the LEFT bin and every 🟦 into the RIGHT bin. Use ❓ If to check each parcel with the robot's colour sensor.", parcels:8, maxBlocks:7, speed:380,
+  { name:"Sorting Factory", type:"factory", hint:"Parcels arrive in a different order every time you press Run! Sort every 🟥 into the LEFT bin and every 🟦 into the RIGHT bin. Use ❓ If to check each parcel with the robot's colour sensor.", parcels:8, maxBlocks:7, speed:650,
     palette:["untilStart","loopEnd","ifStart","elseMark","ifEnd","pushL","pushR"], conds:[["red","🟥 parcel is red"],["blue","🟦 parcel is blue"]] }
 ];
 function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
@@ -869,7 +893,8 @@ function renderCoder(){
   html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.</p>' : '')
     + '<div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0||over?"disabled":"")+'>'
     + (S.running?"▶ Running…":"▶ Run Program!")+'</button>'
-    + '<button class="btn-clear" id="clear-btn">🗑️</button></div></div>';
+    + '<button class="btn-clear" id="clear-btn">🗑️</button></div>'
+    + '<button class="speed-btn" id="speed-btn" title="Change how fast the robot runs">'+(S.coderSlow ? '🐢 Slow — tap for 🐇 Fast' : '🐇 Normal speed — tap for 🐢 Slow')+'</button></div>';
   if (chIsFactory(ch)) html += '<div class="panel grid-wrap"><h3>🏭 Sorting Factory</h3><div id="factory"></div>';
   else html += '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', '+cellPx(ch)+'px)"></div>';
   html += '<div class="sense" id="sense"'+(S.sense?'':' style="display:none"')+'>'+(S.sense ? S.sense.text : '')+'</div>';
@@ -894,8 +919,10 @@ function renderCoder(){
   app.querySelectorAll("[data-cond]").forEach(function(sel){ sel.onchange = function(){ S.program[+sel.getAttribute("data-cond")].cond = sel.value; }; });
   el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } };
   el("run-btn").onclick = runProgram;
+  el("speed-btn").onclick = function(){ S.coderSlow = !S.coderSlow; try { localStorage.setItem("miniMakersCoderSlow", S.coderSlow ? "1" : ""); } catch(e){} render(); };
   coderDraw();
 }
+try { S.coderSlow = !!localStorage.getItem("miniMakersCoderSlow"); } catch(e){}
 function cellPx(ch){ return ch.grid > 5 ? 44 : 52; }
 function coderDraw(){ if (chIsFactory(CHALLENGES[S.challenge])) drawFactory(); else drawGrid(); }
 
@@ -937,12 +964,15 @@ var FAC_EMOJI = { red:"🟥", blue:"🟦" };
 function drawFactory(){
   var f = S.fac, box = el("factory"); if (!box || !f) return;
   var bin = function(side){
-    var items = f[side], want = side === "left" ? "red" : "blue";
-    return '<div class="fac-bin"><div class="fac-bin-lbl">'+(side==="left" ? "⬅️ LEFT bin" : "RIGHT bin ➡️")+'<br><b>'+FAC_EMOJI[want]+' only</b></div><div class="fac-bin-in">'
-      + (items.length ? items.map(function(x){ return '<span class="'+(x===want?"":"fac-wrong")+'">'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '</div></div>';
+    var items = f[side], want = side === "left" ? "red" : "blue", hit = f.lastBin === side;
+    return '<div class="fac-bin'+(hit ? (items[items.length-1] === want ? " hit-ok" : " hit-bad") : "")+'"><div class="fac-bin-lbl">'+(side==="left" ? "⬅️ LEFT bin" : "RIGHT bin ➡️")+'<br><b>'+FAC_EMOJI[want]+' only</b></div><div class="fac-bin-in">'
+      + (items.length ? items.map(function(x, i){ return '<span class="'+(x===want?"":"fac-wrong")+(hit && i === items.length-1 ? " land" : "")+'">'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '</div></div>';
   };
-  box.innerHTML = '<div class="fac-belt"><span class="fac-lbl">Belt:</span>' + (f.queue.length ? f.queue.slice().reverse().map(function(x){ return '<span>'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '<span class="fac-arrow">➡️</span></div>'
-    + '<div class="fac-mid">' + bin("left") + '<div class="fac-arm"><div class="fac-arm-e'+(f.anim ? " fac-"+f.anim : "")+'">🦾</div><div class="fac-cur'+(S.sense && S.sense.fac ? (S.sense.yes ? " yes" : " no") : "")+'">'+(f.cur ? FAC_EMOJI[f.cur] : "✅")+'</div><div class="fac-cur-lbl">'+(f.cur ? "parcel at the arm" : "all done")+'</div></div>' + bin("right") + '</div>';
+  box.innerHTML = '<div class="fac-belt'+(f.phase === "arrive" ? " moving" : "")+'"><span class="fac-lbl">Belt:</span>' + (f.queue.length ? f.queue.slice().reverse().map(function(x){ return '<span>'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '<span class="fac-arrow">➡️</span></div>'
+    + '<div class="fac-mid">' + bin("left") + '<div class="fac-arm"><div class="fac-arm-e'+(f.anim ? " fac-"+f.anim : "")+'">🦾</div>'
+      + '<div class="fac-cur-wrap">' + (f.phase === "scan" ? '<div class="fac-scan">🔍 scanning…</div>' : '')
+      + '<div class="fac-cur'+(S.sense && S.sense.fac ? (S.sense.yes ? " yes" : " no") : "")+(f.phase ? " ph-"+f.phase : "")+'" style="--d:'+(f.dur || 500)+'ms">'+(f.cur ? FAC_EMOJI[f.cur] : "✅")+'</div></div>'
+      + '<div class="fac-cur-lbl">'+(f.cur ? "parcel at the arm" : "all done")+'</div><div class="fac-count">'+(f.left.length + f.right.length)+' / '+(f.left.length + f.right.length + f.queue.length + (f.cur ? 1 : 0))+' sorted</div></div>' + bin("right") + '</div>';
 }
 
 function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
@@ -978,7 +1008,7 @@ function parseProgram(p){
 async function runProgram(){
   var ch = CHALLENGES[S.challenge];
   if (S.running || S.program.length===0 || (ch.maxBlocks && S.program.length > ch.maxBlocks)) return;
-  var fac = chIsFactory(ch), speed = ch.speed || 420;
+  var fac = chIsFactory(ch), slow = S.coderSlow ? 1.8 : 1, speed = (ch.speed || 420) * slow;
   S.running = true; S.coderMsg = null; S.fac = null; coderReset(ch);
   render();
   await sleep(350);
@@ -999,6 +1029,7 @@ async function runProgram(){
   function test(cond){
     if (fac){
       var f = S.fac, yes = f.cur === cond;
+      f.phase = "scan"; f.lastBin = null; try { labClick(); } catch(e){}
       S.sense = { fac:true, yes:yes, text:'🔍 Colour sensor: is the parcel '+(cond==="red"?"🟥 red":"🟦 blue")+'? <b>'+(f.cur ? (yes ? "YES ✅" : "NO ❌") : "no parcel ❌")+'</b>' };
       return yes;
     }
@@ -1013,11 +1044,20 @@ async function runProgram(){
     if (fac){
       var f = S.fac;
       if ((b.type === "pushL" || b.type === "pushR") && f.cur){
-        f.anim = b.type === "pushL" ? "l" : "r"; drawFactory(); await sleep(speed/2);
-        var want = b.type === "pushL" ? "red" : "blue";
-        (b.type === "pushL" ? f.left : f.right).push(f.cur);
-        if (f.cur !== want) f.wrong++;
-        f.cur = f.queue.length ? f.queue.shift() : null; f.anim = null;
+        var L = b.type === "pushL", want = L ? "red" : "blue", ok = f.cur === want;
+        // 1) the arm swings and the parcel flies towards the bin
+        f.anim = L ? "l" : "r"; f.phase = L ? "fly-l" : "fly-r"; f.dur = Math.round(speed * 0.8); f.lastBin = null;
+        S.sense = null; showSense(); drawFactory(); await sleep(f.dur);
+        // 2) it lands in the bin (bounce + green or red flash)
+        (L ? f.left : f.right).push(f.cur);
+        if (!ok) f.wrong++;
+        f.lastBin = L ? "left" : "right"; f.cur = null; f.anim = null; f.phase = null;
+        try { ok ? SFX.star() : SFX.miss(); } catch(e){}
+        drawFactory(); await sleep(Math.round(speed * 0.6));
+        // 3) the belt moves and the next parcel rolls up to the arm
+        if (f.queue.length){ f.cur = f.queue.shift(); f.phase = "arrive"; f.dur = Math.round(speed * 0.7); drawFactory(); await sleep(f.dur); f.phase = null; }
+        drawFactory(); await sleep(Math.round(speed * 0.3));
+        return;
       }
       S.sense = null; showSense(); drawFactory(); await sleep(speed);
       return;
@@ -1056,7 +1096,8 @@ async function runProgram(){
       } else if (node.k === "if"){
         var yes = test(node.b.cond || "wall"); showSense(); coderDraw();
         steps++; if (steps > MAX_STEPS){ stuck = true; return; }
-        await sleep(Math.max(160, speed * 0.6));
+        await sleep(Math.max(160, speed * (fac ? 1.1 : 0.6)));
+        if (fac && S.fac.phase === "scan"){ S.fac.phase = null; drawFactory(); }
         await exec(yes ? node.yes : node.no);
       }
     }
@@ -3771,6 +3812,7 @@ var BUILDS = [
       { t:"Fits a small phone screen (360 px)", d:true },
       { t:"After owner test: blocks grouped in colour tabs (🚗 Move / 🔁 Loops / ❓ Decisions / 🦾 Arm) with full names + what each block does; clearer names in the program", d:true },
       { t:"Factory belts always include 🟥🟥 and 🟦🟦 so lucky half-right programs can't pass", d:true },
+      { t:"Slower, step-by-step factory animation (scan → arm swings → parcel flies → bin flashes → next parcel rolls up) + 🐢 Slow / 🐇 Normal speed switch", d:true },
       { t:"Owner/kids play-test", d:false },
       { t:"When copied to live: add \"Maze Runner\" and \"Sorting Factory\" (and \"Robot Patrol\") to R_CODE in admin.html", d:false }
     ] },
