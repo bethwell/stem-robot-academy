@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 27 December 2026"
+date: "Started: 15 December 2026 · Last updated: 28 December 2026"
 ---
 
 # 1. How to use this document
@@ -234,6 +234,21 @@ Fridge alarm, Wi-Fi, Sound; then move ESP32 Lab into Learn › Labs as a 10+ lab
 - **Risks / privacy:** no new personal data — only quest progress, saved like the other games. Watch that quests don't become too long; test one with a class before writing more.
 - **Status / date:** idea added and put in the tracker 25 December 2026; not started.
 
+## 5.10 Build-your-own robot + ⭐ Parts Shop — 💡 Idea
+
+- **What:** instead of picking one emoji avatar, each child builds their own robot from parts — body, eyes, wheels/legs, antenna, arms, colours and stickers. New parts are bought in a **⭐ Parts Shop** with the stars they earn in games and lessons. Their robot appears wherever their avatar does: the account menu, class pages, the Monthly Leaderboard, certificates.
+- **Who it's for / who pays:** every child (family and class logins). Could later include "premium" parts that come with paid tracks, or special parts as class / event rewards (e.g. "Robot Patrol champion antenna").
+- **Why it matters:** gives stars a real use, so kids have a reason to play and finish lessons; collecting and showing off "my robot" is one of the strongest pulls that entertainment games use — here it's attached to learning. Pairs well with daily missions and Quest mode (5.9) as part rewards.
+- **How it could work:**
+  - A robot is drawn by code from layers (no image files), so parts are just data: `{ id, slot, price, unlock }`.
+  - Shop with tabs by slot; price in ⭐; some parts unlock by achievement instead of price (e.g. "finish Maze Runner", "Top 5 this month").
+  - Spent stars are tracked separately from earned stars, so the leaderboard's Star collector score never goes down.
+  - A small preview on the leaderboard and class roster (still no names beyond nickname).
+- **Needs:** robot drawing code (SVG layers), parts list, shop page, "owned parts + current robot" saved with the child's progress (synced like other progress), a server check that a child can't spend stars they don't have, Activity log entry for purchases is not needed (too noisy).
+- **Effort:** M (robot drawing + shop); S for each new batch of parts.
+- **Risks / privacy:** no new personal data. Keep it fair: no real-money purchases for kids; stars only. Avoid "loot box" style random rewards — kids always see what they're buying.
+- **Status / date:** idea added 28 December 2026 (owner request); not started.
+
 # 6. Suggested order (as of December 2026)
 
 1. Finish testing and approving what's on the test page (paid tracks, class codes, dashboard).
@@ -262,6 +277,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-28 | Build-your-own robot + ⭐ Parts Shop added (5.10), from a discussion about making Play & Learn more engaging than entertainment games | 💡 Idea |
 | 2026-12-27 | Robot Coder conditions built on the test page: Maze Runner (grid + visible sensor) and Sorting Factory (new conveyor-belt world). Not built yet: Smart Crossing (If 🤖 patrol ahead, random start), Colour Path (line-follower tiles), Smart Home / Garden rules world, a 3-colour factory with nested If | 🧪 In the tracker |
 | 2026-12-26 | Fake-score protection: ⚠️ Check scores built (dashboard); Robot Coder replay and timed game tickets saved as 4.6 for later | 💡 Idea (4.6) |
 | 2026-12-26 | Monthly Leaderboard built on the test page (one board per game, class + opt-in public, age filter, Top 5) — covers most of 4.4 | 🧪 In the tracker |
