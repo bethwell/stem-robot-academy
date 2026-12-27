@@ -495,6 +495,18 @@
   .fac-arm { text-align:center; } .fac-arm-e { font-size:2.4rem; transition:transform .2s; } .fac-l { transform:translateX(-26px) rotate(-20deg); } .fac-r { transform:translateX(26px) rotate(20deg) scaleX(-1); }
   .fac-cur { font-size:2.2rem; border-radius:12px; padding:2px 8px; border:3px dashed #cbd5e1; display:inline-block; } .fac-cur.yes { border-color:#db2777; background:#fdf2f8; } .fac-cur.no { border-color:#22c55e; background:#f0fdf4; }
   .fac-cur-lbl { font-size:.68rem; color:#888; }
+
+  /* Robot Coder block drawers (tabs) */
+  .pal-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 0; }
+  .pal-tab { border:none; border-radius:12px 12px 0 0; padding:8px 14px; font-weight:800; font-size:.85rem; font-family:inherit; cursor:pointer; background:#eef2f6; color:#475569; }
+  .pal-tab.on { background:var(--c); color:#fff; }
+  @media (max-width:420px){ .pal-tabs { gap:4px; } .pal-tab { padding:7px 9px; font-size:.76rem; } }
+  .pal-drawer { border-top:4px solid var(--c); background:#f8fafc; border-radius:0 12px 12px 12px; padding:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-bottom:14px; }
+  .pal-blk { display:flex; align-items:center; gap:10px; text-align:left; border:none; border-radius:12px; padding:9px 12px; color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .pal-blk:active { transform:scale(.97); }
+  .pal-blk b { display:block; font-size:.92rem; } .pal-blk small { display:block; font-size:.72rem; font-weight:600; opacity:.92; line-height:1.25; margin-top:2px; }
+  .pal-e { font-size:1.35rem; } .pal-plus { margin-left:auto; font-size:1.1rem; font-weight:900; opacity:.8; }
+  .blk-ifrow { display:inline-flex; align-items:center; gap:6px; margin-left:6px; margin-right:auto; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -778,18 +790,47 @@ var BLOCKS = {
   pushL:{label:"Push ⬅️ left", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushL">⬅️ Push left</button>'},
   pushR:{label:"Push ➡️ right", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushR">➡️ Push right</button>'}
 };
+// Full names and "what it does" for the block drawers (tabs). cat: move | loops | logic | arm
+var BLOCK_INFO = {
+  fwd:       { cat:"move",  e:"⬆️", name:"Move forward",  does:"Drive 1 square the way the robot is facing" },
+  left:      { cat:"move",  e:"↰",  name:"Turn left",     does:"Turn on the spot to face left" },
+  right:     { cat:"move",  e:"↱",  name:"Turn right",    does:"Turn on the spot to face right" },
+  wait:      { cat:"move",  e:"⏳", name:"Wait",          does:"Stand still for one tick" },
+  loopStart: { cat:"loops", e:"🔁", name:"Repeat ___ times", does:"Do the blocks inside again and again — you choose how many times" },
+  untilStart:{ cat:"loops", e:"🔁", name:"Repeat until ⭐ reached", does:"Keep doing the blocks inside until the robot reaches the star" },
+  loopEnd:   { cat:"loops", e:"⏹", name:"End repeat",    does:"Marks the end of a Repeat — blocks after it run once" },
+  ifStart:   { cat:"logic", e:"❓", name:"If ___ then",   does:"Check the sensor: do the blocks inside only when the answer is YES" },
+  elseMark:  { cat:"logic", e:"↪️", name:"Else",          does:"Do these blocks instead when the answer is NO" },
+  ifEnd:     { cat:"logic", e:"⏹", name:"End if",        does:"Marks the end of an If — blocks after it always run" },
+  pushL:     { cat:"arm",   e:"⬅️", name:"Push left",     does:"Push the parcel at the arm into the LEFT bin" },
+  pushR:     { cat:"arm",   e:"➡️", name:"Push right",    does:"Push the parcel at the arm into the RIGHT bin" }
+};
+var BLOCK_CATS = [
+  { id:"move",  t:"🚗 Move",      bg:"#0d9488" },
+  { id:"arm",   t:"🦾 Arm",       bg:"#0066cc" },
+  { id:"loops", t:"🔁 Loops",     bg:"#ff8c00" },
+  { id:"logic", t:"❓ Decisions", bg:"#db2777" }
+];
+function blockInfo(t, ch){
+  var i = BLOCK_INFO[t];
+  if (t === "untilStart" && chIsFactory(ch)) return { cat:i.cat, e:i.e, name:"Repeat until belt is empty", does:"Keep doing the blocks inside until every parcel is sorted" };
+  return i;
+}
 var DIRS = [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
 var CODER_PALETTE = ["fwd","left","right","wait","loopStart","loopEnd"];
 function chIsFactory(ch){ return ch.type === "factory"; }
+// Names shown on blocks in the program list
 function blkLabel(b, ch){
-  if (b.type === "untilStart") return chIsFactory(ch) ? "Repeat until belt is empty" : "Repeat until ⭐";
-  return BLOCKS[b.type].label;
+  if (b.type === "untilStart") return chIsFactory(ch) ? "🔁 Repeat until belt is empty" : "🔁 Repeat until ⭐ reached";
+  return ({ fwd:"⬆️ Move forward", left:"↰ Turn left", right:"↱ Turn right", wait:"⏳ Wait", loopStart:"🔁 Repeat ×", loopEnd:"⏹ End repeat",
+            ifStart:"❓ If", elseMark:"↪️ Else (if NO)", ifEnd:"⏹ End if", pushL:"⬅️ Push left", pushR:"➡️ Push right" })[b.type] || BLOCKS[b.type].label;
 }
-// A new random line of parcels (at least two of each colour)
+// A new random line of parcels
 function facNew(ch){
   var q;
   do { q = []; for (var i=0; i<(ch.parcels||8); i++) q.push(Math.random() < 0.5 ? "red" : "blue"); }
-  while (q.filter(function(x){ return x==="red"; }).length < 2 || q.filter(function(x){ return x==="blue"; }).length < 2);
+  // every belt has 🟥🟥 and 🟦🟦 somewhere, so "lucky" programs without a full If/Else can't pass
+  while (q.join(",").indexOf("red,red") < 0 || q.join(",").indexOf("blue,blue") < 0);
   return { cur:q.shift(), queue:q, left:[], right:[], wrong:0, anim:null };
 }
 function coderReset(ch){ S.robot = chStart0(ch); S.ptick = 0; S.crashAt = null; S.collected = []; S.sense = null; S.activeIdx = -1; if (chIsFactory(ch)) S.fac = facNew(ch); }
@@ -803,8 +844,15 @@ function renderCoder(){
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
     + '<p class="page-sub">Challenge '+(S.challenge+1)+': <b>'+ch.name+'</b> — '+ch.hint+'</p><div class="ch-pills">';
   CHALLENGES.forEach(function(c,i){ html += '<button class="pill'+(i===S.challenge?" active":"")+'" data-c="'+i+'">'+(i+1)+'. '+c.name+'</button>'; });
-  html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap blocks to build your program:</h3><div class="palette">'
-    + pal.map(function(t){ return BLOCKS[t].pal; }).join("") + '</div>'
+  var cats = BLOCK_CATS.filter(function(c){ return pal.some(function(t){ return BLOCK_INFO[t].cat === c.id; }); });
+  if (!cats.some(function(c){ return c.id === S.palTab; })) S.palTab = cats[0].id;
+  var tab = cats.filter(function(c){ return c.id === S.palTab; })[0];
+  html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap a block to add it to your program:</h3>'
+    + '<div class="pal-tabs">' + cats.map(function(c){ return '<button class="pal-tab'+(c.id===S.palTab?" on":"")+'" style="--c:'+c.bg+'" data-paltab="'+c.id+'">'+c.t+'</button>'; }).join("") + '</div>'
+    + '<div class="pal-drawer" style="--c:'+tab.bg+'">' + pal.filter(function(t){ return BLOCK_INFO[t].cat === S.palTab; }).map(function(t){
+        var i = blockInfo(t, ch);
+        return '<button class="pal-blk" style="background:'+BLOCKS[t].bg+(BLOCKS[t].end?';color:#5b3a00':'')+'" data-add="'+t+'"><span class="pal-e">'+i.e+'</span><span><b>'+i.name+'</b><small>'+i.does+'</small></span><span class="pal-plus">＋</span></button>';
+      }).join("") + '</div>'
     + '<h3>📝 Your program:' + (limit ? ' <span class="blk-limit'+(over?" over":"")+'">'+S.program.length+' / '+limit+' blocks</span>' : '') + '</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
   var depth = 0;
@@ -813,8 +861,8 @@ function renderCoder(){
     if (b.type==="loopEnd" || b.type==="ifEnd" || b.type==="elseMark") depth = Math.max(0, depth-1);
     html += '<div class="blk-row" data-row="'+i+'" style="margin-left:'+(Math.min(depth,4)*14)+'px">';
     if (b.type === "loopStart") html += '<input type="number" min="1" max="5" value="'+b.count+'" class="blk-count" data-cnt="'+i+'">';
-    html += '<div class="blk'+(t.end?" end":"")+'" style="background:'+t.bg+'"><span>'+blkLabel(b, ch)+'</span>';
-    if (b.type === "ifStart") html += '<select class="blk-cond" data-cond="'+i+'">' + (ch.conds||[]).map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===b.cond?' selected':'')+'>'+c[1]+'</option>'; }).join("") + '</select>';
+    html += '<div class="blk'+(t.end?" end":"")+'" style="background:'+t.bg+(t.end?';color:#5b3a00':'')+'"><span>'+blkLabel(b, ch)+'</span>';
+    if (b.type === "ifStart") html += '<span class="blk-ifrow"><select class="blk-cond" data-cond="'+i+'" aria-label="What should the sensor check?">' + (ch.conds||[]).map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===b.cond?' selected':'')+'>'+c[1]+'</option>'; }).join("") + '</select><span>then</span></span>';
     html += '<button class="blk-del" data-del="'+i+'">×</button></div></div>';
     if (b.type==="loopStart" || b.type==="untilStart" || b.type==="ifStart" || b.type==="elseMark") depth++;
   });
@@ -829,7 +877,8 @@ function renderCoder(){
   if (chIsFactory(ch)) html += '<p class="tiny-tip">🦾 The robot arm\'s colour sensor checks the parcel in front of it. Each Push sends that parcel into a bin and the next one rolls up.</p></div></div></div>';
   else html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+(ch.conds ? ' 🔍 The sensor checks the square in front of the robot.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
-  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if (S.running) return; S.challenge = +b.getAttribute("data-c"); S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); }; });
+  app.querySelectorAll("[data-paltab]").forEach(function(b){ b.onclick = function(){ S.palTab = b.getAttribute("data-paltab"); render(); }; });
+  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if (S.running) return; S.challenge = +b.getAttribute("data-c"); S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); }; });
   app.querySelectorAll("[data-add]").forEach(function(b){
     b.onclick = function(){
       if (S.running) return;
@@ -3720,6 +3769,8 @@ var BUILDS = [
       { t:"Maze Runner: 7-block limit, sensor bubble, stuck-in-a-loop message", d:true },
       { t:"Sorting Factory: random parcels each run, wrong-bin and leftover messages", d:true },
       { t:"Fits a small phone screen (360 px)", d:true },
+      { t:"After owner test: blocks grouped in colour tabs (🚗 Move / 🔁 Loops / ❓ Decisions / 🦾 Arm) with full names + what each block does; clearer names in the program", d:true },
+      { t:"Factory belts always include 🟥🟥 and 🟦🟦 so lucky half-right programs can't pass", d:true },
       { t:"Owner/kids play-test", d:false },
       { t:"When copied to live: add \"Maze Runner\" and \"Sorting Factory\" (and \"Robot Patrol\") to R_CODE in admin.html", d:false }
     ] },
