@@ -1222,26 +1222,25 @@ function crMakeWorld(M, level, placed){
     var p = pair[0], fixed = pair[1], a = p.a || 0, o;
     switch (p.t){
       case "ball":   o = add(B.circle(p.x, p.y, 14, { restitution:0.35, friction:0.02, frictionAir:0.001, density:0.002, label:"ball" }), p, { fixed:fixed }); break;
-      case "heavy":  o = add(B.circle(p.x, p.y, 18, { restitution:0.1, friction:0.05, frictionAir:0.001, density:0.02, label:"heavy" }), p, { fixed:fixed }); break;
+      case "heavy":  o = add(B.circle(p.x, p.y, 18, { restitution:0.1, friction:0.05, frictionAir:0.001, density:0.01, label:"heavy" }), p, { fixed:fixed }); break;
       case "ramp":   o = add(B.rectangle(p.x, p.y, crLen(p), 12, { isStatic:true, angle:a, friction:0.03, label:"ramp" }), p, { fixed:fixed }); break;
       case "block":  o = add(B.rectangle(p.x, p.y, p.w, p.h, { isStatic:true, angle:a, friction:0.4, label:"block" }), p, { fixed:fixed }); break;
       case "domino": o = add(B.rectangle(p.x, p.y, 12, 80, { angle:a, density:0.001, friction:0.1, restitution:0, label:"domino" }), p, { fixed:fixed }); break;
       case "box":    o = add(B.rectangle(p.x, p.y, 40, 40, { angle:a, density:0.001, friction:0.3, label:"box" }), p, { fixed:fixed }); break;
       case "pad":    var pb = B.rectangle(p.x, p.y, crLen(p), 14, { isStatic:true, angle:a, label:"pad" });
-                     pb.restitution = 1.25; pb.friction = 0; // Matter resets these on static bodies, so set them afterwards
+                     pb.restitution = 0.9; pb.friction = 0; // Matter resets these on static bodies, so set them afterwards
                      o = add(pb, p, { fixed:fixed }); break;
       case "seesaw":
-        // plank with a small lip at each end (like a catapult spoon), built flat then rotated
+        // a plain plank on a pivot. (It used to have a lip at each end, made as one combined body, but the physics
+        // library let the pieces of a combined body slide apart, so the plank drifted off its pivot.)
         var L = crLen(p);
-        var plank = M.Body.create({ parts:[
-          B.rectangle(p.x, p.y, L, 12, { density:0.002 }),
-          B.rectangle(p.x - L/2 + 4, p.y - 14, 8, 18, { density:0.002 }),
-          B.rectangle(p.x + L/2 - 4, p.y - 14, 8, 18, { density:0.002 })
-        ], friction:0.5, label:"seesaw" });
-        M.Body.setCentre(plank, { x:p.x, y:p.y }, false);
-        M.Body.setAngle(plank, a);
-        M.Composite.add(E.world, M.Constraint.create({ bodyA:plank, pointA:{x:0,y:0}, pointB:{ x:p.x, y:p.y }, stiffness:1, length:0 }));
+        var plank = B.rectangle(p.x, p.y, L, 12, { density:0.004, friction:0.5, label:"seesaw" });
+        // turn it about the pivot (the middle of the plank), then pin that point. (Moving the body's centre
+        // with setCentre made the plank slowly slide off its pivot and look as if it went through the floor.)
+        M.Body.rotate(plank, a, { x:p.x, y:p.y });
+        M.Composite.add(E.world, M.Constraint.create({ bodyA:plank, pointA:{ x:p.x - plank.position.x, y:p.y - plank.position.y }, pointB:{ x:p.x, y:p.y }, stiffness:1, length:0 }));
         o = add(plank, p, { fixed:fixed, pivot:{ x:p.x, y:p.y } });
+        if (p.rest){ M.Body.setStatic(plank, true); o.latched = p.rest; } // starts resting on its support post (p.rest: -1 = left end down, 1 = right end down)
         M.Composite.add(E.world, plank); W.items.pop(); W.items.push(o); // (constraint first, keep one item)
         break;
       case "fan":    W.fans.push(p); W.items.push({ spec:p, fixed:fixed, fan:true }); break;
@@ -1257,11 +1256,24 @@ function crMakeWorld(M, level, placed){
     }
   });
   W.dyn = W.items.filter(function(it){ return it.body && !it.body.isStatic; });
+  // In the levels the job must be done by the level's ball (or what it sets off): a ball or heavy ball the player
+  // adds can't ring the bell / fill the basket by itself. The Sandbox has no such rule.
+  W.strict = level.id !== "sandbox";
+  W.items.forEach(function(it){ if (it.spec && typeof crFloating === "function") { try { it.holder = crFloating(it.spec); } catch(e){} } });
+  W.byBody = {}; W.items.forEach(function(it){ if (it.body) W.byBody[it.body.id] = it; });
+  W.counts = function(body){ var it = W.byBody[(body.parent || body).id]; return !(W.strict && it && !it.fixed && (it.spec.t === "ball" || it.spec.t === "heavy")); };
   M.Events.on(E, "collisionStart", function(ev){
     ev.pairs.forEach(function(pr){
+      // something lands on the raised side of a locked seesaw → unlock it now (this event comes before the
+      // physics resolves the hit, so the impact turns the plank)
+      [[pr.bodyA, pr.bodyB],[pr.bodyB, pr.bodyA]].forEach(function(x){
+        var it = W.byBody && W.byBody[(x[0].parent || x[0]).id], other = x[1];
+        if (!it || !it.latched || other.isStatic || other.isSensor) return;
+        if ((other.position.x - it.pivot.x) * it.latched < 0){ M.Body.setStatic(it.body, false); it.latched = 0; }
+      });
       [[pr.bodyA, pr.bodyB],[pr.bodyB, pr.bodyA]].forEach(function(x){
         var g = x[0], other = x[1];
-        if (other.isStatic) return;
+        if (other.isStatic || !W.counts(other)) return;
         if (g.label === "bell" || g.label === "button"){ var it = W.goals.filter(function(q){ return q.body === g; })[0]; if (it && !it.hit){ it.hit = true; it.hitAt = W.t; } }
       });
     });
@@ -1282,11 +1294,33 @@ function crStep(W){
       }
     });
   });
+  // A seesaw stops where its end meets the floor. The physics only pushes overlapping things apart by sliding them
+  // (never by turning them), so a pinned plank would swing through the ground. So when its end reaches the floor it
+  // locks solid (like a plank resting on the ground) and unlocks the moment something lands on its raised side.
+  W.items.forEach(function(it){
+    if (!it.pivot) return;
+    if (it.latched) return; // locked until something lands on its raised side (see collisionStart)
+    var b = it.body, half = crLen(it.spec) / 2, room = CR_GROUND - it.pivot.y - 6;
+    if (room >= half) return; var lim = Math.asin(Math.max(0, room) / half);
+    if (it.landing){ M.Body.setAngle(b, it.landing * lim); M.Body.setStatic(b, true); it.latched = it.landing; it.landing = 0; return; }
+    var next = b.angle + b.angularVelocity;
+    if (Math.abs(next) >= lim){ var sd = next > 0 ? 1 : -1; M.Body.setAngularVelocity(b, sd * lim - b.angle); it.landing = sd; } // reach the floor exactly this step, lock next step
+  });
   M.Engine.update(W.engine, 1000/60);
   W.t += 1/60;
+  // visual roll (the physics balls are slippery, so they slide; draw them rolling instead)
+  var touch = {}; W.engine.pairs.list.forEach(function(pr){ if (!pr.isActive || pr.isSensor) return; touch[pr.bodyA.parent.id] = 1; touch[pr.bodyB.parent.id] = 1; });
+  W.dyn.forEach(function(it){
+    if (it.spec.t !== "ball" && it.spec.t !== "heavy") return;
+    var b = it.body, r = it.spec.t === "ball" ? 14 : 18;
+    if (it.lx === undefined){ it.lx = b.position.x; it.ly = b.position.y; it.roll = 0; it.spinV = 0; }
+    var dx = b.position.x - it.lx, dy = b.position.y - it.ly; it.lx = b.position.x; it.ly = b.position.y;
+    if (touch[b.id]) it.spinV = (dx >= 0 ? 1 : -1) * Math.sqrt(dx*dx + dy*dy) / r; // rolling without slipping
+    it.roll += it.spinV;                                                              // in the air it keeps spinning
+  });
   W.goals.forEach(function(g){
     if (g.spec.t !== "basket" || g.hit) return;
-    var s = g.body.bounds, any = W.dyn.some(function(it){ var p = it.body.position; return (it.spec.t === "ball" || it.spec.t === "heavy") && p.x > s.min.x && p.x < s.max.x && p.y > s.min.y && p.y < s.max.y; });
+    var s = g.body.bounds, any = W.dyn.some(function(it){ var p = it.body.position; return (it.spec.t === "ball" || it.spec.t === "heavy") && W.counts(it.body) && p.x > s.min.x && p.x < s.max.x && p.y > s.min.y && p.y < s.max.y; });
     g.inside = any ? g.inside + 1 : 0;
     if (g.inside > 20){ g.hit = true; g.hitAt = W.t; }
   });
@@ -1304,13 +1338,13 @@ var CR_LEVELS = [
     tray:{ domino:6 }, fixed:[ {t:"ball",x:50,y:150}, {t:"ramp",x:110,y:300,a:0.55,len:220}, {t:"block",x:140,y:430,w:280,h:60}, {t:"block",x:660,y:445,w:140,h:30}, {t:"button",x:625,y:421,w:80} ],
     hint:[ {t:"domino",x:300,y:420}, {t:"domino",x:346,y:420}, {t:"domino",x:392,y:420}, {t:"domino",x:438,y:420}, {t:"domino",x:484,y:420}, {t:"domino",x:530,y:420} ] },
   { id:"lever", name:"Lever Launch", idea:"Levers", age:8,
-    goal:"Launch the small ball up to the 🔔 bell. Drop the heavy ball on the lever!", learn:"A <b>lever</b> is a plank that turns on a <b>pivot (fulcrum)</b>. Push one end down and the other end goes up. Drop the heavy ball from higher up and it has more <b>energy</b> to launch the small ball higher.",
-    tray:{ heavy:1 }, fixed:[ {t:"seesaw",x:330,y:420,a:-0.3,len:220}, {t:"ball",x:236,y:400}, {t:"bell",x:450,y:215} ],
-    hint:[ {t:"heavy",x:410,y:90} ] },
+    goal:"Launch the small ball up to the 🔔 bell. Drop the heavy ball on the lever!", learn:"A <b>lever</b> is a plank that turns on a <b>pivot (fulcrum)</b>. Push one end down and the other end goes up. The higher you drop the heavy ball, the more <b>energy</b> it has — so the small ball flies higher. Too high and it flies right past the bell!",
+    tray:{ heavy:1 }, fixed:[ {t:"seesaw",x:330,y:420,a:0,len:220,rest:-1}, {t:"ball",x:234,y:400}, {t:"block",x:228,y:443,w:14,h:34}, {t:"bell",x:280,y:250} ],
+    hint:[ {t:"heavy",x:420,y:280} ] },
   { id:"bounce", name:"Bounce Over", idea:"Elastic energy", age:8,
     goal:"Bounce the ball over the wall into the 🧺 basket.", learn:"A <b>bouncy pad</b> stores the ball's energy for a moment and gives it back — that's <b>elastic energy</b>. The angle of the pad decides which way the ball flies.",
     tray:{ pad:1, ramp:1 }, fixed:[ {t:"ball",x:140,y:50}, {t:"block",x:420,y:370,w:24,h:180}, {t:"basket",x:655,y:452,w:190,h:70} ],
-    hint:[ {t:"pad",x:150,y:360,a:0.2,len:90} ] },
+    hint:[ {t:"pad",x:140,y:420,a:0.25,len:90} ] },
   { id:"fan", name:"Fan Power", idea:"Forces (push)", age:8,
     goal:"The ball won't move by itself. Blow it up the ramp and into the 🧺 basket!", learn:"A <b>force</b> is a push or a pull. The fan pushes air, and the air pushes the ball. A bigger push for longer makes the ball go faster.",
     tray:{ fan:1 }, fixed:[ {t:"ball",x:200,y:444}, {t:"ramp",x:500,y:430,a:-0.5,len:150}, {t:"basket",x:660,y:452,w:120,h:60} ],
@@ -1389,6 +1423,7 @@ function crBind(){
     var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
     if (P.len) p.len = P.len;
     if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
+    crSpawnSpot(p);
     crPlaced().push(p); crSnapDomino(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
   }; });
   app.querySelectorAll("[data-crt]").forEach(function(b){ b.onclick = function(){
@@ -1452,6 +1487,25 @@ function crSnapDomino(p){
   });
   p.y = Math.round(best - halfH);
 }
+// A new part must never land on a spot that already solves the level (kids would win without thinking).
+// Try the usual spot first, then others, with a quick silent run of the machine for each.
+function crWouldWin(list){
+  if (!window.Matter) return false;
+  try { var W = crMakeWorld(Matter, crLevel(), list); for (var i = 0; i < 720 && !W.won; i++) crStep(W); return W.won; } catch(e){ return false; }
+}
+function crSpawnSpot(p){
+  var lv = crLevel(); if (lv.id === "sandbox") return;
+  var spots = [[p.x, p.y], [110, 120], [690, 120], [250, 110], [560, 110], [120, 300], [690, 300], [400, 300]];
+  if (p.t === "domino"){ spots = [[p.x, p.y]]; for (var dx = 40; dx <= 360; dx += 40){ spots.push([p.x + dx, p.y]); spots.push([p.x - dx, p.y]); } } // dominoes: next free spot along the floor
+  for (var i = 0; i < spots.length; i++){
+    if (spots[i][0] < 20 || spots[i][0] > CR_W - 20) continue;
+    var q = Object.assign({}, p, { x:spots[i][0], y:spots[i][1] });
+    if (q.t === "domino") crSnapDomino(q);
+    var busy = (lv.fixed || []).concat(crPlaced()).some(function(o){ return crHit(o, q, 4) || (q.t === "domino" && o.t === "domino" && Math.abs(o.x - q.x) < 20 && Math.abs(o.y - q.y) < 40); });
+    if (busy) continue;
+    if (!crWouldWin(crPlaced().concat([q]))){ p.x = q.x; p.y = q.y; return; }
+  }
+}
 function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
 // Level 1 is the tutorial: until it's solved once, show where the ramp goes and the 3 steps
 function crTutorial(){ return CRS.mode === "edit" && crLevel().id === "ramp" && !(crLoad().done || {}).ramp; }
@@ -1471,6 +1525,9 @@ function crHit(p, pt, pad){
   var lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a), s = crSize(p);
   return Math.abs(lx) <= s[0] + pad && Math.abs(ly) <= s[1] + pad;
 }
+// The physics runs in its own small units; playing it 1.8x faster makes falls and rolls look like a real
+// tabletop machine (a ball is ~7 cm). Every path stays exactly the same, so level designs don't change.
+var CR_SPEED = 1.8;
 function crStart(){
   if (!window.Matter || CRS.mode !== "edit") return;
   var lv = crLevel();
@@ -1481,7 +1538,7 @@ function crStart(){
   var acc = 0, last = performance.now();
   function frame(now){
     if (!CRS.W || S.tab !== "machines"){ CRS.raf = 0; return; }
-    acc += Math.min(100, now - last); last = now;
+    acc += Math.min(100, now - last) * CR_SPEED; last = now;
     while (acc >= 1000/60){ crStep(CRS.W); acc -= 1000/60; }
     CRS.spin += 0.3;
     crDrawNow();
@@ -1518,16 +1575,36 @@ function crDrawNow(){
   c.fillStyle = "#a3e635"; c.fillRect(0, CR_GROUND, CR_W, 4); c.fillStyle = "#84cc16"; c.fillRect(0, CR_GROUND + 4, CR_W, CR_H - CR_GROUND);
   var lv = crLevel(), W = CRS.W;
   if (W){
+    if (W.t < 0.6) W.items.forEach(function(it){ if (it.spec && it.holder) crDrawHolder(c, it.spec, Math.min(1, W.t / 0.25)); }); // the holders open as the machine starts
     W.items.forEach(function(it){ if (!it.spec || /^(floor|wallL|wallR|basketWall)$/.test(it.spec.t)) return;
-      var b = it.body, sp = b ? Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle }) : it.spec;
+      var b = it.body, sp = b ? Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:(it.roll !== undefined ? it.roll : b.angle) }) : it.spec;
       if (it.spec.t === "basket") sp = it.spec;
       if (it.spec.t === "seesaw") sp = Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle });
       crDrawPart(c, sp, { fixed:it.fixed, hit:it.hit, run:true }); });
   } else {
+    lv.fixed.concat(crPlaced()).forEach(function(p){ if (crFloating(p)) crDrawHolder(c, p, 0); });
     lv.fixed.forEach(function(p){ crDrawPart(c, p, { fixed:true }); });
     crPlaced().forEach(function(p, i){ crDrawPart(c, p, { placed:true, sel:i === CRS.sel }); });
     if ((Date.now() < CRS.hintUntil || crTutorial()) && lv.hint){ c.save(); c.globalAlpha = 0.45; c.setLineDash([6,5]); lv.hint.forEach(function(p){ crDrawPart(c, p, { ghost:true }); }); c.restore(); }
   }
+}
+// Balls and boxes that start in mid-air hang from a little holder until ▶ Start (it opens and lets go)
+function crFloating(p){
+  if (p.t !== "ball" && p.t !== "heavy" && p.t !== "box") return false;
+  var r = p.t === "ball" ? 14 : p.t === "heavy" ? 18 : 20, best = CR_GROUND, all = crLevel().fixed.concat(crPlaced());
+  all.forEach(function(q){ if (q === p) return; var top = crSurfaceY(q, p.x); if (top !== null && top >= p.y + r - 6 && top < best) best = top; });
+  return best - (p.y + r) > 4;
+}
+function crDrawHolder(c, p, open){
+  var r = p.t === "ball" ? 14 : p.t === "heavy" ? 18 : 20, top = p.y - r;
+  c.save(); c.strokeStyle = "#64748b"; c.fillStyle = "#94a3b8"; c.lineWidth = 3; c.lineCap = "round";
+  c.beginPath(); c.moveTo(p.x, Math.max(0, top - 34)); c.lineTo(p.x, top - 6); c.stroke();          // rod
+  c.fillRect(p.x - 9, top - 10, 18, 6);                                                              // hinge block
+  [-1, 1].forEach(function(sd){                                                                      // two claws
+    var a = sd * (0.5 + open * 1.1);
+    c.save(); c.translate(p.x + sd * 7, top - 6); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.lineTo(sd * 3, r * 0.9); c.stroke(); c.restore();
+  });
+  c.restore();
 }
 function crRect(c, w, h, fill, stroke){ c.fillStyle = fill; c.fillRect(-w/2, -h/2, w, h); if (stroke){ c.strokeStyle = stroke; c.lineWidth = 2; c.strokeRect(-w/2, -h/2, w, h); } }
 function crDrawPart(c, p, o){
@@ -1548,11 +1625,14 @@ function crDrawPart(c, p, o){
       var r = p.t === "ball" ? 14 : 18;
       if (ghost){ c.strokeStyle = "#0f172a"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); break; }
       var gr = c.createRadialGradient(-r/3, -r/3, 2, 0, 0, r); gr.addColorStop(0, p.t === "ball" ? "#ffffff" : "#9ca3af"); gr.addColorStop(1, p.t === "ball" ? "#38bdf8" : "#1f2937");
-      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.rotate(p.a || 0); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r*0.6, -0.6, 0.6); c.stroke(); break;
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.rotate(p.a || 0);
+      if (p.t === "ball"){ c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 2; c.beginPath(); c.arc(-r*1.15, 0, r*0.75, -0.95, 0.95); c.stroke(); c.beginPath(); c.arc(r*1.15, 0, r*0.75, Math.PI - 0.95, Math.PI + 0.95); c.stroke(); } // tennis-ball seams
+      else { c.fillStyle = "#0b0f19"; [[0,-7],[-5,-2],[4,-3]].forEach(function(h){ c.beginPath(); c.arc(h[0], h[1], 2.4, 0, 7); c.fill(); }); } // bowling-ball holes
+      break;
     case "seesaw":
       var L = crLen(p);
       if (!o.run || true){ c.save(); c.rotate(0); c.fillStyle = "#64748b"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, CR_GROUND - p.y); c.lineTo(18, CR_GROUND - p.y); c.closePath(); c.fill(); c.restore(); }
-      c.rotate(p.a || 0); crRect(c, L, 12, o.fixed ? "#d4a373" : "#c2853c", "#7c4a1e"); c.fillStyle = "#7c4a1e"; c.fillRect(-L/2, -23, 8, 18); c.fillRect(L/2 - 8, -23, 8, 18);
+      c.rotate(p.a || 0); crRect(c, L, 12, o.fixed ? "#d4a373" : "#c2853c", "#7c4a1e");
       c.fillStyle = "#334155"; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill(); break;
     case "fan":
       c.rotate(p.a || 0);
@@ -4297,6 +4377,7 @@ var BUILDS = [
       { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
       { t:"🎨 Sandbox with every part and goal; saved on the device", d:true },
       { t:"Dominoes drop onto the floor, a shelf, a box or a ramp when you let go (no more floating dominoes)", d:true },
+      { t:"Realism + Lever Launch fix (28 Dec): no instant win from tray spots, seesaw stops at the floor, 1.8× speed, rolling balls, ball holders, 90% bouncy pad", d:true },
       { t:"Fix: falling stars from the last win no longer spill onto the next level (Next level, level pills, Reset clear them)", d:true },
       { t:"Owner/kids play-test (too easy? too hard? fun?)", d:false },
       { t:"Ideas: share a sandbox machine with the class; more levels (pulley, conveyor, magnet)", d:false },
