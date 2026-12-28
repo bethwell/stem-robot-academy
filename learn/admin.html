@@ -23,7 +23,7 @@
   .side .who b { color: #fff; display: block; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; }
   .side .who button { margin-top: 8px; background: rgba(255,255,255,.12); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: .8rem; }
   .side .who a { color: #fdba74; display: inline-block; margin-top: 6px; }
-  main { padding: 26px 30px 60px; max-width: 1100px; width: 100%; }
+  main { padding: 26px 30px 60px; max-width: 1100px; width: 100%; min-width: 0; } /* min-width:0 lets wide tables scroll inside .tw instead of widening the page on phones */
   h1 { font-size: 1.5rem; color: #0a2a52; margin-bottom: 4px; }
   .sub { color: #64748b; font-size: .9rem; margin-bottom: 18px; }
   h2 { font-size: 1.05rem; color: #0a2a52; margin: 22px 0 10px; }
@@ -148,7 +148,7 @@ function draw(){
     $("so").onclick = signOut; return;
   }
   var nav = D.isAdmin
-    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["review","⚠️ Check scores"],["activity","🕒 Activity log"]]
+    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["usage","📈 Usage"],["review","⚠️ Check scores"],["activity","🕒 Activity log"]]
     : [["classes","🏫 My classes"]];
   var cur = D.view === "class" ? "classes" : D.view === "child" ? (D.child && D.child.from === "class" ? "classes" : "families") : D.view;
   r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
@@ -166,6 +166,7 @@ function draw(){
   else if (D.view === "lessons") lessons(m);
   else if (D.view === "activity" && D.isAdmin) activity(m);
   else if (D.view === "review" && D.isAdmin) review(m);
+  else if (D.view === "usage" && D.isAdmin) usage(m);
 }
 async function signOut(){ await sb.auth.signOut(); D.data = D.teachers = D.cls = D.roster = null; D.view = "overview"; draw(); }
 
@@ -709,6 +710,80 @@ async function review(m){
     if (r.error){ D.err = r.error.message; D.msg = ""; } else { D.msg = "✔ " + x.nickname + (x.lb_hidden ? " can appear on leaderboards again." : " is hidden from all leaderboards."); D.err = ""; }
     review(m);
   }; });
+}
+
+/* ================= 📈 USAGE (anonymous totals from Play & Learn) ================= */
+var USE = { range:7, site:"all" };
+var PAGE_NAMES = { home:["🏠","Home page"], learn:["📚","Learn (lessons)"], games:["🎮","Games list"], account:["👤","Account / My family"],
+  coder:["🤖","Robot Coder"], game:["🎮","Robot Catch"], lab:["🔌","Circuit Lab"], leds:["💡","LED Pixel Art"], lander:["🚀","Rover Lander"],
+  binary:["🔢","Binary Bots"], launch:["🎯","Robot Launch"], esp32:["📶","ESP32 Lab"], board:["🏆","Monthly Leaderboard"], machines:["⚙️","Chain Reaction Lab"] };
+var LEVEL_NAMES = { coder:{ c1:"1. Reach the Star", c2:"2. Zigzag Master", c3:"3. Collect the Stars", c4:"4. Robot Patrol", c5:"5. Maze Runner", c6:"6. Sorting Factory" },
+  machines:{ ramp:"1. Roll to the Bell", domino:"2. Domino Run", lever:"3. Lever Launch", bounce:"4. Bounce Over", fan:"5. Fan Power", machine:"6. Grand Machine", sandbox:"🎨 Sandbox" } };
+var GAME_PAGES = { coder:1, game:1, lab:1, leds:1, lander:1, binary:1, launch:1, esp32:1, machines:1 };
+function useDate(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function mins(sec){ sec = sec || 0; if (sec < 60) return sec ? "<1 min" : "0 min"; var m = Math.round(sec / 60); return m < 60 ? m + " min" : (Math.floor(m / 60) + " h " + (m % 60) + " min"); }
+async function usage(m){
+  m.innerHTML = '<h1>📈 Usage</h1><p class="small">Loading…</p>';
+  var to = new Date(), from = new Date(); from.setDate(from.getDate() - (USE.range - 1));
+  if (USE.range === 0) from = new Date(to.getFullYear(), to.getMonth(), 1);
+  if (USE.range === -1) from = new Date(2026, 0, 1);
+  var r = await sb.rpc("admin_usage", { p_from:useDate(from), p_to:useDate(to), p_site:USE.site });
+  if (r.error){ m.innerHTML = '<h1>📈 Usage</h1><div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  var d = r.data || {}, games = d.games || [], kinds = d.kinds || {}, days = d.days || [], levels = d.levels || [];
+  var tOpen = 0, tSec = 0; games.forEach(function(g){ tOpen += g.opens; tSec += g.seconds; });
+  var gameRows = games.filter(function(g){ return GAME_PAGES[g.game]; }), otherRows = games.filter(function(g){ return !GAME_PAGES[g.game]; });
+  var maxSec = Math.max(1, Math.max.apply(null, gameRows.map(function(g){ return g.seconds; }).concat([0])));
+  var h = '<h1>📈 Usage</h1><p class="sub">How kids use Play &amp; Learn: which games are opened, how long they play, and which levels are too hard. All numbers are <b>anonymous daily totals</b> — no names or child accounts are stored. Time only counts while the page is on screen and someone is actually using it.</p>'
+    + '<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><select class="in" id="user" style="width:auto;max-width:100%">'
+    + [[7,"Last 7 days"],[30,"Last 30 days"],[0,"This month"],[-1,"Since tracking began"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0] === USE.range ? ' selected' : '')+'>'+o[1]+'</option>'; }).join("")
+    + '</select><select class="in" id="uses" style="width:auto;max-width:100%">' + [["live","Live site (minimakers.me/learn)"],["test","Test page"],["all","Both"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0] === USE.site ? ' selected' : '')+'>'+o[1]+'</option>'; }).join("") + '</select>'
+    + (d.first_day ? '<span class="small">Tracking since '+fdate(d.first_day)+'</span>' : '') + '</div>';
+  if (!tOpen && !tSec && !levels.length){
+    m.innerHTML = h + '<div class="card"><p style="margin:0">No visits recorded for this choice yet.'+(USE.site === "live" ? ' The tracker is on the <b>test page</b> first — switch to "Test page", or ask for it to be copied to the live site.' : '')+'</p></div>';
+    usageWire(m); return;
+  }
+  var k = function(n){ return (kinds[n] || {}).opens || 0; };
+  h += '<div class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">'
+    + [["👀", tOpen, "pages / games opened"], ["⏱️", mins(tSec), "time on the site"], ["🎮", gameRows.reduce(function(a, g){ return a + g.opens; }, 0), "game opens"], ["⌛", tOpen ? mins(Math.round(tSec / Math.max(1, tOpen))) : "—", "average per open"]]
+      .map(function(x){ return '<div class="card" style="margin:0"><div style="font-size:1.4rem;font-weight:900">'+x[0]+' '+x[1]+'</div><div class="small">'+x[2]+'</div></div>'; }).join("")
+    + '</div><p class="small">Who: 🙂 guests '+k("guest")+' · 👨‍👩‍👧 family logins '+k("family")+' · 🏫 class logins '+k("class")+' (page opens)</p>';
+  // most popular games
+  h += '<h2>🏅 Most popular games</h2><p class="small">Sorted by time played. Long time + many opens = a favourite. Many opens but little time each = kids try it and leave — worth a look.</p>';
+  if (!gameRows.length) h += '<div class="card"><p style="margin:0">No games played in this period.</p></div>';
+  else h += '<div class="tw"><table><tr><th>Game</th><th>Time played</th><th>Opens</th><th>Avg per open</th><th>Guests / family / class</th></tr>'
+    + gameRows.map(function(g, i){ var n = PAGE_NAMES[g.game] || ["•", g.game], avg = g.opens ? Math.round(g.seconds / g.opens) : 0;
+        return '<tr><td style="white-space:nowrap">'+(i < 3 ? ["🥇","🥈","🥉"][i] + ' ' : '')+n[0]+' '+esc(n[1])+'</td><td style="min-width:160px"><div style="display:flex;align-items:center;gap:8px"><div style="height:10px;border-radius:6px;background:#ff8c00;width:'+Math.max(3, Math.round(g.seconds / maxSec * 120))+'px"></div><b>'+mins(g.seconds)+'</b></div></td><td>'+g.opens+'</td><td>'+(g.opens ? mins(avg) : "—")+(g.opens >= 5 && avg < 60 ? ' <span class="pill" title="Opened often but left quickly">👀 quick exits</span>' : '')+'</td><td class="small">'+(g.g_opens||0)+' / '+(g.f_opens||0)+' / '+(g.c_opens||0)+'</td></tr>'; }).join("")
+    + '</table></div>';
+  if (otherRows.length) h += '<p class="small">Other pages: ' + otherRows.map(function(g){ var n = PAGE_NAMES[g.game] || ["•", g.game]; return n[0]+' '+esc(n[1])+' '+g.opens+' opens, '+mins(g.seconds); }).join(" · ") + '</p>';
+  // levels
+  h += '<h2>🧩 Levels — where kids get stuck</h2><p class="small">"Tries" = times a kid pressed Run / Start. A low win rate means the level may be too hard; a big drop in tries from one level to the next means kids are giving up before it.</p>';
+  ["coder","machines"].forEach(function(gm){
+    var rows = levels.filter(function(x){ return x.game === gm; }), names = LEVEL_NAMES[gm] || {};
+    var order = Object.keys(names); rows.sort(function(a, b){ return (order.indexOf(a.item) + 1 || 99) - (order.indexOf(b.item) + 1 || 99); });
+    var n = PAGE_NAMES[gm];
+    h += '<h3 style="margin:12px 0 6px">'+n[0]+' '+esc(n[1])+'</h3>';
+    if (!rows.length){ h += '<p class="small">No level tries yet.</p>'; return; }
+    var prev = null;
+    h += '<div class="tw"><table><tr><th>Level</th><th>Tries</th><th>Wins</th><th>Win rate</th><th>Note</th></tr>' + rows.map(function(x){
+      if (x.item === "sandbox") return '<tr><td>'+esc(names[x.item])+'</td><td>'+x.tries+'</td><td colspan="3" class="small">Free play — machines run '+x.tries+' times (no win to count)</td></tr>';
+      var rate = x.tries ? Math.round(Math.min(x.wins, x.tries) / x.tries * 100) : 0, note = [];
+      if (x.tries >= 5 && rate < 25) note.push('<span class="pill">😓 very hard</span>'); else if (x.tries >= 5 && rate < 45) note.push('<span class="pill">🤔 tricky</span>');
+      if (prev && prev.tries >= 6 && x.item !== "sandbox" && x.tries < prev.tries * 0.4) note.push('<span class="pill">📉 big drop from the level before</span>');
+      if (x.item !== "sandbox") prev = x;
+      return '<tr><td>'+esc(names[x.item] || x.item)+'</td><td>'+x.tries+'</td><td>'+x.wins+'</td><td><b>'+(x.tries ? rate + '%' : '—')+'</b></td><td>'+(note.join(" ") || '<span class="small">—</span>')+'</td></tr>';
+    }).join("") + '</table></div>';
+  });
+  // per day
+  if (days.length > 1){
+    var mx = Math.max.apply(null, days.map(function(x){ return x.seconds; }).concat([1]));
+    h += '<h2>📅 Day by day</h2><div class="card" style="display:flex;align-items:flex-end;gap:4px;height:150px;overflow-x:auto">' + days.map(function(x){
+      return '<div title="'+fdate(x.day)+': '+x.opens+' opens, '+mins(x.seconds)+'" style="flex:1;min-width:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><div style="width:100%;background:#1d4e89;border-radius:4px 4px 0 0;height:'+Math.max(2, Math.round(x.seconds / mx * 110))+'px"></div><div class="small" style="font-size:.62rem">'+new Date(x.day).getDate()+'</div></div>'; }).join("") + '</div><p class="small">Bar height = time on the site that day. Tap or hover a bar for numbers.</p>';
+  }
+  m.innerHTML = h; usageWire(m);
+}
+function usageWire(m){
+  $("user").onchange = function(){ USE.range = +this.value; usage(m); };
+  $("uses").onchange = function(){ USE.site = this.value; usage(m); };
 }
 
 init();

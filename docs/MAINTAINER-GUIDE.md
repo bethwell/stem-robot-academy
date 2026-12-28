@@ -732,6 +732,29 @@ A flag is a reason to look, not proof — a really good player can trigger one. 
 
 Database: functions `admin_lb_review` (builds the list; thresholds are written at the top of it — change them there) and `admin_lb_remove`. Migrations `leaderboard_review`, `leaderboard_review_labels`.
 
+# 9H. 📈 Usage tracker (test page → dashboard)
+
+Shows **how kids use Play & Learn** so you can see the most popular games and where to improve. It is **anonymous**: only daily totals are stored, never a child's name, account or device id.
+
+## 9H.1 What is counted
+
+| Count | When it goes up |
+|---|---|
+| **Opens** | each time a page or game is opened (`render()` calls `uPage()` when `S.tab` changes). The 🧪 Builds page is not counted. |
+| **Time** | 5 seconds at a time, only while the page is on screen **and** someone touched, clicked, scrolled or typed in the last 60 seconds — a tab left open adds nothing. |
+| **Tries / wins** (levels) | Robot Coder: each ▶ Run (`c1`…`c6`) and each solved challenge. Chain Reaction Lab: each ▶ Start and each solved level (Sandbox counts plays only). |
+
+Each count is split by **who**: `guest` (not signed in), `family` (family child chosen) or `class` (class login), and by **site**: `live` or `test`.
+
+## 9H.2 How it works
+
+- Page code: block **USAGE TRACKER** in `learn/test.html` (`USAGE`, `uAdd`, `uPage`, `uTry`, `uWin`, `uFlush`). It collects counts in memory and sends one small batch a minute, and when the page is hidden or closed (`keepalive` fetch). Nothing is kept in `localStorage`.
+- Database: table `usage_daily` (key: day, site, kind, game, item; columns opens, seconds, tries, wins). Nobody can read it directly. Function `log_usage(site, kind, batch)` adds to today's row (Kampala date); it ignores unknown names and caps each call (opens 20, seconds 300, tries/wins 50, 30 entries), so one device can't add much. Function `admin_usage(from, to, site)` is admins-only and feeds the dashboard. Migration `usage_tracker`.
+- **Dashboard › 📈 Usage** (admins): choose the period and site. Shows totals, **🏅 Most popular games** (time played, opens, average per open, guests/family/class; 👀 *quick exits* = opened 5+ times but under a minute each), **🧩 Levels** (win rate; 😓 *very hard* under 25%, 🤔 *tricky* under 45% once 5+ tries; 📉 *big drop* when tries fall below 40% of the level before) and **📅 Day by day** bars.
+- **Adding a level game:** call `uTry("game", "levelid")` when a kid presses Run/Start and `uWin("game", "levelid")` when they solve it, then add the level names to `LEVEL_NAMES` in `admin.html` and the game to the levels list in `usage()`. New pages appear by themselves; give them a name in `PAGE_NAMES`.
+- **Honest limits:** numbers are approximate (a rough minute count, and opens count page switches, not separate children). They are for spotting trends, not exact reporting.
+- Before copying to the live page: mention in the Privacy Notice that anonymous usage totals (pages opened, time, level tries) are collected to improve the site.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -807,6 +830,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-28 | *(test page)* Chain Reaction Lab fix: the falling stars from a finished level (e.g. Level 1) were still falling when the next level opened, so Domino Run looked like it celebrated before anything happened. Next level, the level pills and Reset now clear the celebration (`crClearCelebration`). |
 | 2026-12-28 | *(test page)* Chain Reaction Lab: dominoes now drop onto the first surface below them (floor, shelf/block, box, or ramp/pad/seesaw) when added, let go after a drag, or turned, and again when ▶ Start is pressed, so they can't float in mid-air (`crSnapDomino` / `crSurfaceY`). A domino dragged into a shelf stands on top of it. |
 | 2026-12-28 | *(test page)* Guest fixes from tester notes: (1) deep links rebuilt as one `ROUTES` table, read on load and on `hashchange`, with the address bar kept in step (`routeSync`), plus new `#coder`, `#catch`, `#circuit`; (2) Robot Catch shows a "👈 Move the robot! 👉" nudge on the first lost life if the player never moved (`gmNudge`) and a steering tip on Game over; (3) Chain Reaction level 1 shows the dotted ramp outline and 3 "First time?" steps until it is solved once (`crTutorial`); (4) the Monthly Leaderboard card on the Games page tells guests to sign in or join their class to get on the board. |
+| 2026-12-28 | *(test page + dashboard)* New anonymous **📈 Usage tracker** (section 9H): counts page/game opens, active time per game and Robot Coder / Chain Reaction level tries and wins as daily totals (table `usage_daily`, functions `log_usage`, `admin_usage`, migration `usage_tracker`); new dashboard page 📈 Usage with most popular games, quick exits, hard levels, drop-offs and day-by-day bars. Dashboard layout fix: wide tables now scroll inside their box on phones instead of widening the page (`main { min-width:0 }`). |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

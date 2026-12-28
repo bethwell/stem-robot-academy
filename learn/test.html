@@ -1071,6 +1071,7 @@ async function runProgram(){
   if (S.running || S.program.length===0 || (ch.maxBlocks && S.program.length > ch.maxBlocks)) return;
   var fac = chIsFactory(ch), slow = S.coderSlow ? 1.8 : 1, speed = (ch.speed || 420) * slow;
   S.running = true; S.coderMsg = null; S.fac = null; coderReset(ch);
+  uTry("coder", "c" + (S.challenge + 1));
   render();
   await sleep(350);
   var state = S.robot, got = [], crashed = false, stuck = false, steps = 0, MAX_STEPS = 400;
@@ -1173,7 +1174,7 @@ async function runProgram(){
     S.coderMsg = { ok:false, text:"🔄 Your robot got stuck going round and round! Check your 🔁 Repeat until loop has blocks inside that move it towards the goal." };
   } else if (success){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks!" + (fac ? " Your robot sorted all "+(S.fac.left.length+S.fac.right.length)+" parcels. Press Run again — new order, same program, still works? That's the power of ❓ If!" : ch.conds ? " Your smart robot used its sensor to decide — just like a real robot!" : " Just like our Mega-makers class.") };
-    lbSubmit("coder", 1, ch.name);
+    lbSubmit("coder", 1, ch.name); uWin("coder", "c" + (S.challenge + 1));
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
   } else if (fac){
@@ -1473,6 +1474,7 @@ function crHit(p, pt, pad){
 function crStart(){
   if (!window.Matter || CRS.mode !== "edit") return;
   var lv = crLevel();
+  uTry("machines", lv.id);
   crPlaced().forEach(crSnapDomino); // older saved sandboxes may still have floating dominoes
   CRS.W = crMakeWorld(Matter, lv, crPlaced()); CRS.mode = "run"; CRS.sel = -1; CRS.msg = null; CRS.runStart = Date.now(); CRS.hintUntil = 0;
   renderMachines();
@@ -1495,7 +1497,7 @@ function crMsgOnly(){ var app = el("app"), old = app.querySelector(".cr-panel .m
 function crWin(){
   var lv = crLevel(), d = crLoad(); d.done = d.done || {};
   if (lv.id === "sandbox"){ CRS.msg = { ok:true, text:"🎉 Your machine did it! Great engineering. Can you make it even crazier?" }; crMsgOnly(); return; }
-  var first = !d.done[lv.id]; d.done[lv.id] = true; crSave(d);
+  var first = !d.done[lv.id]; d.done[lv.id] = true; crSave(d); uWin("machines", lv.id);
   lbSubmit("machines", 1, lv.id);
   var next = CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' Now try the 🎨 Sandbox and build your own machine!';
   CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
@@ -4264,6 +4266,16 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"usage-tracker", title:"📈 Usage tracker", where:"Every Play & Learn page (counts in the background) · dashboard › 📈 Usage", status:"Testing", started:"2026-12-28",
+    notes:"Anonymous daily totals of page/game opens, active minutes per game and level tries/wins (Robot Coder, Chain Reaction Lab), split guest / family / class and live / test. No names or child ids. Only counts on the test page until copied to live.",
+    checks:[
+      { t:"Database table + capped logging function + admins-only report (checked: visitors can't read it)", d:true },
+      { t:"Page counts opens, active time (not idle time), level tries/wins; sends every minute and on leaving", d:true },
+      { t:"Dashboard › 📈 Usage: popular games, quick exits, hard levels, drop-offs, day-by-day; works on phone", d:true },
+      { t:"Privacy Notice mentions anonymous usage totals (before live)", d:false },
+      { t:"Copy to live page so real visits are counted", d:false },
+      { t:"Ideas: count Circuit Lab / ESP32 lesson tries too; a weekly email summary", d:false },
+    ] },
   { id:"guest-polish", title:"✨ Guest experience fixes (tester notes)", where:"Deep links · Robot Catch · Chain Reaction Lab level 1 · Monthly Leaderboard card", status:"Testing", started:"2026-12-28",
     notes:"Four small fixes from a tester's guest run. Copy to the live page together with the games they touch (the leaderboard and Chain Reaction parts only exist on the test page for now).",
     checks:[
@@ -4506,6 +4518,42 @@ function lbSubmit(game, score, item){
     AC.sb.rpc("lb_submit", a).then(function(){}, function(){});
   } catch(e){}
 }
+/* ================= USAGE TRACKER (anonymous) =================
+   Counts which pages/games are opened, active minutes on each, and level tries/wins.
+   Sent as daily totals with NO child id or name: only "guest", "family" or "class" and live/test.
+   Seen in the dashboard › 📈 Usage. Time only counts while the page is on screen AND someone touched,
+   clicked or typed in the last 60 seconds, so a tab left open doesn't add time. */
+var USAGE = { buf:{}, tab:null, lastInput:Date.now(), skip:{ builds:1 } };
+function uKind(){ try { return AC.mode === "class" ? "class" : AC.child ? "family" : "guest"; } catch(e){ return "guest"; } }
+function uAdd(g, i, f, n){ if (!/^[a-z0-9]{2,20}$/.test(g)) return; var k = g + "|" + (i || ""); var b = USAGE.buf[k] || (USAGE.buf[k] = { g:g, i:i || "", o:0, s:0, t:0, w:0 }); b[f] += n; }
+function uTry(g, i){ uAdd(g, String(i).toLowerCase(), "t", 1); }
+function uWin(g, i){ uAdd(g, String(i).toLowerCase(), "w", 1); }
+function uPage(){ // called by render(): count an "open" when the page changes
+  if (!USAGE) return;
+  if (S.tab === USAGE.tab) return; USAGE.tab = S.tab;
+  if (!USAGE.skip[S.tab]) uAdd(S.tab, "", "o", 1);
+}
+function uFlush(leaving){
+  var list = Object.keys(USAGE.buf).map(function(k){ return USAGE.buf[k]; }); if (!list.length) return;
+  USAGE.buf = {};
+  var kind = uKind(); // (if the kind changed mid-minute the batch goes under the current one — fine for totals)
+  for (var i = 0; i < list.length; i += 30){
+    try {
+      fetch(SB_URL + "/rest/v1/rpc/log_usage", { method:"POST", keepalive:!!leaving,
+        headers:{ "Content-Type":"application/json", apikey:SB_KEY, Authorization:"Bearer " + SB_KEY },
+        body:JSON.stringify({ p_site:IS_TEST ? "test" : "live", p_kind:kind, p_batch:list.slice(i, i + 30) }) }).catch(function(){});
+    } catch(e){}
+  }
+}
+(function(){
+  ["pointerdown","keydown","wheel","touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ USAGE.lastInput = Date.now(); }, { passive:true, capture:true }); });
+  setInterval(function(){
+    if (document.visibilityState === "visible" && USAGE.tab && !USAGE.skip[USAGE.tab] && Date.now() - USAGE.lastInput < 60000) uAdd(USAGE.tab, "", "s", 5);
+  }, 5000);
+  setInterval(function(){ uFlush(false); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") uFlush(true); });
+  window.addEventListener("pagehide", function(){ uFlush(true); });
+})();
 var LB_CATS = [
   { id:"stars",    e:"⭐", t:"Star collector", u:"stars",    how:"Stars earned this month in any game or lesson" },
   { id:"catch",    e:"🎮", t:"Robot Catch",    u:"points",   how:"Best single game this month" },
@@ -5156,7 +5204,7 @@ async function acClassLogoutThen(code){
 
 /* ================= ROUTER ================= */
 function render(){
-  renderTabs(); routeSync();
+  renderTabs(); routeSync(); uPage();
   if (S.tab !== "esp32" && ES.running) esStop(false);
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
