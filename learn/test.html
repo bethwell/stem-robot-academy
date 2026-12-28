@@ -1383,11 +1383,12 @@ function crBind(){
     var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
     if (P.len) p.len = P.len;
     if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
-    crPlaced().push(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
+    crPlaced().push(p); crSnapDomino(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
   }; });
   app.querySelectorAll("[data-crt]").forEach(function(b){ b.onclick = function(){
     var p = crPlaced()[CRS.sel]; if (!p) return; var a = b.getAttribute("data-crt"), step = Math.PI/12;
     if (a === "rotL") p.a = (p.a || 0) - step; else if (a === "rotR") p.a = (p.a || 0) + step;
+    if (a === "rotL" || a === "rotR") crSnapDomino(p);
     else if (a === "long" || a === "short"){ var lim = p.t === "pad" ? [60,140,20] : p.t === "seesaw" ? [160,280,40] : [120,360,40]; p.len = Math.max(lim[0], Math.min(lim[1], (p.len || CR_PARTS[p.t].len) + (a === "long" ? lim[2] : -lim[2]))); }
     else if (a === "del"){ crPlaced().splice(CRS.sel, 1); CRS.sel = -1; }
     crSaveSandbox(); renderMachines();
@@ -1411,7 +1412,39 @@ function crBind(){
     p.x = Math.max(10, Math.min(CR_W - 10, pt.x + CRS.drag.dx)); p.y = Math.max(10, Math.min(CR_GROUND - 4, pt.y + CRS.drag.dy));
     crDrawNow();
   };
-  cv.onpointerup = cv.onpointercancel = function(){ if (CRS.drag){ CRS.drag = null; crSaveSandbox(); } };
+  cv.onpointerup = cv.onpointercancel = function(){ if (CRS.drag){ var dp = crPlaced()[CRS.drag.i]; CRS.drag = null; if (dp && dp.t === "domino"){ crSnapDomino(dp); crDrawNow(); } crSaveSandbox(); } };
+}
+// Dominoes can't float: when one is put down it drops onto the first surface below it
+// (the floor, a shelf/block, a box, or a ramp/pad/seesaw plank). It keeps its tilt.
+function crSurfaceY(q, x){ // top of surface q at x, or null if x isn't over it
+  var a = q.a || 0, c = Math.cos(a), sn = Math.sin(a);
+  if (q.t === "block" || q.t === "box"){
+    var w = q.t === "box" ? 40 : q.w, h = q.t === "box" ? 40 : q.h;
+    if (Math.abs(a) > 0.05){ var L = w; if (Math.abs(x - q.x) > Math.abs(L/2 * c)) return null; return q.y + (x - q.x) * Math.tan(a) - (h/2) / Math.abs(c); }
+    return Math.abs(x - q.x) <= w/2 ? q.y - h/2 : null;
+  }
+  if (q.t === "ramp" || q.t === "pad" || q.t === "seesaw"){
+    var L2 = crLen(q), th = q.t === "pad" ? 14 : 12;
+    if (Math.abs(c) < 0.2 || Math.abs(x - q.x) > Math.abs(L2/2 * c)) return null;
+    return q.y + (x - q.x) * Math.tan(a) - (th/2) / Math.abs(c);
+  }
+  return null;
+}
+function crSnapDomino(p){
+  if (!p || p.t !== "domino") return;
+  var a = p.a || 0, halfH = 40 * Math.abs(Math.cos(a)) + 6 * Math.abs(Math.sin(a));
+  var bottom = p.y + halfH, best = CR_GROUND, lv = crLevel();
+  var others = (lv.fixed || []).concat(crPlaced()).filter(function(q){ return q !== p; });
+  // blocks cover everything under them: never drop a domino inside a block
+  others.forEach(function(q){
+    if (q.t !== "block") return; var top = crSurfaceY(q, p.x); if (top === null) return;
+    if (bottom > top - 1 && top < best) best = top; // finger is at/inside the block → stand on its top
+  });
+  others.forEach(function(q){
+    var top = crSurfaceY(q, p.x); if (top === null) return;
+    if (top >= p.y - halfH && top < best) best = top;  // highest surface below the domino's top edge (one it's touching or above)
+  });
+  p.y = Math.round(best - halfH);
 }
 function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
 function crHintTick(){ crDrawNow(); if (Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit") setTimeout(crHintTick, 250); }
@@ -1433,6 +1466,7 @@ function crHit(p, pt, pad){
 function crStart(){
   if (!window.Matter || CRS.mode !== "edit") return;
   var lv = crLevel();
+  crPlaced().forEach(crSnapDomino); // older saved sandboxes may still have floating dominoes
   CRS.W = crMakeWorld(Matter, lv, crPlaced()); CRS.mode = "run"; CRS.sel = -1; CRS.msg = null; CRS.runStart = Date.now(); CRS.hintUntil = 0;
   renderMachines();
   var acc = 0, last = performance.now();
@@ -4219,6 +4253,7 @@ var BUILDS = [
       { t:"Editor: add from tray, drag, turn, longer/shorter, remove; grey fixed parts; works with touch", d:true },
       { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
       { t:"🎨 Sandbox with every part and goal; saved on the device", d:true },
+      { t:"Dominoes drop onto the floor, a shelf, a box or a ramp when you let go (no more floating dominoes)", d:true },
       { t:"Fix: falling stars from the last win no longer spill onto the next level (Next level, level pills, Reset clear them)", d:true },
       { t:"Owner/kids play-test (too easy? too hard? fun?)", d:false },
       { t:"Ideas: share a sandbox machine with the class; more levels (pulley, conveyor, magnet)", d:false },
