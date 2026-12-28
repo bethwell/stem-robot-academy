@@ -705,6 +705,7 @@ async function runProgram(){
   var ch = CHALLENGES[S.challenge];
   S.running = true; S.coderMsg = null; S.collected = [];
   S.robot = { x:ch.start.x, y:ch.start.y, dir:0 };
+  uTry("coder", "c" + (S.challenge + 1));
   render();
   await sleep(350);
   var state = S.robot, got = [];
@@ -748,6 +749,7 @@ async function runProgram(){
   if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
+    uWin("coder", "c" + (S.challenge + 1));
     award(5, "Coding challenge complete! 🤖⭐");
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
     S.coderMsg = { ok:false, text:"You reached the flag, but missed some stars! ⭐ Try collecting ALL of them." };
@@ -3110,6 +3112,42 @@ function renderGames(){
 // Public settings — safe to be in the page. The database's Row Level Security rules protect the data.
 var SB_URL = "https://dpkeejuafdxtlniixeke.supabase.co";
 var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
+/* ================= USAGE TRACKER (anonymous) =================
+   Counts which pages/games are opened, active minutes on each, and level tries/wins.
+   Sent as daily totals with NO child id or name: only "guest", "family" or "class" and live/test.
+   Seen in the dashboard › 📈 Usage. Time only counts while the page is on screen AND someone touched,
+   clicked or typed in the last 60 seconds, so a tab left open doesn't add time. */
+var USAGE = { buf:{}, tab:null, lastInput:Date.now(), skip:{ builds:1 } };
+function uKind(){ try { return AC.mode === "class" ? "class" : AC.child ? "family" : "guest"; } catch(e){ return "guest"; } }
+function uAdd(g, i, f, n){ if (!/^[a-z0-9]{2,20}$/.test(g)) return; var k = g + "|" + (i || ""); var b = USAGE.buf[k] || (USAGE.buf[k] = { g:g, i:i || "", o:0, s:0, t:0, w:0 }); b[f] += n; }
+function uTry(g, i){ uAdd(g, String(i).toLowerCase(), "t", 1); }
+function uWin(g, i){ uAdd(g, String(i).toLowerCase(), "w", 1); }
+function uPage(){ // called by render(): count an "open" when the page changes
+  if (!USAGE) return;
+  if (S.tab === USAGE.tab) return; USAGE.tab = S.tab;
+  if (!USAGE.skip[S.tab]) uAdd(S.tab, "", "o", 1);
+}
+function uFlush(leaving){
+  var list = Object.keys(USAGE.buf).map(function(k){ return USAGE.buf[k]; }); if (!list.length) return;
+  USAGE.buf = {};
+  var kind = uKind(); // (if the kind changed mid-minute the batch goes under the current one — fine for totals)
+  for (var i = 0; i < list.length; i += 30){
+    try {
+      fetch(SB_URL + "/rest/v1/rpc/log_usage", { method:"POST", keepalive:!!leaving,
+        headers:{ "Content-Type":"application/json", apikey:SB_KEY }, // publishable key on apikey only = anonymous visitor
+        body:JSON.stringify({ p_site:(typeof IS_TEST !== "undefined" && IS_TEST) ? "test" : "live", p_kind:kind, p_batch:list.slice(i, i + 30) }) }).catch(function(){});
+    } catch(e){}
+  }
+}
+(function(){
+  ["pointerdown","keydown","wheel","touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ USAGE.lastInput = Date.now(); }, { passive:true, capture:true }); });
+  setInterval(function(){
+    if (document.visibilityState === "visible" && USAGE.tab && !USAGE.skip[USAGE.tab] && Date.now() - USAGE.lastInput < 60000) uAdd(USAGE.tab, "", "s", 5);
+  }, 5000);
+  setInterval(function(){ uFlush(false); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") uFlush(true); });
+  window.addEventListener("pagehide", function(){ uFlush(true); });
+})();
 // Browser storage keys that are saved to the cloud for the active child (never rename these)
 var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
@@ -3379,7 +3417,7 @@ function acToast(msg){ var t = el("toast"); if (!t) return; t.textContent = msg;
 
 /* ================= ROUTER ================= */
 function render(){
-  renderTabs();
+  renderTabs(); uPage();
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();

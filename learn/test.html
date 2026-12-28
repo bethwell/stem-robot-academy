@@ -4266,14 +4266,15 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
-  { id:"usage-tracker", title:"📈 Usage tracker", where:"Every Play & Learn page (counts in the background) · dashboard › 📈 Usage", status:"Testing", started:"2026-12-28",
-    notes:"Anonymous daily totals of page/game opens, active minutes per game and level tries/wins (Robot Coder, Chain Reaction Lab), split guest / family / class and live / test. No names or child ids. Only counts on the test page until copied to live.",
+  { id:"usage-tracker", title:"📈 Usage tracker", where:"Every Play & Learn page, live and test (counts in the background) · dashboard › 📈 Usage", status:"Live", started:"2026-12-28",
+    notes:"Anonymous daily totals of page/game opens, active minutes per game and level tries/wins (Robot Coder, Chain Reaction Lab), split guest / family / class and live / test. No names or child ids. Live since 28 Dec 2026 (live page counts opens, time and Robot Coder tries/wins; Chain Reaction levels are counted on the test page until that game goes live).",
     checks:[
       { t:"Database table + capped logging function + admins-only report (checked: visitors can't read it)", d:true },
       { t:"Page counts opens, active time (not idle time), level tries/wins; sends every minute and on leaving", d:true },
       { t:"Dashboard › 📈 Usage: popular games, quick exits, hard levels, drop-offs, day-by-day; works on phone", d:true },
-      { t:"Privacy Notice mentions anonymous usage totals (before live)", d:false },
-      { t:"Copy to live page so real visits are counted", d:false },
+      { t:"Privacy Notice mentions anonymous usage totals (summary, sections 2, 3, 4 and 7)", d:true },
+      { t:"Copied to the live page (28 Dec 2026)", d:true },
+      { t:"Owner: open the live site once and check the visit shows in 📈 Usage", d:false },
       { t:"Ideas: count Circuit Lab / ESP32 lesson tries too; a weekly email summary", d:false },
     ] },
   { id:"guest-polish", title:"✨ Guest experience fixes (tester notes)", where:"Deep links · Robot Catch · Chain Reaction Lab level 1 · Monthly Leaderboard card", status:"Testing", started:"2026-12-28",
@@ -4540,8 +4541,8 @@ function uFlush(leaving){
   for (var i = 0; i < list.length; i += 30){
     try {
       fetch(SB_URL + "/rest/v1/rpc/log_usage", { method:"POST", keepalive:!!leaving,
-        headers:{ "Content-Type":"application/json", apikey:SB_KEY, Authorization:"Bearer " + SB_KEY },
-        body:JSON.stringify({ p_site:IS_TEST ? "test" : "live", p_kind:kind, p_batch:list.slice(i, i + 30) }) }).catch(function(){});
+        headers:{ "Content-Type":"application/json", apikey:SB_KEY }, // publishable key on apikey only = anonymous visitor
+        body:JSON.stringify({ p_site:(typeof IS_TEST !== "undefined" && IS_TEST) ? "test" : "live", p_kind:kind, p_batch:list.slice(i, i + 30) }) }).catch(function(){});
     } catch(e){}
   }
 }
