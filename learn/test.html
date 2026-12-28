@@ -1335,6 +1335,8 @@ function crNeedMatter(cb){
   s.onerror = function(){ CRS.loading = false; CRS.failed = true; CRS.msg = { ok:false, text:"Couldn't load the physics engine. Check your internet connection and open the game again." }; if (S.tab === "machines") renderMachines(); };
   document.head.appendChild(s);
 }
+// Stop the falling-star celebration from a finished level so it doesn't spill onto the next one
+function crClearCelebration(){ document.querySelectorAll(".confetti").forEach(function(c){ c.remove(); }); var t = el("toast"); if (t){ clearTimeout(t._tm); t.style.display = "none"; } }
 function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; if (CRS.W && window.Matter){ Matter.Engine.clear(CRS.W.engine); } CRS.W = null; CRS.mode = "edit"; }
 
 function renderMachines(){
@@ -1375,7 +1377,7 @@ function renderMachines(){
 }
 function crBind(){
   var app = el("app");
-  app.querySelectorAll("[data-crl]").forEach(function(b){ b.onclick = function(){ crStopRun(); var v = b.getAttribute("data-crl"); CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); }; });
+  app.querySelectorAll("[data-crl]").forEach(function(b){ b.onclick = function(){ crStopRun(); crClearCelebration(); var v = b.getAttribute("data-crl"); CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); }; });
   app.querySelectorAll("[data-crp]").forEach(function(b){ b.onclick = function(){
     var t = b.getAttribute("data-crp"); if (crLeft(t) <= 0 || CRS.mode !== "edit") return;
     var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
@@ -1391,7 +1393,7 @@ function crBind(){
     crSaveSandbox(); renderMachines();
   }; });
   var go = el("cr-go"); if (go) go.onclick = crStart;
-  var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); CRS.msg = null; renderMachines(); };
+  var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); crClearCelebration(); CRS.msg = null; renderMachines(); };
   var hi = el("cr-hint"); if (hi) hi.onclick = function(){ crStopRun(); CRS.hintUntil = Date.now() + 5000; CRS.msg = { ok:false, text:"💡 Hint: the faint dotted shapes show one way that works. Try putting your parts there — there are other ways too!" }; renderMachines(); crHintTick(); };
   el("cr-clear").onclick = function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
   var cv = el("cr-canvas"); if (!cv) return;
@@ -1456,7 +1458,7 @@ function crWin(){
   lbSubmit("machines", 1, lv.id);
   var next = CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' Now try the 🎨 Sandbox and build your own machine!';
   CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
-  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); crClearCelebration(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
   award(first ? 3 : 1, first ? "Machine level complete! ⚙️⭐" : "Machine works again! ⚙️");
   var pills = document.querySelectorAll("[data-crl]"); if (pills[CRS.lv] && pills[CRS.lv].textContent.indexOf("✅") < 0) pills[CRS.lv].textContent = "✅ " + pills[CRS.lv].textContent;
 }
@@ -4217,6 +4219,7 @@ var BUILDS = [
       { t:"Editor: add from tray, drag, turn, longer/shorter, remove; grey fixed parts; works with touch", d:true },
       { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
       { t:"🎨 Sandbox with every part and goal; saved on the device", d:true },
+      { t:"Fix: falling stars from the last win no longer spill onto the next level (Next level, level pills, Reset clear them)", d:true },
       { t:"Owner/kids play-test (too easy? too hard? fun?)", d:false },
       { t:"Ideas: share a sandbox machine with the class; more levels (pulley, conveyor, magnet)", d:false },
       { t:"Copy to live", d:false }
