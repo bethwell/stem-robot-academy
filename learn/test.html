@@ -121,6 +121,7 @@
   .gm-nudge { position:absolute; left:50%; top:34%; transform:translateX(-50%); background:#ff8c00; color:#fff; font-weight:900; font-size:1.15rem; padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3); pointer-events:none; white-space:nowrap; animation:gmNudge .9s ease-in-out infinite alternate; z-index:3; }
   @keyframes gmNudge { from { transform:translateX(-60%); } to { transform:translateX(-40%); } }
   .game-overlay .tip { color:#fff; font-weight:800; font-size:.95rem; text-align:center; padding:0 16px; }
+  .cr-note { font-size:.85rem; opacity:.8; }
   .cr-steps { margin:8px 0 0; padding:8px 12px; background:#fff7e6; border:2px dashed #ffb347; border-radius:12px; font-size:.92rem; }
   .game-overlay .t { color: #fff; font-weight: 900; font-size: 1.2rem; text-align: center; padding: 0 16px; }
   .game-overlay .start { background: #ff8c00; color: #fff; font-weight: 900; border-radius: 999px; padding: 12px 32px; font-size: 1rem; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
@@ -1398,9 +1399,10 @@ function renderMachines(){
   // selected part tools
   var sel = CRS.mode === "edit" ? crPlaced()[CRS.sel] : null;
   if (sel){
-    var turn = ["ramp","pad","domino","box","fan","seesaw"].indexOf(sel.t) >= 0, longer = sel.t === "ramp" || sel.t === "pad" || sel.t === "seesaw";
+    var turn = ["ramp","pad","box","fan","seesaw"].indexOf(sel.t) >= 0, longer = sel.t === "ramp" || sel.t === "pad" || sel.t === "seesaw";
     h += '<div class="cr-tools"><b>'+CR_PARTS[sel.t].e+' '+CR_PARTS[sel.t].name+'</b> — drag it to move.'
       + (turn ? ' <button data-crt="rotL">↺ Turn</button><button data-crt="rotR">↻ Turn</button>' : '')
+      + (sel.t === "domino" ? ' <span class="cr-note">Dominoes stand straight up — a tilted domino would fall over by itself before anything touched it.</span>' : '')
       + (longer ? ' <button data-crt="short">➖ Shorter</button><button data-crt="long">➕ Longer</button>' : '')
       + ' <button data-crt="del">🗑️ Remove</button></div>';
   } else if (CRS.mode === "edit") h += '<p class="tiny-tip cr-tip">👆 Tap a part above to add it, then <b>drag</b> it into place. Tap a part in the machine to turn, resize or remove it. Grey parts are fixed.<span class="cr-rotate-tip"> 📱 Tip: turn your phone sideways for a bigger machine.</span></p>';
@@ -1473,6 +1475,7 @@ function crSurfaceY(q, x){ // top of surface q at x, or null if x isn't over it
 }
 function crSnapDomino(p){
   if (!p || p.t !== "domino") return;
+  p.a = 0; // dominoes always stand upright (they tip over past ~8°)
   var a = p.a || 0, halfH = 40 * Math.abs(Math.cos(a)) + 6 * Math.abs(Math.sin(a));
   var bottom = p.y + halfH, best = CR_GROUND, lv = crLevel();
   var others = (lv.fixed || []).concat(crPlaced()).filter(function(q){ return q !== p; });
@@ -4377,6 +4380,7 @@ var BUILDS = [
       { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
       { t:"🎨 Sandbox with every part and goal; saved on the device", d:true },
       { t:"Dominoes drop onto the floor, a shelf, a box or a ramp when you let go (no more floating dominoes)", d:true },
+      { t:"Dominoes always stand upright (a tilted one fell before the ball touched it)", d:true },
       { t:"Realism + Lever Launch fix (28 Dec): no instant win from tray spots, seesaw stops at the floor, 1.8× speed, rolling balls, ball holders, 90% bouncy pad", d:true },
       { t:"Fix: falling stars from the last win no longer spill onto the next level (Next level, level pills, Reset clear them)", d:true },
       { t:"Owner/kids play-test (too easy? too hard? fun?)", d:false },
