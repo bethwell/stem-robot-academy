@@ -77,7 +77,7 @@
   .palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .blk-btn { color: #fff; font-weight: 800; border-radius: 12px; padding: 10px 14px; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
   .blk-btn:active { transform: scale(.93); }
-  .b-fwd { background: #0d9488; } .b-turn { background: #0066cc; } .b-loop { background: #ff8c00; }
+  .b-fwd { background: #0d9488; } .b-turn { background: #0066cc; } .b-wait { background: #7c3aed; } .b-loop { background: #ff8c00; }
   .program { min-height: 84px; border-radius: 16px; background: #f9fafb; border: 2px dashed #d1d5db; padding: 8px; }
   .program .empty { color: #9ca3af; font-size: .82rem; font-weight: 500; padding: 8px; }
   .blk-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -116,6 +116,11 @@
   .falling { position: absolute; font-size: 1.8rem; transform: translateX(-50%); pointer-events: none; }
   #basket { position: absolute; font-size: 2.2rem; transform: translateX(-50%); pointer-events: none; }
   .game-overlay { position: absolute; inset: 0; background: rgba(7,27,51,.4); backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .lb-card-note { margin:4px 0 0; font-size:.78rem; font-weight:800; opacity:.85; }
+  .gm-nudge { position:absolute; left:50%; top:34%; transform:translateX(-50%); background:#ff8c00; color:#fff; font-weight:900; font-size:1.15rem; padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3); pointer-events:none; white-space:nowrap; animation:gmNudge .9s ease-in-out infinite alternate; z-index:3; }
+  @keyframes gmNudge { from { transform:translateX(-60%); } to { transform:translateX(-40%); } }
+  .game-overlay .tip { color:#fff; font-weight:800; font-size:.95rem; text-align:center; padding:0 16px; }
+  .cr-steps { margin:8px 0 0; padding:8px 12px; background:#fff7e6; border:2px dashed #ffb347; border-radius:12px; font-size:.92rem; }
   .game-overlay .t { color: #fff; font-weight: 900; font-size: 1.2rem; text-align: center; padding: 0 16px; }
   .game-overlay .start { background: #ff8c00; color: #fff; font-weight: 900; border-radius: 999px; padding: 12px 32px; font-size: 1rem; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
@@ -288,6 +293,68 @@
   .ln-pm { width: 38px; height: 38px; border-radius: 12px; background: #e0f2fe; color: #075985; font-weight: 900; font-size: 1.2rem; flex-shrink: 0; }
   .ln-fire { font-size: 1.05rem; padding: 14px 22px; }
   .ln-fire:disabled { opacity: .5; }
+  /* ESP32 Lab */
+  .es-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+  .es-chip { flex-shrink: 0; background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 8px 12px; font-size: .8rem; font-weight: 800; color: #123; }
+  .es-chip.on { border-color: #ff8c00; box-shadow: 0 2px 10px rgba(255,140,0,.25); }
+  .es-chip.soon { color: #94a3b8; cursor: default; }
+  .es-chip .tick { color: #16a34a; }
+  .es-stage { background: #fbf8f2; border: 1px solid #ece4d6; border-radius: 20px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .es-stage svg { width: 100%; height: auto; display: block; }
+  .es-stage .part { cursor: pointer; }
+  .es-info { min-height: 2.6em; font-size: .82rem; color: #475569; padding: 6px 10px 2px; }
+  .es-info b { color: #123; }
+  .es-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .es-btn { border-radius: 12px; padding: 9px 16px; font-weight: 800; font-size: .88rem; background: #e0f2fe; color: #075985; }
+  .es-btn.run { background: #16a34a; color: #fff; }
+  .es-btn.stop { background: #ef4444; color: #fff; }
+  .es-btn:disabled { opacity: .45; cursor: default; }
+  .es-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .es-grid { grid-template-columns: 1fr; } }
+  .es-box { background: #0f172a; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .es-box .hd { background: #1e293b; color: #cbd5e1; font-size: .75rem; font-weight: 800; letter-spacing: .06em; padding: 7px 12px; display: flex; justify-content: space-between; }
+  .es-code { width: 100%; min-height: 300px; flex: 1; background: #0f172a; color: #e2e8f0; border: none; resize: vertical; padding: 12px; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; tab-size: 2; outline: none; }
+  .es-serial { min-height: 300px; max-height: 340px; overflow-y: auto; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #86efac; white-space: pre-wrap; }
+  .es-serial .err { color: #fca5a5; }
+  .es-serial .sys { color: #94a3b8; }
+  .es-tabs { display: flex; gap: 18px; border-bottom: 2px solid #e2e8f0; margin: 18px 0 10px; }
+  .es-tabs button { background: none; padding: 8px 0; font-weight: 800; font-size: .85rem; color: #94a3b8; letter-spacing: .04em; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .es-tabs button.on { color: #c2410c; border-color: #ff8c00; }
+  .es-pane { background: #fff; border-radius: 16px; padding: 14px 16px; font-size: .88rem; color: #334155; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .es-pane h3 { font-size: 1rem; color: #123; margin-bottom: 6px; }
+  .es-pane ul, .es-pane ol { padding-left: 20px; margin: 6px 0; }
+  .es-pane table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+  .es-pane td, .es-pane th { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: left; }
+  .es-pane code { background: #f1f5f9; border-radius: 6px; padding: 1px 5px; font-size: .82rem; }
+  .es-done { display: inline-block; background: #dcfce7; color: #166534; font-weight: 800; border-radius: 999px; padding: 3px 12px; font-size: .78rem; margin-left: 6px; }
+  /* Build tracker (test page) */
+  .bt-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 560px) { .bt-sum { grid-template-columns: repeat(3, 1fr); } }
+  .bt-stat { background: #fff; border-radius: 14px; padding: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .bt-stat b { display: block; font-size: 1.4rem; line-height: 1.2; }
+  .bt-stat span { font-size: .72rem; font-weight: 700; color: #64748b; }
+  .bt-card { background: #fff; border-radius: 18px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.06); overflow: hidden; }
+  .bt-card.live { opacity: .65; }
+  .bt-head { width: 100%; text-align: left; background: none; padding: 14px 16px; }
+  .bt-title { font-weight: 800; font-size: 1rem; color: #123; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bt-badge { color: #fff; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; }
+  .bt-meta { font-size: .78rem; color: #64748b; margin-top: 2px; }
+  .bt-bar { height: 8px; background: #eef2f7; border-radius: 99px; margin: 8px 0 2px; overflow: hidden; }
+  .bt-bar i { display: block; height: 100%; border-radius: 99px; transition: width .3s; }
+  .bt-body { padding: 4px 16px 16px; border-top: 1px solid #eef2f7; }
+  .bt-card.bt-body { padding-top: 14px; }
+  .bt-lbl { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; color: #94a3b8; text-transform: uppercase; margin: 12px 0 6px; }
+  .bt-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bt-st { border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 700; background: #f1f5f9; color: #475569; }
+  .bt-st.on { color: #fff; }
+  .bt-chk { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: .9rem; color: #334155; border-bottom: 1px dashed #eef2f7; cursor: pointer; }
+  .bt-chk input { width: 18px; height: 18px; margin-top: 3px; accent-color: #16a34a; flex-shrink: 0; }
+  .bt-chk input:checked + span { text-decoration: line-through; color: #94a3b8; }
+  .bt-add { display: flex; gap: 8px; margin-top: 8px; }
+  .bt-add input, .bt-card.bt-body input { flex: 1; width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: .88rem; margin-bottom: 8px; }
+  .bt-add input { margin-bottom: 0; }
+  .bt-notes { width: 100%; min-height: 70px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: .88rem; resize: vertical; }
+  .bt-open { display: inline-block; margin-top: 10px; text-decoration: none; }
   .age-tag { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #123; font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
   .age-note { font-size: .8rem; color: #475569; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 12px; margin: -4px 0 14px; }
   /* Accounts */
@@ -309,6 +376,56 @@
   .acct-menu .danger { color: #b91c1c; }
   .ac-ro { background: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: .92rem; color: #334155; margin-top: 4px; word-break: break-all; }
   .ac-back { margin-bottom: 12px; }
+  .ac-page.ac-wide { max-width: 920px; }
+  .ac-card .btn-primary + .btn-primary { margin-top: 10px; }
+  .jn-code { font-size: 1.6rem !important; letter-spacing: .2em; text-align: center; text-transform: uppercase; font-weight: 800 !important; }
+  .jn-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .jn-kid { background: #fff; border-radius: 16px; padding: 14px 8px; font-weight: 800; color: #123; box-shadow: 0 3px 10px rgba(0,0,0,.07); font-size: .95rem; }
+  .jn-kid span { display: block; font-size: 2.2rem; margin-bottom: 4px; }
+  .jn-kid:hover { box-shadow: 0 0 0 3px #ff8c00; }
+  .jn-dots { display: flex; gap: 12px; justify-content: center; margin: 6px 0 14px; }
+  .jn-dots span { width: 64px; height: 64px; border-radius: 16px; background: #fff; border: 3px dashed #cbd5e1; display: grid; place-items: center; font-size: 2rem; }
+  .jn-pins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 330px; margin: 0 auto 16px; }
+  .jn-pins button { font-size: 2.4rem; background: #fff; border-radius: 18px; padding: 12px 0; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .jn-pins button:active { transform: scale(.94); background: #fff7ed; }
+  .cl-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .cl-card > div:first-child { flex: 1; min-width: 180px; }
+  .cl-card b { display: block; color: #123; }
+  .cl-card span { display: block; font-size: .8rem; color: #64748b; }
+  .cl-card .btn-primary { border: none; cursor: pointer; padding: 8px 14px; }
+  .cl-code, .cl-join .cl-big { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #c2410c; background: #fff7ed; border-radius: 10px; padding: 6px 10px; letter-spacing: .08em; }
+  .cl-join { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.05); font-weight: 700; color: #123; }
+  .cl-join .cl-big { font-size: 1.3rem; margin-left: 6px; }
+  .cl-join span { display: block; font-size: .8rem; color: #64748b; font-weight: 400; margin-top: 8px; }
+  .cl-table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 14px; }
+  .cl-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 640px; }
+  .cl-table th { text-align: left; background: #f8fafc; padding: 9px 8px; font-size: .75rem; color: #475569; white-space: nowrap; }
+  .cl-table td { padding: 8px; border-top: 1px solid #eef2f7; vertical-align: middle; }
+  .cl-av { font-size: 1.2rem; }
+  .cl-pin { font-size: 1.3rem; letter-spacing: 2px; }
+  .cl-act { white-space: nowrap; }
+  .cl-act button { background: none; font-size: 1rem; padding: 4px; opacity: .7; }
+  .cl-act button:hover { opacity: 1; }
+  #cl-names { display: block; width: 100%; margin-top: 4px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font: inherit; resize: vertical; }
+  .enr-badge { display: inline-block; background: #dcfce7; border: 1px solid #86efac; color: #166534; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 5px 14px; margin: 0 0 16px; }
+  .adm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .adm-stats div { background: #fff; border-radius: 14px; padding: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .adm-stats b { display: block; font-size: 1.4rem; color: #c2410c; }
+  .adm-stats span { font-size: .75rem; color: #64748b; font-weight: 700; }
+  .adm-search { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font: inherit; margin-bottom: 12px; }
+  .adm-fam { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .adm-parent b { display: block; color: #123; }
+  .adm-parent span { font-size: .8rem; color: #64748b; word-break: break-all; }
+  .adm-kid { border-top: 1px dashed #e2e8f0; margin-top: 10px; padding-top: 10px; }
+  .adm-kname span { font-size: .78rem; color: #64748b; }
+  .adm-tracks { display: grid; gap: 6px; margin-top: 8px; }
+  .adm-chip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #f8fafc; border-radius: 10px; padding: 6px 8px; font-size: .82rem; color: #475569; }
+  .adm-chip span { flex: 1; min-width: 140px; }
+  .adm-chip.main { background: #fff7ed; }
+  .adm-chip.on { background: #f0fdf4; color: #166534; font-weight: 600; }
+  .adm-chip button { background: #ff8c00; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: .78rem; font-weight: 700; }
+  .adm-chip.on button { background: #16a34a; }
+  .adm-chip button.del { background: #fee2e2; color: #b91c1c; }
   .ac-page { max-width: 560px; }
   .ac-card { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 3px 12px rgba(0,0,0,.06); margin-bottom: 14px; }
   .ac-card h3 { font-size: 1rem; color: #123; margin-bottom: 8px; }
@@ -343,6 +460,137 @@
   .ac-avs button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 2px solid transparent; }
   .ac-avs button.on { border-color: #ff8c00; background: #fff7ed; }
   @media (max-width: 480px) { .ac-kid { flex-wrap: wrap; } .ac-del { order: 2; } .ac-play, .ac-now { order: 3; } .ac-play { width: 100%; } .acct-name { display: none; } .acct-menu { width: min(260px, calc(100vw - 24px)); } }
+
+  /* Monthly leaderboard (test page) */
+  .lb-bar { display:flex; align-items:center; justify-content:center; gap:14px; margin:10px 0; font-size:1.1rem; color:#123; }
+  .lb-nav { border:none; background:#e0f2fe; color:#0369a1; border-radius:10px; width:38px; height:34px; font-size:1rem; cursor:pointer; }
+  .lb-nav:disabled { opacity:.35; cursor:default; }
+  .lb-chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
+  .lb-chip { border:2px solid #dbe4ee; background:#fff; border-radius:999px; padding:6px 12px; font-weight:700; font-size:.8rem; color:#334; cursor:pointer; font-family:inherit; }
+  .lb-chip.on { background:#ff8c00; border-color:#ff8c00; color:#fff; }
+  .lb-note { background:#fff7ed; border:2px solid #fed7aa; border-radius:14px; padding:10px 14px; font-size:.85rem; color:#7c2d12; margin:10px 0; }
+  .lb-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; margin-top:12px; }
+  .lb-card { background:#fff; border-radius:18px; padding:14px 16px; box-shadow:0 4px 14px rgba(0,40,80,.08); }
+  .lb-head { display:flex; gap:10px; align-items:center; margin-bottom:8px; color:#123; }
+  .lb-e { font-size:1.9rem; } .lb-how { font-size:.72rem; color:#888; font-weight:600; }
+  .lb-list { list-style:none; margin:0; padding:0; }
+  .lb-list li { display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px dashed #eef2f6; font-weight:700; color:#234; }
+  .lb-list li.me { background:#fef3c7; border-radius:10px; }
+  .lb-r { width:28px; text-align:center; } .lb-av { font-size:1.25rem; } .lb-n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-s { white-space:nowrap; } .lb-s small, .lb-n small { color:#999; font-weight:600; }
+  .lb-empty { color:#999; font-size:.85rem; margin:6px 0; } .lb-mine { font-size:.8rem; color:#555; margin:8px 0 0; }
+
+  /* Robot Coder: conditions + factory */
+  .b-if { background:#db2777; }
+  .blk-cond { margin-left:6px; border:none; border-radius:8px; padding:3px 4px; font-weight:700; font-size:.78rem; font-family:inherit; color:#831843; background:#fff; }
+  .blk-row.active .blk { outline:3px solid #facc15; outline-offset:1px; }
+  .blk-limit { font-size:.75rem; background:#e0f2fe; color:#0369a1; border-radius:999px; padding:2px 8px; margin-left:6px; }
+  .blk-limit.over, .blk-over { background:#fee2e2; color:#b91c1c; }
+  .blk-over { border-radius:10px; padding:6px 10px; font-size:.8rem; font-weight:700; margin:6px 0; }
+  .sense { margin:10px 0 0; background:#fdf2f8; border:2px solid #f9a8d4; border-radius:12px; padding:6px 10px; font-size:.85rem; color:#831843; text-align:center; }
+  #factory { display:flex; flex-direction:column; gap:12px; }
+  .fac-belt { display:flex; align-items:center; gap:4px; background:repeating-linear-gradient(90deg,#475569 0 14px,#334155 14px 28px); border-radius:12px; padding:8px 10px; min-height:44px; font-size:1.5rem; overflow:hidden; }
+  .fac-lbl { font-size:.75rem; color:#e2e8f0; font-weight:800; margin-right:4px; } .fac-arrow { margin-left:auto; font-size:1.1rem; }
+  .fac-mid { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:end; }
+  .coder-grid-2 > .panel { min-width:0; }
+  .fac-bin { background:#fff7ed; border:3px solid #fdba74; border-radius:14px; padding:6px; text-align:center; min-height:110px; }
+  .fac-bin-lbl { font-size:.72rem; color:#9a3412; font-weight:700; } .fac-bin-in { display:flex; flex-wrap:wrap; gap:2px; justify-content:center; font-size:1.3rem; margin-top:4px; }
+  .fac-wrong { outline:3px solid #ef4444; border-radius:4px; } .fac-empty { font-size:.75rem; color:#aaa; }
+  .fac-arm { text-align:center; } .fac-arm-e { font-size:2.4rem; transition:transform .2s; } .fac-l { transform:translateX(-26px) rotate(-20deg); } .fac-r { transform:translateX(26px) rotate(20deg) scaleX(-1); }
+  .fac-cur { font-size:2.2rem; border-radius:12px; padding:2px 8px; border:3px dashed #cbd5e1; display:inline-block; } .fac-cur.yes { border-color:#db2777; background:#fdf2f8; } .fac-cur.no { border-color:#22c55e; background:#f0fdf4; }
+  .fac-cur-lbl { font-size:.68rem; color:#888; }
+
+  /* Robot Coder block drawers (tabs) */
+  .pal-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 0; }
+  .pal-tab { border:none; border-radius:12px 12px 0 0; padding:8px 14px; font-weight:800; font-size:.85rem; font-family:inherit; cursor:pointer; background:#eef2f6; color:#475569; }
+  .pal-tab.on { background:var(--c); color:#fff; }
+  @media (max-width:420px){ .pal-tabs { gap:4px; } .pal-tab { padding:7px 9px; font-size:.76rem; } }
+  .pal-drawer { border-top:4px solid var(--c); background:#f8fafc; border-radius:0 12px 12px 12px; padding:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-bottom:14px; }
+  .pal-blk { display:flex; align-items:center; gap:10px; text-align:left; border:none; border-radius:12px; padding:9px 12px; color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .pal-blk:active { transform:scale(.97); }
+  .pal-blk b { display:block; font-size:.92rem; } .pal-blk small { display:block; font-size:.72rem; font-weight:600; opacity:.92; line-height:1.25; margin-top:2px; }
+  .pal-e { font-size:1.35rem; } .pal-plus { margin-left:auto; font-size:1.1rem; font-weight:900; opacity:.8; }
+  .blk-ifrow { display:inline-flex; align-items:center; gap:6px; margin-left:6px; margin-right:auto; }
+
+  /* Sorting Factory animation */
+  .speed-btn { margin-top:8px; width:100%; border:2px dashed #cbd5e1; background:#fff; border-radius:12px; padding:7px; font-weight:700; font-size:.8rem; color:#475569; cursor:pointer; font-family:inherit; }
+  .fac-cur-wrap { position:relative; display:inline-block; }
+  .fac-scan { position:absolute; left:50%; top:-22px; transform:translateX(-50%); white-space:nowrap; font-size:.72rem; font-weight:800; color:#be185d; background:#fdf2f8; border:2px solid #f9a8d4; border-radius:999px; padding:1px 8px; animation:facBlink .5s ease-in-out infinite alternate; }
+  .fac-cur.ph-scan { animation:facScan .55s ease-in-out infinite alternate; }
+  .fac-cur.ph-fly-l { animation:facFlyL var(--d) ease-in forwards; }
+  .fac-cur.ph-fly-r { animation:facFlyR var(--d) ease-in forwards; }
+  .fac-cur.ph-arrive { animation:facArrive var(--d) ease-out; }
+  .fac-belt.moving { animation:facBelt .7s linear infinite; }
+  .fac-belt.moving span:not(.fac-lbl):not(.fac-arrow):not(.fac-empty) { animation:facShift .6s ease-out; }
+  .fac-bin-in span.land { animation:facLand .5s cubic-bezier(.3,1.6,.5,1); display:inline-block; }
+  .fac-bin.hit-ok { animation:facOk .6s; } .fac-bin.hit-bad { animation:facBad .6s; }
+  .fac-count { font-size:.7rem; font-weight:800; color:#0369a1; margin-top:2px; }
+  @keyframes facBlink { from { opacity:.55; } to { opacity:1; } }
+  @keyframes facScan { from { box-shadow:0 0 0 0 rgba(219,39,119,.0); } to { box-shadow:0 0 0 8px rgba(219,39,119,.35); } }
+  @keyframes facFlyL { 0% { transform:translate(0,0); } 45% { transform:translate(-45px,-38px) rotate(-25deg); } 100% { transform:translate(-110px,20px) rotate(-40deg) scale(.55); opacity:.15; } }
+  @keyframes facFlyR { 0% { transform:translate(0,0); } 45% { transform:translate(45px,-38px) rotate(25deg); } 100% { transform:translate(110px,20px) rotate(40deg) scale(.55); opacity:.15; } }
+  @keyframes facArrive { from { transform:translateY(-78px) scale(.75); opacity:.35; } 70% { transform:translateY(4px); opacity:1; } to { transform:none; } }
+  @keyframes facBelt { from { background-position:0 0; } to { background-position:28px 0; } }
+  @keyframes facShift { from { transform:translateX(-14px); } to { transform:none; } }
+  @keyframes facLand { from { transform:scale(1.9) translateY(-14px); } to { transform:none; } }
+  @keyframes facOk { 0%,100% { border-color:#fdba74; background:#fff7ed; } 40% { border-color:#22c55e; background:#dcfce7; } }
+  @keyframes facBad { 0%,100% { border-color:#fdba74; background:#fff7ed; } 20%,60% { border-color:#ef4444; background:#fee2e2; transform:translateX(-3px); } 40%,80% { transform:translateX(3px); } }
+
+  /* Chain Reaction Lab */
+  .cr-panel { padding:14px; }
+  .cr-goal { background:#f0f9ff; border:2px solid #bae6fd; border-radius:12px; padding:8px 12px; font-size:.9rem; color:#0c4a6e; margin-bottom:10px; }
+  .cr-idea { display:inline-block; background:#fef3c7; color:#92400e; border-radius:999px; padding:1px 8px; font-size:.75rem; font-weight:800; margin-left:4px; }
+  .cr-stage { position:relative; border-radius:14px; overflow:hidden; border:3px solid #0ea5e9; background:#e0f2fe; }
+  #cr-canvas { display:block; width:100%; height:auto; aspect-ratio:800/480; touch-action:none; cursor:grab; }
+  .cr-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.7); font-weight:800; color:#0369a1; }
+  .cr-tray { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:6px; margin-top:10px; align-items:stretch; }
+  .cr-tray-lbl { grid-column:1/-1; font-weight:800; font-size:.85rem; color:#334155; }
+  .cr-part { display:flex; align-items:center; gap:8px; text-align:left; border:2px solid #bae6fd; background:#fff; border-radius:12px; padding:6px 10px; cursor:pointer; font-family:inherit; color:#0f172a; }
+  .cr-part.goal { border-color:#fde68a; background:#fffbeb; }
+  .cr-part:disabled { opacity:.45; cursor:default; }
+  .cr-part b { display:block; font-size:.85rem; } .cr-part small { display:block; font-size:.68rem; color:#64748b; line-height:1.2; }
+  .cr-pe { font-size:1.4rem; } .cr-left { margin-left:auto; font-weight:900; color:#0369a1; }
+  .cr-tools { margin-top:10px; background:#fff7ed; border:2px solid #fed7aa; border-radius:12px; padding:8px 10px; font-size:.85rem; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .cr-tools button { border:none; background:#ff8c00; color:#fff; border-radius:10px; padding:6px 10px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .cr-tip { margin:8px 0 0; } .cr-rotate-tip { display:none; } @media (max-width:560px) and (orientation:portrait){ .cr-rotate-tip { display:inline; } }
+  .cr-ctrl { display:flex; gap:8px; margin-top:10px; }
+  .cr-ctrl .btn-run { flex:1; }
+
+  /* Leaderboard — podium style in MiniMakers colours */
+  .lbx-cats { display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; margin:10px 0 4px; scrollbar-width:thin; }
+  .lbx-cat { flex:0 0 auto; border:2px solid #dbe4ee; background:#fff; border-radius:14px; padding:6px 12px; font-weight:800; font-size:.8rem; color:#123a6b; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:6px; }
+  .lbx-cat span { font-size:1.15rem; } .lbx-cat i { font-style:normal; background:#e0f2fe; color:#0369a1; border-radius:999px; padding:0 6px; font-size:.7rem; }
+  .lbx-cat.on { background:#ff8c00; border-color:#ff8c00; color:#fff; } .lbx-cat.on i { background:rgba(255,255,255,.25); color:#fff; }
+  .lbx { max-width:460px; margin:8px auto 10px; border-radius:22px; padding:22px 18px 18px; color:#fff; background:linear-gradient(160deg,#0b2545 0%,#123a6b 55%,#1d4e89 100%); box-shadow:0 12px 30px rgba(7,27,51,.35); position:relative; overflow:hidden; }
+  .lbx:before { content:""; position:absolute; width:260px; height:260px; right:-90px; top:-110px; border-radius:50%; background:radial-gradient(circle,rgba(255,140,0,.28),transparent 70%); }
+  .lbx-title { text-align:center; font-weight:900; font-size:1.7rem; letter-spacing:.08em; position:relative; }
+  .lbx-sub { text-align:center; font-weight:700; font-size:.85rem; color:#cfe3ff; margin-top:2px; position:relative; }
+  .lbx-how { text-align:center; font-size:.72rem; color:#9db8dc; margin-top:2px; position:relative; }
+  .lbx-podium { display:flex; justify-content:center; align-items:flex-end; gap:10px; margin:22px 0 16px; position:relative; }
+  .lbx-pod { width:31%; text-align:center; }
+  .lbx-rank { font-weight:900; color:#cfe3ff; font-size:1rem; height:30px; line-height:30px; }
+  .lbx-crown { font-size:2rem; height:38px; line-height:38px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); animation:lbxBob 2.4s ease-in-out infinite; }
+  .lbx-av { width:70px; height:70px; margin:0 auto; border-radius:50%; background:linear-gradient(160deg,#dbeafe,#93c5fd); border:4px solid #fff; display:flex; align-items:center; justify-content:center; font-size:2.1rem; box-shadow:0 6px 14px rgba(0,0,0,.3); color:#123a6b; font-weight:900; }
+  .lbx-p1 .lbx-av { width:92px; height:92px; font-size:2.8rem; border-color:#ffb020; box-shadow:0 0 0 4px rgba(255,176,32,.35), 0 8px 18px rgba(0,0,0,.35); }
+  .lbx-pod.empty .lbx-av { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.35); color:rgba(255,255,255,.5); box-shadow:none; }
+  .lbx-pname { font-weight:800; font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lbx-pscore { font-weight:900; color:#ffb347; font-size:.9rem; }
+  .lbx-p1 .lbx-pscore { font-size:1.05rem; }
+  .lbx-pod.me .lbx-av { border-color:#facc15; }
+  .lbx-rows { list-style:none; margin:0; padding:0; position:relative; }
+  .lbx-rows li { display:flex; align-items:center; gap:10px; margin:9px 0; }
+  .lbx-n { width:18px; text-align:center; font-weight:900; color:#ffb347; }
+  .lbx-rav { flex:0 0 auto; width:42px; height:42px; border-radius:50%; background:linear-gradient(160deg,#dbeafe,#93c5fd); border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:1.35rem; margin-right:-26px; position:relative; z-index:1; }
+  .lbx-bar { flex:1; display:flex; align-items:stretch; border-radius:10px; overflow:hidden; min-height:36px; background:rgba(255,255,255,.14); }
+  .lbx-bar b { flex:1; padding:0 10px 0 34px; display:flex; align-items:center; font-weight:800; font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lbx-bar b small { text-transform:none; color:#cfe3ff; margin-left:4px; font-weight:700; }
+  .lbx-bar em { font-style:normal; min-width:84px; padding:0 12px; display:flex; align-items:center; justify-content:flex-end; font-weight:900; color:#ffb347; background:rgba(7,27,51,.35); }
+  .lbx-rows li.me .lbx-bar { background:rgba(255,140,0,.35); box-shadow:inset 0 0 0 2px #ffb347; }
+  .lbx-empty { text-align:center; color:#cfe3ff; font-weight:700; margin:4px 0 6px; }
+  .lbx-mine { margin-top:12px; text-align:center; background:rgba(255,255,255,.1); border-radius:12px; padding:8px; font-size:.85rem; font-weight:700; }
+  .lbx-mine.dim { color:#9db8dc; background:none; padding:2px; }
+  @keyframes lbxBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+  @media (max-width:420px){ .lbx { padding:18px 12px 14px; } .lbx-av { width:58px; height:58px; font-size:1.7rem; } .lbx-p1 .lbx-av { width:78px; height:78px; font-size:2.3rem; } .lbx-title { font-size:1.45rem; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 </head>
@@ -433,10 +681,26 @@ var CHALLENGES = [
   { name:"Zigzag Master", hint:"Go around the walls to the star ⭐", grid:5, start:{x:0,y:4}, goal:{x:4,y:4},
     stars:[{x:4,y:4}], walls:[{x:1,y:4},{x:1,y:3},{x:3,y:2},{x:3,y:1},{x:2,y:0}] },
   { name:"Collect the Stars", hint:"Grab ALL the stars, then reach the flag 🏁", grid:5, start:{x:0,y:4}, goal:{x:4,y:0},
-    stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] }
+    stars:[{x:2,y:4},{x:2,y:1},{x:4,y:0}], walls:[{x:1,y:2},{x:3,y:3}] },
+  // Every block takes one tick; the patrol robot steps once per tick, up and down column 2.
+  // Route: up, turn right, cross the patrol column, then turn left and climb to the star. With no Wait the robot crashes;
+  // 1–3 Waits before crossing are safe, 4 crash again (it comes back). Checked by simulation 26 Dec 2026.
+  { name:"Robot Patrol", hint:"Drive up, cross the patrol robot's path, then turn and climb to the star ⭐. Every block takes one tick — use ⏳ Wait so the patrol robot has passed when you cross!", grid:5, start:{x:0,y:4,dir:0}, goal:{x:4,y:0},
+    stars:[{x:4,y:0}], patrol:[{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:2,y:3},{x:2,y:2},{x:2,y:1},{x:2,y:0}],
+    walls:[{x:0,y:0},{x:1,y:0},{x:3,y:0},{x:0,y:1},{x:1,y:1},{x:3,y:1},{x:1,y:3},{x:3,y:3},{x:4,y:3},{x:1,y:4},{x:3,y:4},{x:4,y:4}] },
+  // Conditions on the grid. Hard-coding the route needs 24+ blocks; the 7-block limit forces
+  // Repeat until ⭐ + If 🧱 wall ahead → Turn right, Else → Move. Checked by simulation 27 Dec 2026.
+  { name:"Maze Runner", hint:"This maze is long — but you may only use 7 blocks! Make a smart robot: 🔁 Repeat until ⭐ with ❓ If 🧱 wall ahead → turn, Else → move. Watch the 🔍 sensor check the square ahead.", grid:6, start:{x:0,y:0,dir:1}, goal:{x:1,y:3},
+    stars:[{x:1,y:3}], walls:[{x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:1,y:4},{x:2,y:4},{x:3,y:4},{x:4,y:4}], maxBlocks:7, speed:260,
+    palette:["fwd","left","right","untilStart","loopEnd","ifStart","elseMark","ifEnd"], conds:[["wall","🧱 wall ahead"],["open","🟩 path ahead"]] },
+  // A different world: a sorting factory. Parcels come in a NEW random order every run, so only If/Else works.
+  { name:"Sorting Factory", type:"factory", hint:"Parcels arrive in a different order every time you press Run! Sort every 🟥 into the LEFT bin and every 🟦 into the RIGHT bin. Use ❓ If to check each parcel with the robot's colour sensor.", parcels:8, maxBlocks:7, speed:650,
+    palette:["untilStart","loopEnd","ifStart","elseMark","ifEnd","pushL","pushR"], conds:[["red","🟥 parcel is red"],["blue","🟦 parcel is blue"]] }
 ];
+function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
+function patrolAt(ch, t){ return ch.patrol ? ch.patrol[t % ch.patrol.length] : null; }
 
-var TABS = [ {id:"learn",label:"📚 Learn"},{id:"games",label:"🎮 Games"} ];
+var TABS = [ {id:"learn",label:"📚 Learn"},{id:"games",label:"🎮 Games"},{id:"esp32",label:"📶 ESP32 Lab"} ];
 var TRACKS = [
   { id:"mini", name:"Mini-makers", emoji:"🐣", ages:"Ages 5–6", grad:"g-teal", desc:"Discover STEM through play — energy, motion, structures and first robots!" },
   { id:"mega", name:"Mega-makers", emoji:"🚀", ages:"Ages 7–9", grad:"g-sky", desc:"Dive into electronics, sensors and coding with Scratch!" },
@@ -458,6 +722,7 @@ function save(){ try { localStorage.setItem("miniMakersAcademy", JSON.stringify(
 function load(){ try { var d = JSON.parse(localStorage.getItem("miniMakersAcademy")); if(d){ S.stars=d.stars||0; BEST.score=d.best||0; REC.quiz=d.quiz||{}; REC.code=d.code||{}; } } catch(e){} }
 
 function award(n, text){
+  lbSubmit("stars", n, Date.now() + "-" + Math.random().toString(36).slice(2, 8));
   S.stars += n; document.getElementById("star-count").textContent = S.stars; save();
   var t = document.getElementById("toast"); t.textContent = "+⭐ " + text; t.style.display = "block";
   clearTimeout(t._tm); t._tm = setTimeout(function(){ t.style.display="none"; }, 2600);
@@ -491,7 +756,8 @@ function renderTabs(){
 function renderHome(){
   var cards = [
     {id:"learn",e:"📚",t:"STEM Lessons",d:"Pick your track — Mini, Mega or Sumo — plus the Circuit Lab!",c:"g-sky"},
-    {id:"games",e:"🎮",t:"STEM Games",d:"Robot Coder, Catch, Lander, Binary Bots, Robot Launch and LED Designer!",c:"g-orange"}
+    {id:"games",e:"🎮",t:"STEM Games",d:"Robot Coder, Catch, Lander, Binary Bots, Robot Launch and LED Designer!",c:"g-orange"},
+    {id:"esp32",e:"📶",t:"ESP32 Lab",d:"Wire up a real ESP32 and code it in C++!",c:"g-teal"}
   ];
   var html = '<div class="page">'
     + '<div class="hero"><div class="emojis">🤖🧪⚙️🚀</div>'
@@ -503,6 +769,7 @@ function renderHome(){
     html += '<button class="card '+c.c+'" data-go="'+c.id+'"><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
   });
   html += '</div><div class="note">👨‍👩‍👧 <b>For parents &amp; teachers:</b> This free playground matches our Mini-makers (5–6), Mega-makers (7–9) and Sumo-makers (10–12) tracks. Kids earn ⭐ stars as they play. Progress saves on this device — no account needed. Ready for the real thing? <a href="/#contact" style="color:#ff8c00;font-weight:700;">Book a class!</a></div></div>';
+  if (typeof IS_TEST !== "undefined" && IS_TEST) html = html.replace('<div class="page">', '<div class="page"><button class="card g-orange" data-go="builds" style="width:100%;margin-bottom:14px;padding:14px"><h3>🧪 Pending builds tracker</h3><p>Test page only — see what\'s not live yet</p></button>');
   var app = el("app"); app.innerHTML = html;
   app.querySelectorAll("[data-go]").forEach(function(b){
     b.onclick = function(){ S.tab = b.getAttribute("data-go"); if (S.tab === "lab"){ L.view = "hub"; P.exp = null; } render(); };
@@ -624,44 +891,115 @@ function renderLearn(){
 }
 
 /* ================= CODER ================= */
-var BLOCKS = { fwd:{label:"Move ⬆️"}, left:{label:"Turn ↰"}, right:{label:"Turn ↱"}, loopStart:{label:"Repeat ×"}, loopEnd:{label:"End repeat"} };
+var BLOCKS = {
+  fwd:{label:"Move ⬆️", bg:"#0d9488", pal:'<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'},
+  left:{label:"Turn ↰", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="left">↰ Turn left</button>'},
+  right:{label:"Turn ↱", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="right">↱ Turn right</button>'},
+  wait:{label:"Wait ⏳", bg:"#7c3aed", pal:'<button class="blk-btn b-wait" data-add="wait">⏳ Wait</button>'},
+  loopStart:{label:"Repeat ×", bg:"#ff8c00", pal:'<button class="blk-btn b-loop" data-add="loopStart">🔁 Repeat</button>'},
+  untilStart:{label:"Repeat until ⭐", bg:"#ff8c00", pal:'<button class="blk-btn b-loop" data-add="untilStart">🔁 Repeat until…</button>'},
+  loopEnd:{label:"End repeat", bg:"#ffd9a0", end:true, pal:'<button class="blk-btn b-loop" data-add="loopEnd">⏹ End repeat</button>'},
+  ifStart:{label:"If", bg:"#db2777", pal:'<button class="blk-btn b-if" data-add="ifStart">❓ If…</button>'},
+  elseMark:{label:"Else", bg:"#f472b6", pal:'<button class="blk-btn b-if" data-add="elseMark">↪️ Else</button>'},
+  ifEnd:{label:"End if", bg:"#fbcfe8", end:true, pal:'<button class="blk-btn b-if" data-add="ifEnd">⏹ End if</button>'},
+  pushL:{label:"Push ⬅️ left", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushL">⬅️ Push left</button>'},
+  pushR:{label:"Push ➡️ right", bg:"#0066cc", pal:'<button class="blk-btn b-turn" data-add="pushR">➡️ Push right</button>'}
+};
+// Full names and "what it does" for the block drawers (tabs). cat: move | loops | logic | arm
+var BLOCK_INFO = {
+  fwd:       { cat:"move",  e:"⬆️", name:"Move forward",  does:"Drive 1 square the way the robot is facing" },
+  left:      { cat:"move",  e:"↰",  name:"Turn left",     does:"Turn on the spot to face left" },
+  right:     { cat:"move",  e:"↱",  name:"Turn right",    does:"Turn on the spot to face right" },
+  wait:      { cat:"move",  e:"⏳", name:"Wait",          does:"Stand still for one tick" },
+  loopStart: { cat:"loops", e:"🔁", name:"Repeat ___ times", does:"Do the blocks inside again and again — you choose how many times" },
+  untilStart:{ cat:"loops", e:"🔁", name:"Repeat until ⭐ reached", does:"Keep doing the blocks inside until the robot reaches the star" },
+  loopEnd:   { cat:"loops", e:"⏹", name:"End repeat",    does:"Marks the end of a Repeat — blocks after it run once" },
+  ifStart:   { cat:"logic", e:"❓", name:"If ___ then",   does:"Check the sensor: do the blocks inside only when the answer is YES" },
+  elseMark:  { cat:"logic", e:"↪️", name:"Else",          does:"Do these blocks instead when the answer is NO" },
+  ifEnd:     { cat:"logic", e:"⏹", name:"End if",        does:"Marks the end of an If — blocks after it always run" },
+  pushL:     { cat:"arm",   e:"⬅️", name:"Push left",     does:"Push the parcel at the arm into the LEFT bin" },
+  pushR:     { cat:"arm",   e:"➡️", name:"Push right",    does:"Push the parcel at the arm into the RIGHT bin" }
+};
+var BLOCK_CATS = [
+  { id:"move",  t:"🚗 Move",      bg:"#0d9488" },
+  { id:"arm",   t:"🦾 Arm",       bg:"#0066cc" },
+  { id:"loops", t:"🔁 Loops",     bg:"#ff8c00" },
+  { id:"logic", t:"❓ Decisions", bg:"#db2777" }
+];
+function blockInfo(t, ch){
+  var i = BLOCK_INFO[t];
+  if (t === "untilStart" && chIsFactory(ch)) return { cat:i.cat, e:i.e, name:"Repeat until belt is empty", does:"Keep doing the blocks inside until every parcel is sorted" };
+  return i;
+}
 var DIRS = [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+var CODER_PALETTE = ["fwd","left","right","wait","loopStart","loopEnd"];
+function chIsFactory(ch){ return ch.type === "factory"; }
+// Names shown on blocks in the program list
+function blkLabel(b, ch){
+  if (b.type === "untilStart") return chIsFactory(ch) ? "🔁 Repeat until belt is empty" : "🔁 Repeat until ⭐ reached";
+  return ({ fwd:"⬆️ Move forward", left:"↰ Turn left", right:"↱ Turn right", wait:"⏳ Wait", loopStart:"🔁 Repeat ×", loopEnd:"⏹ End repeat",
+            ifStart:"❓ If", elseMark:"↪️ Else (if NO)", ifEnd:"⏹ End if", pushL:"⬅️ Push left", pushR:"➡️ Push right" })[b.type] || BLOCKS[b.type].label;
+}
+// A new random line of parcels
+function facNew(ch){
+  var q;
+  do { q = []; for (var i=0; i<(ch.parcels||8); i++) q.push(Math.random() < 0.5 ? "red" : "blue"); }
+  // every belt has 🟥🟥 and 🟦🟦 somewhere, so "lucky" programs without a full If/Else can't pass
+  while (q.join(",").indexOf("red,red") < 0 || q.join(",").indexOf("blue,blue") < 0);
+  return { cur:q.shift(), queue:q, left:[], right:[], wrong:0, anim:null };
+}
+function coderReset(ch){ S.robot = chStart0(ch); S.ptick = 0; S.crashAt = null; S.collected = []; S.sense = null; S.activeIdx = -1; if (chIsFactory(ch)) S.fac = facNew(ch); }
+function chStart0(ch){ return ch.start ? chStart(ch) : { x:0, y:0, dir:0 }; }
 
 function renderCoder(){
   var ch = CHALLENGES[S.challenge];
-  if (S.robot === null) S.robot = { x:ch.start.x, y:ch.start.y, dir:0 };
+  if (S.robot === null) coderReset(ch);
+  if (chIsFactory(ch) && !S.fac) S.fac = facNew(ch);
+  var pal = ch.palette || CODER_PALETTE, limit = ch.maxBlocks, over = limit && S.program.length > limit;
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
     + '<p class="page-sub">Challenge '+(S.challenge+1)+': <b>'+ch.name+'</b> — '+ch.hint+'</p><div class="ch-pills">';
   CHALLENGES.forEach(function(c,i){ html += '<button class="pill'+(i===S.challenge?" active":"")+'" data-c="'+i+'">'+(i+1)+'. '+c.name+'</button>'; });
-  html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap blocks to build your program:</h3><div class="palette">'
-    + '<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'
-    + '<button class="blk-btn b-turn" data-add="left">↰ Turn left</button>'
-    + '<button class="blk-btn b-turn" data-add="right">↱ Turn right</button>'
-    + '<button class="blk-btn b-loop" data-add="loopStart">🔁 Repeat</button>'
-    + '<button class="blk-btn b-loop" data-add="loopEnd">⏹ End repeat</button></div>'
-    + '<h3>📝 Your program:</h3><div class="program" id="program">';
+  var cats = BLOCK_CATS.filter(function(c){ return pal.some(function(t){ return BLOCK_INFO[t].cat === c.id; }); });
+  if (!cats.some(function(c){ return c.id === S.palTab; })) S.palTab = cats[0].id;
+  var tab = cats.filter(function(c){ return c.id === S.palTab; })[0];
+  html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap a block to add it to your program:</h3>'
+    + '<div class="pal-tabs">' + cats.map(function(c){ return '<button class="pal-tab'+(c.id===S.palTab?" on":"")+'" style="--c:'+c.bg+'" data-paltab="'+c.id+'">'+c.t+'</button>'; }).join("") + '</div>'
+    + '<div class="pal-drawer" style="--c:'+tab.bg+'">' + pal.filter(function(t){ return BLOCK_INFO[t].cat === S.palTab; }).map(function(t){
+        var i = blockInfo(t, ch);
+        return '<button class="pal-blk" style="background:'+BLOCKS[t].bg+(BLOCKS[t].end?';color:#5b3a00':'')+'" data-add="'+t+'"><span class="pal-e">'+i.e+'</span><span><b>'+i.name+'</b><small>'+i.does+'</small></span><span class="pal-plus">＋</span></button>';
+      }).join("") + '</div>'
+    + '<h3>📝 Your program:' + (limit ? ' <span class="blk-limit'+(over?" over":"")+'">'+S.program.length+' / '+limit+' blocks</span>' : '') + '</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
+  var depth = 0;
   S.program.forEach(function(b,i){
     var t = BLOCKS[b.type];
-    var bg = b.type==="fwd" ? "#0d9488" : (b.type==="loopStart"||b.type==="loopEnd") ? (b.type==="loopEnd"?"#ffd9a0":"#ff8c00") : "#0066cc";
-    html += '<div class="blk-row">';
+    if (b.type==="loopEnd" || b.type==="ifEnd" || b.type==="elseMark") depth = Math.max(0, depth-1);
+    html += '<div class="blk-row" data-row="'+i+'" style="margin-left:'+(Math.min(depth,4)*14)+'px">';
     if (b.type === "loopStart") html += '<input type="number" min="1" max="5" value="'+b.count+'" class="blk-count" data-cnt="'+i+'">';
-    html += '<div class="blk'+(b.type==="loopEnd"?" end":"")+'" style="background:'+bg+'">'
-      + '<span>'+t.label+'</span><button class="blk-del" data-del="'+i+'">×</button></div></div>';
+    html += '<div class="blk'+(t.end?" end":"")+'" style="background:'+t.bg+(t.end?';color:#5b3a00':'')+'"><span>'+blkLabel(b, ch)+'</span>';
+    if (b.type === "ifStart") html += '<span class="blk-ifrow"><select class="blk-cond" data-cond="'+i+'" aria-label="What should the sensor check?">' + (ch.conds||[]).map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===b.cond?' selected':'')+'>'+c[1]+'</option>'; }).join("") + '</select><span>then</span></span>';
+    html += '<button class="blk-del" data-del="'+i+'">×</button></div></div>';
+    if (b.type==="loopStart" || b.type==="untilStart" || b.type==="ifStart" || b.type==="elseMark") depth++;
   });
-  html += '</div><div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0?"disabled":"")+'>'
+  html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.</p>' : '')
+    + '<div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0||over?"disabled":"")+'>'
     + (S.running?"▶ Running…":"▶ Run Program!")+'</button>'
-    + '<button class="btn-clear" id="clear-btn">🗑️</button></div></div>'
-    + '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', 52px)"></div>';
+    + '<button class="btn-clear" id="clear-btn">🗑️</button></div>'
+    + '<button class="speed-btn" id="speed-btn" title="Change how fast the robot runs">'+(S.coderSlow ? '🐢 Slow — tap for 🐇 Fast' : '🐇 Normal speed — tap for 🐢 Slow')+'</button></div>';
+  if (chIsFactory(ch)) html += '<div class="panel grid-wrap"><h3>🏭 Sorting Factory</h3><div id="factory"></div>';
+  else html += '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', '+cellPx(ch)+'px)"></div>';
+  html += '<div class="sense" id="sense"'+(S.sense?'':' style="display:none"')+'>'+(S.sense ? S.sense.text : '')+'</div>';
   if (S.coderMsg) html += '<div class="'+(S.coderMsg.ok?"msg-ok":"msg-no")+'">'+S.coderMsg.text+'</div>';
-  html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.</p></div></div></div>';
+  if (chIsFactory(ch)) html += '<p class="tiny-tip">🦾 The robot arm\'s colour sensor checks the parcel in front of it. Each Push sends that parcel into a bin and the next one rolls up.</p></div></div></div>';
+  else html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+(ch.conds ? ' 🔍 The sensor checks the square in front of the robot.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
-  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var i=+b.getAttribute("data-c"); S.challenge=i; var c=CHALLENGES[i]; S.robot={x:c.start.x,y:c.start.y,dir:0}; S.program=[]; S.collected=[]; S.coderMsg=null; render(); }; });
+  app.querySelectorAll("[data-paltab]").forEach(function(b){ b.onclick = function(){ S.palTab = b.getAttribute("data-paltab"); render(); }; });
+  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if (S.running) return; S.challenge = +b.getAttribute("data-c"); S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); }; });
   app.querySelectorAll("[data-add]").forEach(function(b){
     b.onclick = function(){
       if (S.running) return;
       var t = b.getAttribute("data-add");
-      S.program.push(t==="loopStart" ? {type:t,count:2} : {type:t});
+      S.program.push(t==="loopStart" ? {type:t,count:2} : t==="ifStart" ? {type:t,cond:(ch.conds||[["wall"]])[0][0]} : {type:t});
       S.coderMsg = null; render();
     };
   });
@@ -669,25 +1007,35 @@ function renderCoder(){
   app.querySelectorAll("[data-cnt]").forEach(function(inp){
     inp.onchange = function(){ var i=+inp.getAttribute("data-cnt"); S.program[i].count = Math.max(1, Math.min(5, +inp.value||1)); render(); };
   });
-  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.robot={x:ch.start.x,y:ch.start.y,dir:0}; S.collected=[]; S.coderMsg=null; render(); } };
+  app.querySelectorAll("[data-cond]").forEach(function(sel){ sel.onchange = function(){ S.program[+sel.getAttribute("data-cond")].cond = sel.value; }; });
+  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } };
   el("run-btn").onclick = runProgram;
-  drawGrid();
+  el("speed-btn").onclick = function(){ S.coderSlow = !S.coderSlow; try { localStorage.setItem("miniMakersCoderSlow", S.coderSlow ? "1" : ""); } catch(e){} render(); };
+  coderDraw();
 }
+try { S.coderSlow = !!localStorage.getItem("miniMakersCoderSlow"); } catch(e){}
+function cellPx(ch){ return ch.grid > 5 ? 44 : 52; }
+function coderDraw(){ if (chIsFactory(CHALLENGES[S.challenge])) drawFactory(); else drawGrid(); }
 
 function drawGrid(){
   var ch = CHALLENGES[S.challenge]; var g = el("robot-grid"); if(!g) return;
   g.innerHTML = "";
   for (var y=0; y<ch.grid; y++){
     for (var x=0; x<ch.grid; x++){
-      var c = document.createElement("div"); c.className = "cell"; c.style.width="52px"; c.style.height="52px";
+      var c = document.createElement("div"); c.className = "cell"; c.style.width = c.style.height = cellPx(ch) + "px";
       var isWall = ch.walls.some(function(w){ return w.x===x&&w.y===y; });
       var starIdx = ch.stars.findIndex(function(s){ return s.x===x&&s.y===y; });
       var hasStar = starIdx>=0 && S.collected.indexOf(starIdx)<0;
       var isGoal = ch.goal.x===x && ch.goal.y===y;
       var isRobot = S.robot.x===x && S.robot.y===y;
+      var pp = patrolAt(ch, S.ptick || 0), isPatrol = pp && pp.x===x && pp.y===y;
+      if (ch.patrol && !isWall && ch.patrol.some(function(q){ return q.x===x && q.y===y; })) c.style.background = "#fef3c7";
+      if (S.crashAt && S.crashAt.x===x && S.crashAt.y===y && ch.patrol){ c.textContent = "💥"; c.style.background = "#fecaca"; g.appendChild(c); continue; }
+      if (isPatrol){ var pr = document.createElement("div"); pr.className = "robot"; pr.textContent = "🤖"; pr.title = "Patrol robot"; pr.style.filter = "hue-rotate(150deg) saturate(2.2)"; pr.style.position = "absolute"; c.style.position = "relative"; c.style.background = "#fecaca"; c.appendChild(pr); }
       if (isWall) c.textContent = "🧱";
       else if (hasStar) c.textContent = "⭐";
       else if (isGoal) c.textContent = "🏁";
+      if (S.sense && S.sense.cell && S.sense.cell.x===x && S.sense.cell.y===y) c.style.boxShadow = "inset 0 0 0 4px " + (S.sense.yes ? "#db2777" : "#22c55e");
       if (isRobot){
         var r = document.createElement("div"); r.className = "robot"; r.textContent = "🤖";
         r.style.transform = "rotate("+(S.robot.dir*90)+"deg)";
@@ -696,68 +1044,568 @@ function drawGrid(){
       g.appendChild(c);
     }
   }
+  // the sensor "eye" can look past the edge of the grid
+  if (S.sense && S.sense.cell && (S.sense.cell.x<0 || S.sense.cell.y<0 || S.sense.cell.x>=ch.grid || S.sense.cell.y>=ch.grid)){
+    var cells = g.children, rc = cells[S.robot.y*ch.grid + S.robot.x];
+    if (rc) rc.style.boxShadow = "inset 0 0 0 4px #db2777";
+  }
+}
+
+var FAC_EMOJI = { red:"🟥", blue:"🟦" };
+function drawFactory(){
+  var f = S.fac, box = el("factory"); if (!box || !f) return;
+  var bin = function(side){
+    var items = f[side], want = side === "left" ? "red" : "blue", hit = f.lastBin === side;
+    return '<div class="fac-bin'+(hit ? (items[items.length-1] === want ? " hit-ok" : " hit-bad") : "")+'"><div class="fac-bin-lbl">'+(side==="left" ? "⬅️ LEFT bin" : "RIGHT bin ➡️")+'<br><b>'+FAC_EMOJI[want]+' only</b></div><div class="fac-bin-in">'
+      + (items.length ? items.map(function(x, i){ return '<span class="'+(x===want?"":"fac-wrong")+(hit && i === items.length-1 ? " land" : "")+'">'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '</div></div>';
+  };
+  box.innerHTML = '<div class="fac-belt'+(f.phase === "arrive" ? " moving" : "")+'"><span class="fac-lbl">Belt:</span>' + (f.queue.length ? f.queue.slice().reverse().map(function(x){ return '<span>'+FAC_EMOJI[x]+'</span>'; }).join("") : '<span class="fac-empty">empty</span>') + '<span class="fac-arrow">➡️</span></div>'
+    + '<div class="fac-mid">' + bin("left") + '<div class="fac-arm"><div class="fac-arm-e'+(f.anim ? " fac-"+f.anim : "")+'">🦾</div>'
+      + '<div class="fac-cur-wrap">' + (f.phase === "scan" ? '<div class="fac-scan">🔍 scanning…</div>' : '')
+      + '<div class="fac-cur'+(S.sense && S.sense.fac ? (S.sense.yes ? " yes" : " no") : "")+(f.phase ? " ph-"+f.phase : "")+'" style="--d:'+(f.dur || 500)+'ms">'+(f.cur ? FAC_EMOJI[f.cur] : "✅")+'</div></div>'
+      + '<div class="fac-cur-lbl">'+(f.cur ? "parcel at the arm" : "all done")+'</div><div class="fac-count">'+(f.left.length + f.right.length)+' / '+(f.left.length + f.right.length + f.queue.length + (f.cur ? 1 : 0))+' sorted</div></div>' + bin("right") + '</div>';
 }
 
 function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 
+// Turn the flat block list into a tree. Forgiving: a missing End closes at the end of the program,
+// and an End without a matching start is ignored.
+function parseProgram(p){
+  var i = 0;
+  function seq(stops){
+    var out = [];
+    while (i < p.length){
+      var b = p[i];
+      if (stops.indexOf(b.type) >= 0) return out;
+      var idx = i; i++;
+      if (b.type === "loopStart" || b.type === "untilStart"){
+        var body = seq(stops.concat(["loopEnd"]));
+        if (i < p.length && p[i].type === "loopEnd") i++;
+        out.push({ k:b.type, b:b, idx:idx, body:body });
+      } else if (b.type === "ifStart"){
+        var yes = seq(stops.concat(["elseMark","ifEnd"])), no = [];
+        if (i < p.length && p[i].type === "elseMark"){ i++; no = seq(stops.concat(["ifEnd"])); }
+        if (i < p.length && p[i].type === "ifEnd") i++;
+        out.push({ k:"if", b:b, idx:idx, yes:yes, no:no });
+      } else if (b.type === "loopEnd" || b.type === "elseMark" || b.type === "ifEnd"){
+        /* stray end: ignore */
+      } else out.push({ k:"act", b:b, idx:idx });
+    }
+    return out;
+  }
+  return seq([]);
+}
+
 async function runProgram(){
-  if (S.running || S.program.length===0) return;
   var ch = CHALLENGES[S.challenge];
-  S.running = true; S.coderMsg = null; S.collected = [];
-  S.robot = { x:ch.start.x, y:ch.start.y, dir:0 };
+  if (S.running || S.program.length===0 || (ch.maxBlocks && S.program.length > ch.maxBlocks)) return;
+  var fac = chIsFactory(ch), slow = S.coderSlow ? 1.8 : 1, speed = (ch.speed || 420) * slow;
+  S.running = true; S.coderMsg = null; S.fac = null; coderReset(ch);
   uTry("coder", "c" + (S.challenge + 1));
   render();
   await sleep(350);
-  var state = S.robot, got = [];
+  var state = S.robot, got = [], crashed = false, stuck = false, steps = 0, MAX_STEPS = 400;
+  var tree = parseProgram(S.program);
 
-  async function runBlock(b){
+  function mark(idx){
+    S.activeIdx = idx;
+    document.querySelectorAll(".blk-row.active").forEach(function(r){ r.classList.remove("active"); });
+    var row = document.querySelector('.blk-row[data-row="'+idx+'"]'); if (row) row.classList.add("active");
+  }
+  function showSense(){
+    var s = el("sense"); if (!s) return;
+    if (S.sense){ s.style.display = ""; s.innerHTML = S.sense.text; } else s.style.display = "none";
+  }
+  function ahead(){ var d = DIRS[state.dir]; return { x:state.x+d.dx, y:state.y+d.dy }; }
+  function isBlocked(c){ return c.x<0 || c.y<0 || c.x>=ch.grid || c.y>=ch.grid || ch.walls.some(function(w){ return w.x===c.x && w.y===c.y; }); }
+  function test(cond){
+    if (fac){
+      var f = S.fac, yes = f.cur === cond;
+      f.phase = "scan"; f.lastBin = null; try { labClick(); } catch(e){}
+      S.sense = { fac:true, yes:yes, text:'🔍 Colour sensor: is the parcel '+(cond==="red"?"🟥 red":"🟦 blue")+'? <b>'+(f.cur ? (yes ? "YES ✅" : "NO ❌") : "no parcel ❌")+'</b>' };
+      return yes;
+    }
+    var c = ahead(), blocked = isBlocked(c), yes = cond === "open" ? !blocked : blocked;
+    S.sense = { cell:c, yes:blocked, text:'🔍 Sensor: '+(cond==="open" ? "is there a 🟩 path ahead?" : "is there a 🧱 wall ahead?")+' <b>'+(yes ? "YES ✅" : "NO ❌")+'</b>' };
+    return yes;
+  }
+  function done(){ return fac ? !S.fac.cur : (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length); }
+
+  async function act(b){
+    steps++; if (steps > MAX_STEPS){ stuck = true; return; }
+    if (fac){
+      var f = S.fac;
+      if ((b.type === "pushL" || b.type === "pushR") && f.cur){
+        var L = b.type === "pushL", want = L ? "red" : "blue", ok = f.cur === want;
+        // 1) the arm swings and the parcel flies towards the bin
+        f.anim = L ? "l" : "r"; f.phase = L ? "fly-l" : "fly-r"; f.dur = Math.round(speed * 0.8); f.lastBin = null;
+        S.sense = null; showSense(); drawFactory(); await sleep(f.dur);
+        // 2) it lands in the bin (bounce + green or red flash)
+        (L ? f.left : f.right).push(f.cur);
+        if (!ok) f.wrong++;
+        f.lastBin = L ? "left" : "right"; f.cur = null; f.anim = null; f.phase = null;
+        try { ok ? SFX.star() : SFX.miss(); } catch(e){}
+        drawFactory(); await sleep(Math.round(speed * 0.6));
+        // 3) the belt moves and the next parcel rolls up to the arm
+        if (f.queue.length){ f.cur = f.queue.shift(); f.phase = "arrive"; f.dur = Math.round(speed * 0.7); drawFactory(); await sleep(f.dur); f.phase = null; }
+        drawFactory(); await sleep(Math.round(speed * 0.3));
+        return;
+      }
+      S.sense = null; showSense(); drawFactory(); await sleep(speed);
+      return;
+    }
+    var before = { x:state.x, y:state.y }, pBefore = patrolAt(ch, S.ptick);
     if (b.type==="left") state = { x:state.x, y:state.y, dir:(state.dir+3)%4 };
     else if (b.type==="right") state = { x:state.x, y:state.y, dir:(state.dir+1)%4 };
-    else if (b.type==="fwd"){
-      var d = DIRS[state.dir]; var nx = state.x+d.dx, ny = state.y+d.dy;
-      if (nx>=0 && ny>=0 && nx<ch.grid && ny<ch.grid && !ch.walls.some(function(w){ return w.x===nx&&w.y===ny; }))
-        state = { x:nx, y:ny, dir:state.dir };
+    else if (b.type==="fwd"){ var n = ahead(); if (!isBlocked(n)) state = { x:n.x, y:n.y, dir:state.dir }; }
+    S.robot = state; S.sense = null; showSense();
+    if (ch.patrol){
+      S.ptick++;
+      var pNow = patrolAt(ch, S.ptick);
+      var same = pNow.x===state.x && pNow.y===state.y;
+      var swapped = pBefore.x===state.x && pBefore.y===state.y && pNow.x===before.x && pNow.y===before.y;
+      if (same || swapped){ crashed = true; S.crashAt = { x:state.x, y:state.y }; drawGrid(); await sleep(420); return; }
     }
-    S.robot = state;
     var hit = ch.stars.findIndex(function(s){ return s.x===state.x && s.y===state.y; });
     if (hit>=0 && got.indexOf(hit)<0){ got.push(hit); S.collected = got.slice(); }
     drawGrid();
-    await sleep(420);
+    await sleep(speed);
   }
-
-  var i = 0;
-  outer: while (i < S.program.length){
-    var b = S.program[i];
-    if (b.type === "loopStart"){
-      var j = i+1, depth = 1;
-      while (j < S.program.length){
-        if (S.program[j].type==="loopStart") depth++;
-        if (S.program[j].type==="loopEnd"){ depth--; if (depth===0) break; }
-        j++;
-      }
-      if (depth===0){
-        var body = S.program.slice(i+1, j);
-        for (var k=0; k<(b.count||2); k++)
-          for (var m=0; m<body.length; m++) await runBlock(body[m]);
-        i = j+1; continue outer;
+  function halted(){ return crashed || stuck; }
+  async function exec(nodes){
+    for (var n=0; n<nodes.length; n++){
+      if (halted()) return;
+      var node = nodes[n]; mark(node.idx);
+      if (node.k === "act") await act(node.b);
+      else if (node.k === "loopStart"){ for (var k=0; k<(node.b.count||2) && !halted(); k++) await exec(node.body); }
+      else if (node.k === "untilStart"){
+        var guard = 0;
+        while (!done() && !halted()){
+          if (++guard > 120 || node.body.length === 0){ stuck = true; break; }
+          var s0 = steps; await exec(node.body); mark(node.idx);
+          if (steps === s0 && !node.body.some(function(x){ return x.k !== "act"; })) { stuck = true; break; }
+        }
+      } else if (node.k === "if"){
+        var yes = test(node.b.cond || "wall"); showSense(); coderDraw();
+        steps++; if (steps > MAX_STEPS){ stuck = true; return; }
+        await sleep(Math.max(160, speed * (fac ? 1.1 : 0.6)));
+        if (fac && S.fac.phase === "scan"){ S.fac.phase = null; drawFactory(); }
+        await exec(yes ? node.yes : node.no);
       }
     }
-    if (b.type !== "loopEnd") await runBlock(b);
-    i++;
   }
+  await exec(tree);
+  mark(-1);
 
-  if (state.x===ch.goal.x && state.y===ch.goal.y && got.length===ch.stars.length){
-    S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks! Just like our Mega-makers class." };
+  var success = !crashed && !stuck && (fac ? (!S.fac.cur && S.fac.wrong === 0) : done());
+  if (crashed){
+    S.coderMsg = { ok:false, text:"💥 Bump! You crashed into the patrol robot. Watch where it goes, then add ⏳ Wait blocks so it passes before you cross." };
+  } else if (stuck){
+    S.coderMsg = { ok:false, text:"🔄 Your robot got stuck going round and round! Check your 🔁 Repeat until loop has blocks inside that move it towards the goal." };
+  } else if (success){
+    S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks!" + (fac ? " Your robot sorted all "+(S.fac.left.length+S.fac.right.length)+" parcels. Press Run again — new order, same program, still works? That's the power of ❓ If!" : ch.conds ? " Your smart robot used its sensor to decide — just like a real robot!" : " Just like our Mega-makers class.") };
+    lbSubmit("coder", 1, ch.name); uWin("coder", "c" + (S.challenge + 1));
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
-    uWin("coder", "c" + (S.challenge + 1));
     award(5, "Coding challenge complete! 🤖⭐");
+  } else if (fac){
+    S.coderMsg = { ok:false, text: S.fac.wrong ? "😬 "+S.fac.wrong+" parcel"+(S.fac.wrong>1?"s went":" went")+" into the wrong bin! 🟥 goes LEFT, 🟦 goes RIGHT. Use ❓ If to check the colour first." : "📦 There are still parcels left on the belt. Use 🔁 Repeat until the belt is empty." };
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
     S.coderMsg = { ok:false, text:"You reached the flag, but missed some stars! ⭐ Try collecting ALL of them." };
   } else {
-    S.coderMsg = { ok:false, text:"Hmm, the robot didn't reach the flag 🏁. Adjust your blocks and try again!" };
+    S.coderMsg = { ok:false, text:"Hmm, the robot didn't reach the "+(ch.goal && ch.stars.length===1 && ch.goal.x===ch.stars[0].x && ch.goal.y===ch.stars[0].y ? "star ⭐" : "flag 🏁")+". Adjust your blocks and try again!" };
   }
   S.running = false;
   render();
+}
+
+
+/* ================= CHAIN REACTION LAB (physics: Matter.js 0.20.0, loaded only when the game opens) ================= */
+// ===== CHAIN REACTION LAB core (physics: Matter.js 0.20.0) =====
+var CR_W = 800, CR_H = 480, CR_GROUND = 460;
+// Parts a child can place. size: ramp/pad length; all angles in radians (positive = clockwise on screen)
+var CR_PARTS = {
+  ball:   { e:"⚪", name:"Ball",        does:"Rolls down ramps and knocks things over", idea:"gravity" },
+  heavy:  { e:"⚫", name:"Heavy ball",  does:"10× heavier — great for pushing and launching", idea:"mass" },
+  ramp:   { e:"📏", name:"Ramp",        does:"A slope: turns falling into rolling", len:200, idea:"inclined plane" },
+  domino: { e:"🁢", name:"Domino",      does:"Falls over and pushes the next one", idea:"energy transfer" },
+  box:    { e:"📦", name:"Box",         does:"Slides and gets pushed around", idea:"friction" },
+  seesaw: { e:"⚖️", name:"Lever",       does:"A plank on a pivot — push one end down, the other goes up", len:220, idea:"lever" },
+  pad:    { e:"🟩", name:"Bouncy pad",  does:"Bounces balls off at an angle", len:90, idea:"elastic energy" },
+  fan:    { e:"🌀", name:"Fan",         does:"Blows things the way it points", idea:"force" },
+  bell:   { e:"🔔", name:"Bell",        does:"The goal: ring it!", goal:true },
+  basket: { e:"🧺", name:"Basket",      does:"The goal: get a ball inside", goal:true },
+  button: { e:"🔴", name:"Button",      does:"The goal: press it to light the lamp", goal:true }
+};
+function crLen(p){ return p.len || (CR_PARTS[p.t] && CR_PARTS[p.t].len) || 0; }
+// Build a Matter world from a level's fixed parts + the child's placed parts
+function crMakeWorld(M, level, placed){
+  var E = M.Engine.create({ gravity:{ x:0, y:1, scale:0.001 } });
+  E.positionIterations = 20; E.velocityIterations = 20;
+  var B = M.Bodies, W = { M:M, engine:E, items:[], fans:[], goals:[], won:false, t:0, rung:0 };
+  var add = function(body, spec, extra){ M.Composite.add(E.world, body); var it = { body:body, spec:spec }; for (var k in extra) it[k] = extra[k]; W.items.push(it); return it; };
+  // floor + side walls
+  add(B.rectangle(CR_W/2, CR_GROUND + 30, CR_W + 200, 60, { isStatic:true, friction:0.9, frictionStatic:1.2, label:"floor" }), { t:"floor" });
+  add(B.rectangle(-30, CR_H/2, 60, CR_H*2, { isStatic:true, label:"wall" }), { t:"wallL" });
+  add(B.rectangle(CR_W + 30, CR_H/2, 60, CR_H*2, { isStatic:true, label:"wall" }), { t:"wallR" });
+  var all = (level.fixed || []).map(function(p){ return [p, true]; }).concat((placed || []).map(function(p){ return [p, false]; }));
+  all.forEach(function(pair){
+    var p = pair[0], fixed = pair[1], a = p.a || 0, o;
+    switch (p.t){
+      case "ball":   o = add(B.circle(p.x, p.y, 14, { restitution:0.35, friction:0.02, frictionAir:0.001, density:0.002, label:"ball" }), p, { fixed:fixed }); break;
+      case "heavy":  o = add(B.circle(p.x, p.y, 18, { restitution:0.1, friction:0.05, frictionAir:0.001, density:0.02, label:"heavy" }), p, { fixed:fixed }); break;
+      case "ramp":   o = add(B.rectangle(p.x, p.y, crLen(p), 12, { isStatic:true, angle:a, friction:0.03, label:"ramp" }), p, { fixed:fixed }); break;
+      case "block":  o = add(B.rectangle(p.x, p.y, p.w, p.h, { isStatic:true, angle:a, friction:0.4, label:"block" }), p, { fixed:fixed }); break;
+      case "domino": o = add(B.rectangle(p.x, p.y, 12, 80, { angle:a, density:0.001, friction:0.1, restitution:0, label:"domino" }), p, { fixed:fixed }); break;
+      case "box":    o = add(B.rectangle(p.x, p.y, 40, 40, { angle:a, density:0.001, friction:0.3, label:"box" }), p, { fixed:fixed }); break;
+      case "pad":    var pb = B.rectangle(p.x, p.y, crLen(p), 14, { isStatic:true, angle:a, label:"pad" });
+                     pb.restitution = 1.25; pb.friction = 0; // Matter resets these on static bodies, so set them afterwards
+                     o = add(pb, p, { fixed:fixed }); break;
+      case "seesaw":
+        // plank with a small lip at each end (like a catapult spoon), built flat then rotated
+        var L = crLen(p);
+        var plank = M.Body.create({ parts:[
+          B.rectangle(p.x, p.y, L, 12, { density:0.002 }),
+          B.rectangle(p.x - L/2 + 4, p.y - 14, 8, 18, { density:0.002 }),
+          B.rectangle(p.x + L/2 - 4, p.y - 14, 8, 18, { density:0.002 })
+        ], friction:0.5, label:"seesaw" });
+        M.Body.setCentre(plank, { x:p.x, y:p.y }, false);
+        M.Body.setAngle(plank, a);
+        M.Composite.add(E.world, M.Constraint.create({ bodyA:plank, pointA:{x:0,y:0}, pointB:{ x:p.x, y:p.y }, stiffness:1, length:0 }));
+        o = add(plank, p, { fixed:fixed, pivot:{ x:p.x, y:p.y } });
+        M.Composite.add(E.world, plank); W.items.pop(); W.items.push(o); // (constraint first, keep one item)
+        break;
+      case "fan":    W.fans.push(p); W.items.push({ spec:p, fixed:fixed, fan:true }); break;
+      case "bell":   o = add(B.circle(p.x, p.y, 24, { isStatic:true, isSensor:true, label:"bell" }), p, { fixed:fixed, goal:true }); W.goals.push(o); break;
+      case "button": o = add(B.rectangle(p.x, p.y, (p.w || 54), 18, { isStatic:true, isSensor:true, label:"button" }), p, { fixed:fixed, goal:true }); W.goals.push(o); break;
+      case "basket":
+        // a U shape: two walls + floor, and a sensor inside
+        var bw = p.w || 110, bh = p.h || 70;
+        add(B.rectangle(p.x - bw/2, p.y - bh/2, 8, bh, { isStatic:true, label:"block" }), { t:"basketWall" });
+        add(B.rectangle(p.x + bw/2, p.y - bh/2, 8, bh, { isStatic:true, label:"block" }), { t:"basketWall" });
+        add(B.rectangle(p.x, p.y, bw + 8, 8, { isStatic:true, label:"block" }), { t:"basketWall" });
+        o = add(B.rectangle(p.x, p.y - bh/2 + 6, bw - 12, bh - 16, { isStatic:true, isSensor:true, label:"basket" }), p, { fixed:fixed, goal:true, inside:0 }); W.goals.push(o); break;
+    }
+  });
+  W.dyn = W.items.filter(function(it){ return it.body && !it.body.isStatic; });
+  M.Events.on(E, "collisionStart", function(ev){
+    ev.pairs.forEach(function(pr){
+      [[pr.bodyA, pr.bodyB],[pr.bodyB, pr.bodyA]].forEach(function(x){
+        var g = x[0], other = x[1];
+        if (other.isStatic) return;
+        if (g.label === "bell" || g.label === "button"){ var it = W.goals.filter(function(q){ return q.body === g; })[0]; if (it && !it.hit){ it.hit = true; it.hitAt = W.t; } }
+      });
+    });
+  });
+  return W;
+}
+// one physics step (1/60 s): fans push, baskets count balls resting inside
+function crStep(W){
+  var M = W.M;
+  W.fans.forEach(function(f){
+    var a = f.a || 0, dx = Math.cos(a), dy = Math.sin(a), reach = f.reach || 300, half = 45;
+    W.dyn.forEach(function(it){
+      var b = it.body, rx = b.position.x - f.x, ry = b.position.y - f.y;
+      var along = rx*dx + ry*dy, side = -rx*dy + ry*dx;
+      if (along > 10 && along < reach && Math.abs(side) < half){
+        var k = 0.0032 * (1 - along/reach*0.6) * b.mass;
+        M.Body.applyForce(b, b.position, { x:dx*k, y:dy*k });
+      }
+    });
+  });
+  M.Engine.update(W.engine, 1000/60);
+  W.t += 1/60;
+  W.goals.forEach(function(g){
+    if (g.spec.t !== "basket" || g.hit) return;
+    var s = g.body.bounds, any = W.dyn.some(function(it){ var p = it.body.position; return (it.spec.t === "ball" || it.spec.t === "heavy") && p.x > s.min.x && p.x < s.max.x && p.y > s.min.y && p.y < s.max.y; });
+    g.inside = any ? g.inside + 1 : 0;
+    if (g.inside > 20){ g.hit = true; g.hitAt = W.t; }
+  });
+  if (!W.won && W.goals.length && W.goals.every(function(g){ return g.hit; })){ W.won = true; W.wonAt = W.t; }
+}
+
+// Level designs (checked by simulation 28 Dec 2026). hint = one placement that works (shown as a ghost by 💡 Hint)
+var CR_LEVELS = [
+  { id:"ramp", name:"Roll to the Bell", idea:"Ramps (inclined planes)", age:7,
+    goal:"Make the ball ring the 🔔 bell.", learn:"A ramp is an <b>inclined plane</b> — one of the six simple machines. It turns a straight fall into a roll, and the steeper the ramp, the faster the ball goes.",
+    tray:{ ramp:1 }, fixed:[ {t:"ball",x:110,y:60}, {t:"bell",x:660,y:425} ],
+    hint:[ {t:"ramp",x:165,y:190,a:0.55,len:200} ] },
+  { id:"domino", name:"Domino Run", idea:"Energy transfer", age:7,
+    goal:"The ball can't reach the 🔴 button on the shelf. Use dominoes to carry the push to it!", learn:"Each domino passes its <b>energy</b> to the next one. A small push at the start can travel a long way — that's a <b>chain reaction</b>.",
+    tray:{ domino:6 }, fixed:[ {t:"ball",x:50,y:150}, {t:"ramp",x:110,y:300,a:0.55,len:220}, {t:"block",x:140,y:430,w:280,h:60}, {t:"block",x:660,y:445,w:140,h:30}, {t:"button",x:625,y:421,w:80} ],
+    hint:[ {t:"domino",x:300,y:420}, {t:"domino",x:346,y:420}, {t:"domino",x:392,y:420}, {t:"domino",x:438,y:420}, {t:"domino",x:484,y:420}, {t:"domino",x:530,y:420} ] },
+  { id:"lever", name:"Lever Launch", idea:"Levers", age:8,
+    goal:"Launch the small ball up to the 🔔 bell. Drop the heavy ball on the lever!", learn:"A <b>lever</b> is a plank that turns on a <b>pivot (fulcrum)</b>. Push one end down and the other end goes up. Drop the heavy ball from higher up and it has more <b>energy</b> to launch the small ball higher.",
+    tray:{ heavy:1 }, fixed:[ {t:"seesaw",x:330,y:420,a:-0.3,len:220}, {t:"ball",x:236,y:400}, {t:"bell",x:450,y:215} ],
+    hint:[ {t:"heavy",x:410,y:90} ] },
+  { id:"bounce", name:"Bounce Over", idea:"Elastic energy", age:8,
+    goal:"Bounce the ball over the wall into the 🧺 basket.", learn:"A <b>bouncy pad</b> stores the ball's energy for a moment and gives it back — that's <b>elastic energy</b>. The angle of the pad decides which way the ball flies.",
+    tray:{ pad:1, ramp:1 }, fixed:[ {t:"ball",x:140,y:50}, {t:"block",x:420,y:370,w:24,h:180}, {t:"basket",x:655,y:452,w:190,h:70} ],
+    hint:[ {t:"pad",x:150,y:360,a:0.2,len:90} ] },
+  { id:"fan", name:"Fan Power", idea:"Forces (push)", age:8,
+    goal:"The ball won't move by itself. Blow it up the ramp and into the 🧺 basket!", learn:"A <b>force</b> is a push or a pull. The fan pushes air, and the air pushes the ball. A bigger push for longer makes the ball go faster.",
+    tray:{ fan:1 }, fixed:[ {t:"ball",x:200,y:444}, {t:"ramp",x:500,y:430,a:-0.5,len:150}, {t:"basket",x:660,y:452,w:120,h:60} ],
+    hint:[ {t:"fan",x:110,y:440,a:0} ] },
+  { id:"machine", name:"Grand Machine", idea:"Putting machines together", age:9,
+    goal:"Use a ramp AND dominoes: get the falling ball to set off a domino run that presses the 🔴 button.", learn:"Real machines join simple machines together — a ramp feeds a chain reaction that does the job at the end. Engineers call each step a <b>stage</b>.",
+    tray:{ ramp:1, domino:6 }, fixed:[ {t:"ball",x:60,y:60}, {t:"block",x:140,y:430,w:280,h:60}, {t:"block",x:660,y:445,w:140,h:30}, {t:"button",x:625,y:421,w:80} ],
+    hint:[ {t:"ramp",x:120,y:250,a:0.5,len:200}, {t:"domino",x:300,y:420}, {t:"domino",x:346,y:420}, {t:"domino",x:392,y:420}, {t:"domino",x:438,y:420}, {t:"domino",x:484,y:420}, {t:"domino",x:530,y:420} ] }
+];
+
+// ===== CHAIN REACTION LAB: page, editor and drawing (test page) =====
+var CR_MATTER_URL = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";
+var CRS = { lv:0, placed:{}, sel:-1, mode:"edit", W:null, raf:0, msg:null, hintUntil:0, drag:null, runStart:0, loading:false, failed:false, spin:0 };
+var CR_SAVE = "miniMakersMachines";
+function crLoad(){ try { return JSON.parse(localStorage.getItem(CR_SAVE)) || {}; } catch(e){ return {}; } }
+function crSave(d){ try { localStorage.setItem(CR_SAVE, JSON.stringify(d)); } catch(e){} }
+var CR_SANDBOX = { id:"sandbox", name:"Sandbox", idea:"Your own machine", goal:"Build anything you like! Add a 🔔 bell, 🔴 button or 🧺 basket as the goal, then press ▶ Start.", learn:"",
+  tray:{ ball:99, heavy:99, ramp:99, domino:99, box:99, seesaw:99, pad:99, fan:99, bell:3, button:3, basket:3 }, fixed:[] };
+function crLevel(){ return CRS.lv === "sandbox" ? CR_SANDBOX : CR_LEVELS[CRS.lv]; }
+function crPlaced(){ var id = crLevel().id; if (!CRS.placed[id]){ CRS.placed[id] = id === "sandbox" ? (crLoad().sandbox || []) : []; } return CRS.placed[id]; }
+function crLeft(t){ return crLevel().tray[t] - crPlaced().filter(function(p){ return p.t === t; }).length; }
+function crNeedMatter(cb){
+  if (window.Matter) return cb();
+  if (CRS.loading) return;
+  CRS.loading = true;
+  var s = document.createElement("script"); s.src = CR_MATTER_URL; s.crossOrigin = "anonymous";
+  s.onload = function(){ CRS.loading = false; cb(); };
+  s.onerror = function(){ CRS.loading = false; CRS.failed = true; CRS.msg = { ok:false, text:"Couldn't load the physics engine. Check your internet connection and open the game again." }; if (S.tab === "machines") renderMachines(); };
+  document.head.appendChild(s);
+}
+// Stop the falling-star celebration from a finished level so it doesn't spill onto the next one
+function crClearCelebration(){ document.querySelectorAll(".confetti").forEach(function(c){ c.remove(); }); var t = el("toast"); if (t){ clearTimeout(t._tm); t.style.display = "none"; } }
+function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; if (CRS.W && window.Matter){ Matter.Engine.clear(CRS.W.engine); } CRS.W = null; CRS.mode = "edit"; }
+
+function renderMachines(){
+  var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
+  var h = '<div class="page"><h2 class="page-title">⚙️ Chain Reaction Lab</h2>'
+    + '<p class="page-sub">Build a machine that does the job! Place parts, press <b>▶ Start</b> and watch the chain reaction. If it doesn\'t work, move things and try again — that\'s what engineers do.</p><div class="ch-pills">';
+  CR_LEVELS.forEach(function(l, i){ h += '<button class="pill'+(CRS.lv === i ? " active" : "")+'" data-crl="'+i+'">'+(done[l.id] ? "✅ " : "")+(i+1)+'. '+l.name+'</button>'; });
+  h += '<button class="pill'+(sandbox ? " active" : "")+'" data-crl="sandbox">🎨 Sandbox</button></div>'
+    + '<div class="panel cr-panel"><div class="cr-goal"><b>'+(sandbox ? "🎨 Sandbox" : "Level "+(CRS.lv+1)+": "+lv.name)+'</b> — '+lv.goal+(sandbox ? '' : ' <span class="cr-idea">🧪 '+lv.idea+'</span>')+(crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>Ramp</b> under the machine. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')+'</div>'
+    + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
+    + (CRS.loading || !window.Matter ? '<div class="cr-loading">'+(CRS.failed ? '⚠️ Physics engine not loaded' : '⚙️ Loading the physics engine…')+'</div>' : '') + '</div>';
+  // part tray
+  h += '<div class="cr-tray"><span class="cr-tray-lbl">'+(sandbox ? 'Parts:' : 'Your parts:')+'</span>';
+  Object.keys(lv.tray).forEach(function(t){
+    var P = CR_PARTS[t], left = crLeft(t);
+    h += '<button class="cr-part'+(P.goal ? " goal" : "")+'" data-crp="'+t+'" '+(left <= 0 || CRS.mode !== "edit" ? "disabled" : "")+' title="'+P.does+'"><span class="cr-pe">'+P.e+'</span><span><b>'+P.name+'</b><small>'+P.does+'</small></span>'+(sandbox ? '' : '<span class="cr-left">×'+left+'</span>')+'</button>';
+  });
+  h += '</div>';
+  // selected part tools
+  var sel = CRS.mode === "edit" ? crPlaced()[CRS.sel] : null;
+  if (sel){
+    var turn = ["ramp","pad","domino","box","fan","seesaw"].indexOf(sel.t) >= 0, longer = sel.t === "ramp" || sel.t === "pad" || sel.t === "seesaw";
+    h += '<div class="cr-tools"><b>'+CR_PARTS[sel.t].e+' '+CR_PARTS[sel.t].name+'</b> — drag it to move.'
+      + (turn ? ' <button data-crt="rotL">↺ Turn</button><button data-crt="rotR">↻ Turn</button>' : '')
+      + (longer ? ' <button data-crt="short">➖ Shorter</button><button data-crt="long">➕ Longer</button>' : '')
+      + ' <button data-crt="del">🗑️ Remove</button></div>';
+  } else if (CRS.mode === "edit") h += '<p class="tiny-tip cr-tip">👆 Tap a part above to add it, then <b>drag</b> it into place. Tap a part in the machine to turn, resize or remove it. Grey parts are fixed.<span class="cr-rotate-tip"> 📱 Tip: turn your phone sideways for a bigger machine.</span></p>';
+  h += '<div class="cr-ctrl">'
+    + (CRS.mode === "edit" ? '<button class="btn-run" id="cr-go" '+(window.Matter ? '' : 'disabled')+'>▶ Start</button>' : '<button class="btn-run" id="cr-reset">⟲ Reset (keep my parts)</button>')
+    + (sandbox ? '' : '<button class="btn-clear" id="cr-hint" title="Show a hint">💡</button>')
+    + '<button class="btn-clear" id="cr-clear" title="Remove all my parts">🧹</button></div>';
+  if (CRS.msg) h += '<div class="'+(CRS.msg.ok ? "msg-ok" : "msg-no")+'">'+CRS.msg.text+'</div>';
+  h += '</div></div>';
+  el("app").innerHTML = h;
+  crBind();
+  if (!window.Matter) crNeedMatter(function(){ if (S.tab === "machines") renderMachines(); });
+  crDrawNow();
+}
+function crBind(){
+  var app = el("app");
+  app.querySelectorAll("[data-crl]").forEach(function(b){ b.onclick = function(){ crStopRun(); crClearCelebration(); var v = b.getAttribute("data-crl"); CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); }; });
+  app.querySelectorAll("[data-crp]").forEach(function(b){ b.onclick = function(){
+    var t = b.getAttribute("data-crp"); if (crLeft(t) <= 0 || CRS.mode !== "edit") return;
+    var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
+    if (P.len) p.len = P.len;
+    if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
+    crPlaced().push(p); crSnapDomino(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
+  }; });
+  app.querySelectorAll("[data-crt]").forEach(function(b){ b.onclick = function(){
+    var p = crPlaced()[CRS.sel]; if (!p) return; var a = b.getAttribute("data-crt"), step = Math.PI/12;
+    if (a === "rotL") p.a = (p.a || 0) - step; else if (a === "rotR") p.a = (p.a || 0) + step;
+    if (a === "rotL" || a === "rotR") crSnapDomino(p);
+    else if (a === "long" || a === "short"){ var lim = p.t === "pad" ? [60,140,20] : p.t === "seesaw" ? [160,280,40] : [120,360,40]; p.len = Math.max(lim[0], Math.min(lim[1], (p.len || CR_PARTS[p.t].len) + (a === "long" ? lim[2] : -lim[2]))); }
+    else if (a === "del"){ crPlaced().splice(CRS.sel, 1); CRS.sel = -1; }
+    crSaveSandbox(); renderMachines();
+  }; });
+  var go = el("cr-go"); if (go) go.onclick = crStart;
+  var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); crClearCelebration(); CRS.msg = null; renderMachines(); };
+  var hi = el("cr-hint"); if (hi) hi.onclick = function(){ crStopRun(); CRS.hintUntil = Date.now() + 5000; CRS.msg = { ok:false, text:"💡 Hint: the faint dotted shapes show one way that works. Try putting your parts there — there are other ways too!" }; renderMachines(); crHintTick(); };
+  el("cr-clear").onclick = function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
+  var cv = el("cr-canvas"); if (!cv) return;
+  cv.style.touchAction = "none";
+  cv.onpointerdown = function(e){
+    if (CRS.mode !== "edit") return;
+    var pt = crPoint(cv, e), list = crPlaced(), hit = -1, pad = 16 * CR_W / cv.getBoundingClientRect().width; // ~16 screen pixels of finger room
+    for (var i = list.length - 1; i >= 0; i--){ if (crHit(list[i], pt, pad)){ hit = i; break; } }
+    if (hit !== CRS.sel){ CRS.sel = hit; CRS.msg = null; renderMachines(); cv = el("cr-canvas"); }
+    if (hit >= 0){ CRS.drag = { i:hit, dx:list[hit].x - pt.x, dy:list[hit].y - pt.y, id:e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch(x){} }
+  };
+  cv.onpointermove = function(e){
+    if (!CRS.drag || CRS.mode !== "edit") return;
+    var pt = crPoint(cv, e), p = crPlaced()[CRS.drag.i]; if (!p) return;
+    p.x = Math.max(10, Math.min(CR_W - 10, pt.x + CRS.drag.dx)); p.y = Math.max(10, Math.min(CR_GROUND - 4, pt.y + CRS.drag.dy));
+    crDrawNow();
+  };
+  cv.onpointerup = cv.onpointercancel = function(){ if (CRS.drag){ var dp = crPlaced()[CRS.drag.i]; CRS.drag = null; if (dp && dp.t === "domino"){ crSnapDomino(dp); crDrawNow(); } crSaveSandbox(); } };
+}
+// Dominoes can't float: when one is put down it drops onto the first surface below it
+// (the floor, a shelf/block, a box, or a ramp/pad/seesaw plank). It keeps its tilt.
+function crSurfaceY(q, x){ // top of surface q at x, or null if x isn't over it
+  var a = q.a || 0, c = Math.cos(a), sn = Math.sin(a);
+  if (q.t === "block" || q.t === "box"){
+    var w = q.t === "box" ? 40 : q.w, h = q.t === "box" ? 40 : q.h;
+    if (Math.abs(a) > 0.05){ var L = w; if (Math.abs(x - q.x) > Math.abs(L/2 * c)) return null; return q.y + (x - q.x) * Math.tan(a) - (h/2) / Math.abs(c); }
+    return Math.abs(x - q.x) <= w/2 ? q.y - h/2 : null;
+  }
+  if (q.t === "ramp" || q.t === "pad" || q.t === "seesaw"){
+    var L2 = crLen(q), th = q.t === "pad" ? 14 : 12;
+    if (Math.abs(c) < 0.2 || Math.abs(x - q.x) > Math.abs(L2/2 * c)) return null;
+    return q.y + (x - q.x) * Math.tan(a) - (th/2) / Math.abs(c);
+  }
+  return null;
+}
+function crSnapDomino(p){
+  if (!p || p.t !== "domino") return;
+  var a = p.a || 0, halfH = 40 * Math.abs(Math.cos(a)) + 6 * Math.abs(Math.sin(a));
+  var bottom = p.y + halfH, best = CR_GROUND, lv = crLevel();
+  var others = (lv.fixed || []).concat(crPlaced()).filter(function(q){ return q !== p; });
+  // blocks cover everything under them: never drop a domino inside a block
+  others.forEach(function(q){
+    if (q.t !== "block") return; var top = crSurfaceY(q, p.x); if (top === null) return;
+    if (bottom > top - 1 && top < best) best = top; // finger is at/inside the block → stand on its top
+  });
+  others.forEach(function(q){
+    var top = crSurfaceY(q, p.x); if (top === null) return;
+    if (top >= p.y - halfH && top < best) best = top;  // highest surface below the domino's top edge (one it's touching or above)
+  });
+  p.y = Math.round(best - halfH);
+}
+function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
+// Level 1 is the tutorial: until it's solved once, show where the ramp goes and the 3 steps
+function crTutorial(){ return CRS.mode === "edit" && crLevel().id === "ramp" && !(crLoad().done || {}).ramp; }
+function crHintTick(){ crDrawNow(); if (Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit") setTimeout(crHintTick, 250); }
+function crPoint(cv, e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * CR_W / r.width, y:(e.clientY - r.top) * CR_H / r.height }; }
+function crSize(p){
+  switch (p.t){
+    case "ball": return [18,18]; case "heavy": return [22,22]; case "domino": return [12,44]; case "box": return [24,24];
+    case "ramp": case "pad": case "seesaw": return [crLen(p)/2 + 4, 16]; case "fan": return [28,28];
+    case "bell": return [30,30]; case "button": return [(p.w||54)/2 + 4, 16]; case "basket": return [(p.w||110)/2 + 6, (p.h||70)/2 + 6];
+  }
+  return [20,20];
+}
+function crHit(p, pt, pad){
+  pad = Math.max(6, pad || 6);
+  var a = -(p.a || 0), dx = pt.x - p.x, dy = pt.y - (p.t === "basket" ? p.y - (p.h||70)/2 : p.y);
+  var lx = dx*Math.cos(a) - dy*Math.sin(a), ly = dx*Math.sin(a) + dy*Math.cos(a), s = crSize(p);
+  return Math.abs(lx) <= s[0] + pad && Math.abs(ly) <= s[1] + pad;
+}
+function crStart(){
+  if (!window.Matter || CRS.mode !== "edit") return;
+  var lv = crLevel();
+  uTry("machines", lv.id);
+  crPlaced().forEach(crSnapDomino); // older saved sandboxes may still have floating dominoes
+  CRS.W = crMakeWorld(Matter, lv, crPlaced()); CRS.mode = "run"; CRS.sel = -1; CRS.msg = null; CRS.runStart = Date.now(); CRS.hintUntil = 0;
+  renderMachines();
+  var acc = 0, last = performance.now();
+  function frame(now){
+    if (!CRS.W || S.tab !== "machines"){ CRS.raf = 0; return; }
+    acc += Math.min(100, now - last); last = now;
+    while (acc >= 1000/60){ crStep(CRS.W); acc -= 1000/60; }
+    CRS.spin += 0.3;
+    crDrawNow();
+    var W = CRS.W;
+    if (W.won && !W.celebrated){ W.celebrated = true; crWin(); }
+    if (!W.won && W.t > 25 && !W.toldFail){ W.toldFail = true; CRS.msg = { ok:false, text:lv.id === "sandbox" ? "⏹ Your machine has stopped. Tap ⟲ Reset to change it." : "🤔 Not quite! Tap ⟲ Reset, move or turn your parts, and try again. Stuck? Tap 💡 for a hint." }; crMsgOnly(); }
+    if (W.t > 40){ CRS.raf = 0; return; }
+    CRS.raf = requestAnimationFrame(frame);
+  }
+  CRS.raf = requestAnimationFrame(frame);
+}
+function crMsgOnly(){ var app = el("app"), old = app.querySelector(".cr-panel .msg-ok, .cr-panel .msg-no"); if (old) old.remove(); if (!CRS.msg) return; var d = document.createElement("div"); d.className = CRS.msg.ok ? "msg-ok" : "msg-no"; d.innerHTML = CRS.msg.text; app.querySelector(".cr-panel").appendChild(d); }
+function crWin(){
+  var lv = crLevel(), d = crLoad(); d.done = d.done || {};
+  if (lv.id === "sandbox"){ CRS.msg = { ok:true, text:"🎉 Your machine did it! Great engineering. Can you make it even crazier?" }; crMsgOnly(); return; }
+  var first = !d.done[lv.id]; d.done[lv.id] = true; crSave(d); uWin("machines", lv.id);
+  lbSubmit("machines", 1, lv.id);
+  var next = CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' Now try the 🎨 Sandbox and build your own machine!';
+  CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
+  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); crClearCelebration(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  award(first ? 3 : 1, first ? "Machine level complete! ⚙️⭐" : "Machine works again! ⚙️");
+  var pills = document.querySelectorAll("[data-crl]"); if (pills[CRS.lv] && pills[CRS.lv].textContent.indexOf("✅") < 0) pills[CRS.lv].textContent = "✅ " + pills[CRS.lv].textContent;
+}
+
+// ---------- drawing ----------
+function crDrawNow(){
+  var cv = el("cr-canvas"); if (!cv) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(CR_W * dpr), ch = Math.round(CR_H * dpr);
+  if (cv.width !== cw){ cv.width = cw; cv.height = ch; }
+  var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // sky + floor
+  var g = c.createLinearGradient(0, 0, 0, CR_H); g.addColorStop(0, "#e0f2fe"); g.addColorStop(1, "#f0f9ff"); c.fillStyle = g; c.fillRect(0, 0, CR_W, CR_H);
+  c.strokeStyle = "rgba(14,116,144,.07)"; c.lineWidth = 1; for (var gx = 0; gx < CR_W; gx += 40){ c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, CR_GROUND); c.stroke(); } for (var gy = 0; gy < CR_GROUND; gy += 40){ c.beginPath(); c.moveTo(0, gy); c.lineTo(CR_W, gy); c.stroke(); }
+  c.fillStyle = "#a3e635"; c.fillRect(0, CR_GROUND, CR_W, 4); c.fillStyle = "#84cc16"; c.fillRect(0, CR_GROUND + 4, CR_W, CR_H - CR_GROUND);
+  var lv = crLevel(), W = CRS.W;
+  if (W){
+    W.items.forEach(function(it){ if (!it.spec || /^(floor|wallL|wallR|basketWall)$/.test(it.spec.t)) return;
+      var b = it.body, sp = b ? Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle }) : it.spec;
+      if (it.spec.t === "basket") sp = it.spec;
+      if (it.spec.t === "seesaw") sp = Object.assign({}, it.spec, { x:b.position.x, y:b.position.y, a:b.angle });
+      crDrawPart(c, sp, { fixed:it.fixed, hit:it.hit, run:true }); });
+  } else {
+    lv.fixed.forEach(function(p){ crDrawPart(c, p, { fixed:true }); });
+    crPlaced().forEach(function(p, i){ crDrawPart(c, p, { placed:true, sel:i === CRS.sel }); });
+    if ((Date.now() < CRS.hintUntil || crTutorial()) && lv.hint){ c.save(); c.globalAlpha = 0.45; c.setLineDash([6,5]); lv.hint.forEach(function(p){ crDrawPart(c, p, { ghost:true }); }); c.restore(); }
+  }
+}
+function crRect(c, w, h, fill, stroke){ c.fillStyle = fill; c.fillRect(-w/2, -h/2, w, h); if (stroke){ c.strokeStyle = stroke; c.lineWidth = 2; c.strokeRect(-w/2, -h/2, w, h); } }
+function crDrawPart(c, p, o){
+  o = o || {};
+  c.save(); c.translate(p.x, p.y);
+  var ghost = o.ghost;
+  if (o.sel){ var s = crSize(p); c.save(); c.rotate(p.a || 0); c.setLineDash([6,4]); c.strokeStyle = "#f59e0b"; c.lineWidth = 3; c.strokeRect(-s[0]-6, -s[1]-6 - (p.t === "basket" ? (p.h||70)/2 : 0), 2*s[0]+12, 2*s[1]+12); c.restore(); }
+  switch (p.t){
+    case "ramp": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#92400e"; c.lineWidth = 2; c.strokeRect(-crLen(p)/2, -6, crLen(p), 12); break; }
+      crRect(c, crLen(p), 12, o.fixed ? "#a8a29e" : "#c2853c", o.fixed ? "#78716c" : "#7c4a1e"); c.strokeStyle = "rgba(0,0,0,.15)"; for (var i = -crLen(p)/2 + 16; i < crLen(p)/2; i += 22){ c.beginPath(); c.moveTo(i, -6); c.lineTo(i, 6); c.stroke(); } break;
+    case "block": c.rotate(p.a || 0); crRect(c, p.w, p.h, "#cbd5e1", "#64748b"); c.strokeStyle = "rgba(100,116,139,.35)"; c.lineWidth = 1; for (var by = -p.h/2 + 12; by < p.h/2; by += 12){ c.beginPath(); c.moveTo(-p.w/2, by); c.lineTo(p.w/2, by); c.stroke(); } break;
+    case "pad": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#15803d"; c.lineWidth = 2; c.strokeRect(-crLen(p)/2, -7, crLen(p), 14); break; }
+      crRect(c, crLen(p), 14, "#22c55e", "#15803d"); c.strokeStyle = "#166534"; c.lineWidth = 2; c.beginPath(); for (var sx = -crLen(p)/2 + 6, k = 0; sx <= crLen(p)/2 - 6; sx += 8, k++){ c.lineTo(sx, 7 + (k % 2 ? 6 : 1)); } c.stroke(); break;
+    case "domino": c.rotate(p.a || 0); if (ghost){ c.strokeStyle = "#334155"; c.lineWidth = 2; c.strokeRect(-6, -40, 12, 80); break; }
+      crRect(c, 12, 80, o.fixed ? "#e5e7eb" : "#fefce8", "#1f2937"); c.fillStyle = "#1f2937"; [-22,-10,12,24].forEach(function(dy){ c.beginPath(); c.arc(0, dy, 2.2, 0, 7); c.fill(); }); c.fillRect(-6, 0, 12, 1.5); break;
+    case "box": c.rotate(p.a || 0); crRect(c, 40, 40, "#d6a46c", "#8b5a2b"); c.strokeStyle = "#8b5a2b"; c.beginPath(); c.moveTo(-20, -6); c.lineTo(20, -6); c.stroke(); break;
+    case "ball": case "heavy":
+      var r = p.t === "ball" ? 14 : 18;
+      if (ghost){ c.strokeStyle = "#0f172a"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); break; }
+      var gr = c.createRadialGradient(-r/3, -r/3, 2, 0, 0, r); gr.addColorStop(0, p.t === "ball" ? "#ffffff" : "#9ca3af"); gr.addColorStop(1, p.t === "ball" ? "#38bdf8" : "#1f2937");
+      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.rotate(p.a || 0); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r*0.6, -0.6, 0.6); c.stroke(); break;
+    case "seesaw":
+      var L = crLen(p);
+      if (!o.run || true){ c.save(); c.rotate(0); c.fillStyle = "#64748b"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, CR_GROUND - p.y); c.lineTo(18, CR_GROUND - p.y); c.closePath(); c.fill(); c.restore(); }
+      c.rotate(p.a || 0); crRect(c, L, 12, o.fixed ? "#d4a373" : "#c2853c", "#7c4a1e"); c.fillStyle = "#7c4a1e"; c.fillRect(-L/2, -23, 8, 18); c.fillRect(L/2 - 8, -23, 8, 18);
+      c.fillStyle = "#334155"; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill(); break;
+    case "fan":
+      c.rotate(p.a || 0);
+      c.strokeStyle = "rgba(14,165,233,.35)"; c.lineWidth = 2; c.setLineDash([8,8]); c.lineDashOffset = -CRS.spin * 6;
+      for (var wy = -30; wy <= 30; wy += 20){ c.beginPath(); c.moveTo(26, wy); c.lineTo(o.run ? 280 : 120, wy); c.stroke(); }
+      c.setLineDash([]); c.fillStyle = "#475569"; c.fillRect(-22, -26, 10, 52);
+      c.save(); c.translate(-2, 0); c.rotate(o.run ? CRS.spin : 0.3); c.fillStyle = "#0ea5e9"; for (var bl = 0; bl < 3; bl++){ c.rotate(Math.PI*2/3); c.beginPath(); c.ellipse(0, -11, 6, 12, 0, 0, 7); c.fill(); } c.restore();
+      c.fillStyle = "#1e293b"; c.beginPath(); c.arc(-2, 0, 4, 0, 7); c.fill(); break;
+    case "bell":
+      var sw = o.hit ? Math.sin(Date.now()/70) * 0.4 : 0; c.rotate(sw); c.font = "40px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🔔", 0, 0);
+      if (o.hit){ c.strokeStyle = "rgba(245,158,11,.7)"; c.lineWidth = 3; [30,40].forEach(function(rr){ c.beginPath(); c.arc(0, 0, rr, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(0, 0, rr, Math.PI-0.9, Math.PI+0.9); c.stroke(); }); } break;
+    case "button":
+      var bw = p.w || 54; c.fillStyle = "#475569"; c.fillRect(-bw/2, 4, bw, 6);
+      c.fillStyle = o.hit ? "#16a34a" : "#ef4444"; c.beginPath(); c.ellipse(0, o.hit ? 6 : 2, bw/2 - 8, o.hit ? 3 : 8, 0, Math.PI, 0); c.fill();
+      c.font = "30px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = o.hit ? 1 : 0.35; c.fillText("💡", 0, -34); c.globalAlpha = 1;
+      if (o.hit){ c.fillStyle = "rgba(250,204,21,.35)"; c.beginPath(); c.arc(0, -36, 28, 0, 7); c.fill(); } break;
+    case "basket":
+      var w2 = p.w || 110, h2 = p.h || 70; c.strokeStyle = o.hit ? "#16a34a" : "#92400e"; c.lineWidth = 8; c.lineCap = "round"; c.beginPath(); c.moveTo(-w2/2, -h2); c.lineTo(-w2/2, 0); c.lineTo(w2/2, 0); c.lineTo(w2/2, -h2); c.stroke();
+      c.strokeStyle = "rgba(146,64,14,.35)"; c.lineWidth = 2; for (var yy = -h2 + 12; yy < 0; yy += 14){ c.beginPath(); c.moveTo(-w2/2, yy); c.lineTo(w2/2, yy); c.stroke(); }
+      if (o.hit){ c.font = "28px serif"; c.textAlign = "center"; c.fillText("✅", 0, -h2 - 14); } break;
+  }
+  c.restore();
+  if (o.fixed && !o.run && ["ball","heavy","bell","button","basket"].indexOf(p.t) < 0 && p.t !== "block"){ /* fixed parts are drawn greyer */ }
 }
 
 /* ================= CIRCUIT LAB (v2: build-your-own circuits + real simulation) ================= */
@@ -1210,6 +2058,7 @@ function labLoop(now){
   var lv = LEVELS[L.level];
   if (lv.check && !L.solved){
     if (lv.check()){ L.okTime += dt; if (L.okTime > 0.5){ L.solved = true;
+        lbSubmit("circuits", 1, "mission-" + L.level);
         if (!L.done[L.level]){ L.done[L.level] = true; labSave(); award(2, "Circuit mission complete!"); } else SFX.fanfare();
         labShowWin(); var chip = document.querySelector('.lv-chip[data-lv="'+L.level+'"]'); if (chip && chip.textContent.indexOf("✅") < 0) chip.textContent = "✅ " + chip.textContent; } }
     else {
@@ -1781,7 +2630,7 @@ function renderGame(){
     + '<div class="game-stats"><span id="gs-score">🏆 '+G.score+'</span><span id="gs-best">🥇 Best '+BEST.score+'</span><span id="gs-lives">'+"❤️".repeat(Math.max(0,G.lives))+'</span>'
     + '<span id="gs-mute" style="cursor:pointer;margin-left:auto">'+(G.muted?"🔇 Sound off":"🔊 Sound on")+'</span></div>'
     + '<div id="game-area"><canvas id="game-canvas" style="display:block;width:100%;height:100%"></canvas>'
-    + (G.playing?"":'<div class="game-overlay" id="game-ov"><div class="t">'+(G.lives<=0?("💥 Game over! Score: "+G.score):"🎮 Robot Catch")+'</div><button class="start" id="game-start">'+(G.lives<=0?"Play again!":"Start!")+'</button></div>')
+    + (G.playing?"":'<div class="game-overlay" id="game-ov"><div class="t">'+(G.lives<=0?("💥 Game over! Score: "+G.score):"🎮 Robot Catch")+'</div>'+(G.lives<=0 && !G.moved ? '<div class="tip">💡 Tip: slide your finger (or mouse) left and right to move 🤖 under the falling stars!</div>' : '')+'<button class="start" id="game-start">'+(G.lives<=0?"Play again!":"Start!")+'</button></div>')
     + '</div><p class="tiny-tip">Move your finger or mouse across the game area to steer 🤖 (or use ← → keys).</p></div>';
   el("app").innerHTML = html;
   var area = el("game-area");
@@ -1790,6 +2639,7 @@ function renderGame(){
   function move(clientX){
     var r = area.getBoundingClientRect();
     W.robot.tx = Math.max(0.06, Math.min(0.94, (clientX - r.left) / r.width));
+    gmMoved();
   }
   area.addEventListener("pointermove", function(e){ if (G.playing) move(e.clientX); });
   area.addEventListener("pointerdown", function(e){ if (G.playing) move(e.clientX); });
@@ -1810,6 +2660,7 @@ function sizeCanvas(){
 window.addEventListener("resize", sizeCanvas);
 window.addEventListener("keydown", function(e){
   if (S.tab !== "game" || !G.playing) return;
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && G.playing) gmMoved();
   if (e.key === "ArrowLeft")  { W.robot.tx = Math.max(0.06, W.robot.tx - 0.08); e.preventDefault(); }
   if (e.key === "ArrowRight") { W.robot.tx = Math.min(0.94, W.robot.tx + 0.08); e.preventDefault(); }
 });
@@ -1822,14 +2673,23 @@ function updateHud(){
 }
 
 function startGame(){
-  G.playing = true; G.score = 0; G.lives = 3; G._ten = false;
+  G.playing = true; G.score = 0; G.lives = 3; G._ten = false; G.moved = false; G.nudged = false; gmNudge(false);
   W.items = []; W.parts = []; W.texts = []; W.spawnIn = 0.4; W.speed = 0;
   var ov = el("game-ov"); if (ov) ov.remove();
   updateHud(); SFX.start();
 }
 
+// Youngest players sometimes don't know they steer the robot: on the first lost life, if they haven't moved, show a nudge
+function gmMoved(){ if (G.moved) return; G.moved = true; gmNudge(false); }
+function gmNudge(on){
+  var n = el("gm-nudge"); if (n) n.remove(); if (!on) return;
+  var area = el("game-area"); if (!area) return;
+  n = document.createElement("div"); n.id = "gm-nudge"; n.className = "gm-nudge"; n.textContent = "👈 Move the robot! 👉";
+  area.appendChild(n); clearTimeout(G._nudgeTm); G._nudgeTm = setTimeout(function(){ gmNudge(false); }, 4500);
+}
+function gmLifeLost(){ if (!G.moved && !G.nudged && G.lives > 0){ G.nudged = true; gmNudge(true); } }
 function endGame(){
-  G.playing = false; SFX.over();
+  G.playing = false; SFX.over(); lbSubmit("catch", G.score);
   if (S.tab === "game") render();
 }
 
@@ -1883,7 +2743,7 @@ function update(dt){
     if (it.y > groundY - 58 && it.y < groundY - 20 && Math.abs(px - rx) < 40){
       W.items.splice(i, 1);
       if (it.type === "brick"){
-        G.lives--; R.hurt = 0.5; W.shake = 10; SFX.brick();
+        G.lives--; R.hurt = 0.5; W.shake = 10; SFX.brick(); gmLifeLost();
         burst(px, it.y, "#b45309", 18, 220); floatText(px, it.y - 10, "OUCH!", "#dc2626");
       } else {
         G.score++; R.squash = 1;
@@ -1900,7 +2760,7 @@ function update(dt){
     if (it.y > groundY + 10){
       W.items.splice(i, 1);
       if (it.type !== "brick" && G.playing){
-        G.lives--; SFX.miss(); burst(px, groundY, "#94a3b8", 10, 120); floatText(px, groundY - 20, "missed!", "#64748b");
+        G.lives--; SFX.miss(); gmLifeLost(); burst(px, groundY, "#94a3b8", 10, 120); floatText(px, groundY - 20, "missed!", "#64748b");
         updateHud();
         if (G.lives <= 0){ endGame(); return; }
       }
@@ -2478,7 +3338,7 @@ function landerUpdate(dt){
       var pts = 100 + Math.round(LD.fuel * 2) + (LD.planet === "mars" ? 50 : LD.planet === "earth" ? 120 : 0);
       LD.score += pts; LD.level++; LD.landings++;
       if (LD.score > (LD.best[LD.planet] || 0)) LD.best[LD.planet] = LD.score;
-      landerSave(); landerHud(); SFX.fanfare(); award(1, "Safe landing on " + P.name + "!");
+      landerSave(); landerHud(); SFX.fanfare(); lbSubmit("lander", LD.score); award(1, "Safe landing on " + P.name + "!");
       for (var c = 0; c < 40; c++) LD.parts.push({ x:LD.x, y:LD.y, vx:(Math.random()-0.5)*220, vy:-Math.random()*220, g:300, life:1.2, fade:0.9, c:["#facc15","#22c55e","#38bdf8","#f472b6"][c%4], r:3 });
       var note = LD.vy < 15 ? "Feather-soft touchdown! 🪶" : "Touchdown speed " + Math.round(LD.vy) + " — nice and gentle.";
       landerOverlay({ ok:true, pts:pts, note:note + " Fuel left: " + Math.round(LD.fuel) + "%" });
@@ -2699,7 +3559,7 @@ function binUpdate(dt){
       for (var k = 0; k < 14; k++) BB.parts.push({ x:door, y:BB.h*0.55, vx:(Math.random()-0.5)*140, vy:-Math.random()*140, g:300, life:1, c:"#94a3b8", r:3 });
       var l = el("bb-lives"); if (l) l.textContent = binLives();
       BB.bits = BB.bits.map(function(){ return 0; });
-      if (BB.lives <= 0){ BB.state = "over"; SFX.over(); binOverlay(true); binCards(); return; }
+      if (BB.lives <= 0){ BB.state = "over"; SFX.over(); lbSubmit("binary", BB.score); binOverlay(true); binCards(); return; }
     }
   }
   if (binTarget() !== hadTarget) binCards();
@@ -2961,7 +3821,7 @@ function lLanded(){
     LN.state = "won"; LN.hitAnim = 1.2; var pts = 4 - LN.tries; LN.score += pts; LN.stars++;
     if (LN.score > LN.best) LN.best = LN.score;
     if (LN.level + 1 > LN.maxLevel) LN.maxLevel = LN.level + 1;
-    launchSave(); SFX.fanfare(); award(1, "Robot charged!");
+    launchSave(); SFX.fanfare(); lbSubmit("launch", LN.score); award(1, "Robot charged!");
     for (var k = 0; k < 40; k++) LN.parts.push({ x:L.target.x, y:L.target.base + L.hitR, vx:(Math.random()-0.5)*L.W*0.5, vy:Math.random()*L.W*0.45, life:1.3, c:["#facc15","#22c55e","#38bdf8","#f472b6"][k%4] });
     lHud(); setTimeout(function(){ if (LN.state === "won") lOverlay("win"); }, 700);
     return;
@@ -3077,8 +3937,289 @@ function drawLaunchBot(c, x, y, r, happy){
   c.restore();
 }
 
+/* ================= ESP32 LAB (virtual ESP32 + breadboard, mini Arduino interpreter) ================= */
+var ESP_LESSONS = [
+  {
+    id: "flash2", title: "1. Flash two LEDs", ready: true,
+    leds: [
+      { pin: 26, color: "#ef4444", off: "#7f1d1d", name: "Red LED" },
+      { pin: 27, color: "#f59e0b", off: "#78350f", name: "Amber LED" }
+    ],
+    starter:
+"// Flash a level crossing!\n" +
+"// Two LEDs take turns, just like the lights at a railway crossing.\n\n" +
+"int redPin = 26;\n" +
+"int amberPin = 27;\n\n" +
+"void setup() {\n" +
+"  pinMode(redPin, OUTPUT);\n" +
+"  pinMode(amberPin, OUTPUT);\n" +
+"  Serial.begin(115200);\n" +
+"}\n\n" +
+"void loop() {\n" +
+"  digitalWrite(redPin, HIGH);\n" +
+"  digitalWrite(amberPin, LOW);\n" +
+"  Serial.println(\"Red ON\");\n" +
+"  delay(500);\n\n" +
+"  digitalWrite(redPin, LOW);\n" +
+"  digitalWrite(amberPin, HIGH);\n" +
+"  Serial.println(\"Amber ON\");\n" +
+"  delay(500);\n" +
+"}\n",
+    overview: '<h3>Flash a level crossing</h3><p>Your first circuit: two LEDs that take turns, like the lights at a level crossing. Each LED has its own pin and its own resistor. The code switches one on and the other off, waits, then swaps them — over and over, forever.</p><p>Press <b>▶ Run</b> to upload the code to the virtual ESP32. Watch the LEDs and the <b>Serial Monitor</b>.</p><ul><li><code>pinMode(pin, OUTPUT)</code> — get a pin ready to power something</li><li><code>digitalWrite(pin, HIGH)</code> — switch it on (LOW = off)</li><li><code>delay(500)</code> — wait 500 milliseconds (half a second)</li><li><code>Serial.println("hi")</code> — send a message to the computer</li></ul>',
+    pinout: '<h3>Pins used</h3><table><tr><th>ESP32 pin</th><th>Goes to</th></tr><tr><td>GPIO 26</td><td>220 Ω resistor → Red LED (long leg)</td></tr><tr><td>GPIO 27</td><td>220 Ω resistor → Amber LED (long leg)</td></tr><tr><td>GPIO 2</td><td>Blue LED on the board itself</td></tr><tr><td>GND</td><td>Blue rail → both LEDs (short leg)</td></tr></table><p style="margin-top:8px">💡 The resistor stops too much current flowing and burning out the LED.</p>',
+    tryit: '<h3>Try this!</h3><ol><li>Make the lights flash <b>faster</b> — change both delays to <code>200</code>.</li><li>Make the board\'s own <b>blue LED</b> (GPIO <code>2</code>) blink too. You\'ll need <code>pinMode(2, OUTPUT);</code> in setup.</li><li>Make both LEDs turn on <b>together</b>, then both off.</li><li>Make an SOS: three short flashes, three long, three short.</li></ol><p>Build it for real: ESP32, breadboard, 2 LEDs, 2 × 220 Ω resistors and 4 jumper wires.</p>'
+  },
+  { id: "alarm", title: "2. Fridge alarm", ready: false },
+  { id: "wifi", title: "3. Use Wi-Fi", ready: false },
+  { id: "sound", title: "4. Sound", ready: false }
+];
+var ES = { lesson: 0, pane: "overview", code: null, running: false, timer: null, pins: {}, modes: {}, toggles: {}, info: "", done: {}, warnedNoDelay: false };
+try { var _es = JSON.parse(localStorage.getItem("miniMakersEsp32")); if (_es) ES.done = _es.done || {}; } catch(e){}
+function esSave(){ try { localStorage.setItem("miniMakersEsp32", JSON.stringify({ done: ES.done })); } catch(e){} }
+function esLesson(){ return ESP_LESSONS[ES.lesson]; }
+function esEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function esBoardSvg(){
+  var pins = "", i, y;
+  for (i = 0; i < 14; i++){ y = 70 + i * 14;
+    pins += '<circle cx="32" cy="'+y+'" r="3.2" fill="#d4af37" stroke="#7c5e10"/><circle cx="188" cy="'+y+'" r="3.2" fill="#d4af37" stroke="#7c5e10"/>';
+  }
+  var holes = '<pattern id="es-holes" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="3.5" y="3.5" width="3" height="3" rx=".6" fill="#cfc6b4"/></pattern>';
+  return '<svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg">'
+    + '<defs>' + holes
+    + '<radialGradient id="es-glowR"><stop offset="0" stop-color="#ef4444" stop-opacity=".75"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="es-glowA"><stop offset="0" stop-color="#f59e0b" stop-opacity=".75"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="es-glowB"><stop offset="0" stop-color="#38bdf8" stop-opacity=".9"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    // breadboard
+    + '<g class="part" data-info="<b>Breadboard</b> — holes in each short column are joined underneath, so parts pushed into the same column connect without soldering.">'
+    + '<rect x="262" y="42" width="380" height="240" rx="10" fill="#000" opacity=".08"/>'
+    + '<rect x="258" y="36" width="380" height="240" rx="10" fill="#f6f1e7" stroke="#ddd3c0"/>'
+    + '<rect x="270" y="80" width="356" height="150" fill="url(#es-holes)"/>'
+    + '<rect x="270" y="48" width="356" height="20" fill="url(#es-holes)"/><line x1="270" y1="46" x2="626" y2="46" stroke="#ef4444" stroke-width="1.5"/><line x1="270" y1="70" x2="626" y2="70" stroke="#3b82f6" stroke-width="1.5"/>'
+    + '<rect x="270" y="244" width="356" height="20" fill="url(#es-holes)"/><line x1="270" y1="242" x2="626" y2="242" stroke="#3b82f6" stroke-width="1.5"/><line x1="270" y1="266" x2="626" y2="266" stroke="#ef4444" stroke-width="1.5"/>'
+    + '<rect x="270" y="152" width="356" height="6" fill="#e9e1d1"/></g>'
+    // ESP32 board
+    + '<g class="part" data-info="<b>ESP32 DevKit</b> — a tiny computer with two 240 MHz cores, Wi-Fi and Bluetooth. Your code runs here.">'
+    + '<rect x="24" y="34" width="176" height="270" rx="10" fill="#000" opacity=".12"/>'
+    + '<rect x="20" y="28" width="176" height="270" rx="10" fill="#1e293b" stroke="#0f172a"/>'
+    + '<path d="M58 34 h100 v14 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 v-8 h-10 v8 h-10 z" fill="none" stroke="#d4af37" stroke-width="2"/>'
+    + '<rect x="50" y="54" width="116" height="84" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>'
+    + '<text x="108" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#475569" font-family="Arial">ESP32</text>'
+    + '<text x="108" y="108" text-anchor="middle" font-size="8" fill="#64748b" font-family="Arial">WROOM-32</text>'
+    + '<rect x="88" y="282" width="40" height="20" rx="3" fill="#9ca3af" stroke="#6b7280"/>'
+    + '<rect x="50" y="262" width="14" height="12" rx="2" fill="#475569"/><rect x="152" y="262" width="14" height="12" rx="2" fill="#475569"/>'
+    + '<text x="57" y="258" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">EN</text><text x="159" y="258" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">BOOT</text>'
+    + pins
+    + '<text x="178" y="143" text-anchor="end" font-size="8" font-weight="700" fill="#fde68a" font-family="Arial">D26</text>'
+    + '<text x="178" y="157" text-anchor="end" font-size="8" font-weight="700" fill="#fde68a" font-family="Arial">D27</text>'
+    + '<text x="178" y="213" text-anchor="end" font-size="8" font-weight="700" fill="#93c5fd" font-family="Arial">GND</text>'
+    + '</g>'
+    // onboard blue LED (GPIO 2)
+    + '<g class="part" data-info="<b>Built-in blue LED</b> — already wired to GPIO 2 on the board. No parts needed!">'
+    + '<circle id="es-glow2" cx="140" cy="240" r="16" fill="url(#es-glowB)" opacity="0"/>'
+    + '<rect id="es-led2" x="135" y="236" width="10" height="7" rx="1.5" fill="#1e3a8a"/>'
+    + '<text x="140" y="254" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="Arial">IO2</text></g>'
+    // wires
+    + '<g class="part" data-info="<b>Jumper wires</b> — carry signals from the ESP32 pins to the breadboard. Black goes to GND (ground).">'
+    + '<path d="M188 140 C 250 140, 300 186, 340 186" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M188 154 C 260 160, 330 214, 470 214" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M188 210 C 240 214, 260 252, 300 252" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/>'
+    + '<line x1="433" y1="186" x2="433" y2="252" stroke="#111827" stroke-width="3" stroke-linecap="round"/>'
+    + '<line x1="553" y1="214" x2="553" y2="252" stroke="#111827" stroke-width="3" stroke-linecap="round"/>'
+    + '</g>'
+    // resistors
+    + esResistor(340, 186, 410) + esResistor(470, 214, 530)
+    // LEDs
+    + esLedSvg(0, 420, 186, "es-glowR") + esLedSvg(1, 540, 214, "es-glowA")
+    + '</svg>';
+}
+function esResistor(x1, y, x2){
+  var m = (x1 + x2) / 2;
+  return '<g class="part" data-info="<b>220 Ω resistor</b> — slows the current down so the LED doesn\'t burn out. Colour bands: red-red-brown.">'
+    + '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<rect x="'+(m-15)+'" y="'+(y-6)+'" width="30" height="12" rx="5" fill="#e7c9a0" stroke="#b08a5a"/>'
+    + '<rect x="'+(m-9)+'" y="'+(y-6)+'" width="3" height="12" fill="#dc2626"/><rect x="'+(m-3)+'" y="'+(y-6)+'" width="3" height="12" fill="#dc2626"/><rect x="'+(m+4)+'" y="'+(y-6)+'" width="3" height="12" fill="#7c2d12"/></g>';
+}
+function esLedSvg(i, x, rowY, glow){
+  var L = esLesson().leds[i];
+  return '<g class="part" data-info="<b>'+L.name+'</b> on GPIO '+L.pin+' — the long leg (+) connects to the resistor, the short leg (−) to GND.">'
+    + '<circle id="es-glow'+L.pin+'" cx="'+x+'" cy="'+(rowY-46)+'" r="34" fill="url(#'+glow+')" opacity="0"/>'
+    + '<line x1="'+(x-6)+'" y1="'+(rowY-36)+'" x2="'+(x-10)+'" y2="'+rowY+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<line x1="'+(x+6)+'" y1="'+(rowY-36)+'" x2="'+(x+13)+'" y2="'+rowY+'" stroke="#9ca3af" stroke-width="2.5"/>'
+    + '<path id="es-led'+L.pin+'" d="M'+(x-12)+' '+(rowY-36)+' v-14 a12 12 0 0 1 24 0 v14 z" fill="'+L.off+'" stroke="rgba(0,0,0,.25)"/>'
+    + '<rect x="'+(x-14)+'" y="'+(rowY-38)+'" width="28" height="4" rx="1.5" fill="'+L.off+'" id="es-rim'+L.pin+'"/>'
+    + '<path d="M'+(x-6)+' '+(rowY-58)+' a6 6 0 0 1 6 -4" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/></g>';
+}
+
+function renderEsp32(){
+  var les = esLesson();
+  if (ES.code === null) ES.code = les.starter;
+  var chips = ESP_LESSONS.map(function(l, i){
+    return '<button class="es-chip'+(i===ES.lesson?' on':'')+(l.ready?'':' soon')+'" data-esl="'+i+'">'+l.title+(ES.done[l.id]?' <span class="tick">✔</span>':'')+(l.ready?'':' · soon')+'</button>';
+  }).join("");
+  el("app").innerHTML = '<div class="page"><h2 class="page-title">📶 ESP32 Lab'+(ES.done[les.id]?'<span class="es-done">✔ Completed</span>':'')+'</h2>'
+    + '<p class="page-sub">A real ESP32 circuit — in your browser. Change the code, press Run, and watch the LEDs respond!</p>'
+    + '<div class="es-chips">'+chips+'</div>'
+    + '<div class="es-stage">'+esBoardSvg()+'<div class="es-info" id="es-info">'+(ES.info || '👆 Tap any part of the circuit to find out what it does.')+'</div></div>'
+    + '<div class="es-ctrl"><button class="es-btn run" id="es-run">▶ Run</button><button class="es-btn stop" id="es-stop">⏹ Stop</button><button class="es-btn" id="es-reset">↺ Reset code</button></div>'
+    + '<div class="es-grid"><div class="es-box"><div class="hd"><span>SKETCH · lesson.ino</span><span>C++ (Arduino)</span></div><textarea class="es-code" id="es-code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>'
+    + '<div class="es-box"><div class="hd"><span>SERIAL MONITOR</span><span>115200 baud</span></div><div class="es-serial" id="es-serial"><span class="sys">Press ▶ Run to start…</span>\n</div></div></div>'
+    + '<div class="es-tabs"><button data-esp="overview">OVERVIEW</button><button data-esp="pinout">PINOUT</button><button data-esp="tryit">TRY THIS</button></div>'
+    + '<div class="es-pane" id="es-pane"></div></div>';
+  var ta = el("es-code"); ta.value = ES.code;
+  ta.oninput = function(){ ES.code = ta.value; };
+  ta.onkeydown = function(e){ if (e.key === "Tab"){ e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; ES.code = ta.value; } };
+  el("es-run").onclick = esRun;
+  el("es-stop").onclick = function(){ esStop(true); };
+  el("es-reset").onclick = function(){ esStop(false); ES.code = les.starter; ta.value = ES.code; esSerial("Code reset to the starter sketch.", "sys"); };
+  document.querySelectorAll("[data-esl]").forEach(function(b){ b.onclick = function(){
+    var i = +b.getAttribute("data-esl"); if (!ESP_LESSONS[i].ready){ esSetInfo("🛠️ <b>"+ESP_LESSONS[i].title+"</b> is coming soon!"); return; }
+    esStop(false); ES.lesson = i; ES.code = null; ES.info = ""; renderEsp32(); }; });
+  document.querySelectorAll("[data-esp]").forEach(function(b){ b.onclick = function(){ ES.pane = b.getAttribute("data-esp"); esPane(); }; });
+  document.querySelectorAll(".es-stage .part").forEach(function(g){ g.addEventListener("click", function(){ esSetInfo(g.getAttribute("data-info")); }); });
+  esPane(); esButtons(); esPaint();
+}
+function esSetInfo(h){ ES.info = h; var i = el("es-info"); if (i) i.innerHTML = h; }
+function esPane(){
+  document.querySelectorAll("[data-esp]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-esp") === ES.pane); });
+  el("es-pane").innerHTML = esLesson()[ES.pane];
+}
+function esButtons(){ var r = el("es-run"), s = el("es-stop"); if (!r) return; s.disabled = !ES.running; r.textContent = ES.running ? "↻ Run again" : "▶ Run"; }
+function esSerial(text, cls){
+  var box = el("es-serial"); if (!box) return;
+  var d = document.createElement("span"); if (cls) d.className = cls; d.textContent = text + "\n"; box.appendChild(d);
+  while (box.childNodes.length > 80) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function esPaint(){
+  esLesson().leds.forEach(function(L){
+    var on = ES.modes[L.pin] === "OUTPUT" && ES.pins[L.pin];
+    var led = el("es-led"+L.pin), rim = el("es-rim"+L.pin), g = el("es-glow"+L.pin);
+    if (!led) return; led.setAttribute("fill", on ? L.color : L.off); rim.setAttribute("fill", on ? L.color : L.off); g.setAttribute("opacity", on ? 1 : 0);
+  });
+  var on2 = ES.modes[2] === "OUTPUT" && ES.pins[2], b = el("es-led2"), g2 = el("es-glow2");
+  if (b){ b.setAttribute("fill", on2 ? "#38bdf8" : "#1e3a8a"); g2.setAttribute("opacity", on2 ? 1 : 0); }
+}
+
+/* ---- tiny Arduino interpreter: setup()/loop() with pinMode, digitalWrite, delay, Serial ---- */
+function esCompile(src){
+  // blank out comments but keep line breaks so error line numbers stay right
+  var clean = src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, function(m){ return m.replace(/[^\n]/g, " "); });
+  var consts = { HIGH:1, LOW:0, true:1, false:0, LED_BUILTIN:2 };
+  clean = clean.replace(/^[ \t]*#define[ \t]+(\w+)[ \t]+([^\n]+)/gm, function(m, n, v){ consts[n] = v.trim(); return m.replace(/[^\n]/g, " "); });
+  clean = clean.replace(/^[ \t]*#[^\n]*/gm, function(m){ return m.replace(/[^\n]/g, " "); });
+  function lineAt(i){ return clean.slice(0, i).split("\n").length; }
+  function fail(msg, i){ throw { msg: msg, line: i == null ? null : lineAt(i) }; }
+  function body(name){
+    var m = new RegExp("void\\s+" + name + "\\s*\\(\\s*\\)\\s*\\{").exec(clean);
+    if (!m) fail("I can't find void " + name + "() { … } — every sketch needs one.");
+    var start = m.index + m[0].length, depth = 1, i = start, inStr = false;
+    for (; i < clean.length && depth; i++){
+      var c = clean[i];
+      if (c === '"' && clean[i-1] !== "\\") inStr = !inStr;
+      if (inStr) continue;
+      if (c === "{") depth++; else if (c === "}") depth--;
+    }
+    if (depth) fail("A curly bracket } is missing at the end of " + name + "().", m.index);
+    return { text: clean.slice(start, i - 1), off: start, from: m.index, to: i };
+  }
+  var setup = body("setup"), loop = body("loop");
+  // global variables (outside the two functions)
+  var outside = clean.slice(0, Math.min(setup.from, loop.from)) + " " + clean.slice(Math.max(setup.to, loop.to));
+  var gre = /(?:const\s+)?(?:int|byte|long|unsigned\s+int|uint8_t)\s+(\w+)\s*=\s*([^;]+);/g, gm;
+  while ((gm = gre.exec(outside))) consts[gm[1]] = gm[2].trim();
+  function val(expr, at){
+    var s = String(expr).trim(), guard = 0;
+    while (/[A-Za-z_]\w*/.test(s) && guard++ < 10){
+      s = s.replace(/[A-Za-z_]\w*/g, function(w){ if (!(w in consts)) fail("I don't know what '" + w + "' is. Did you spell it right?", at); return "(" + consts[w] + ")"; });
+    }
+    if (!/^[\d\s+\-*\/().]+$/.test(s)) fail("I can't work out the number in '" + expr + "'.", at);
+    var v; try { v = Function("return (" + s + ")")(); } catch(e){ fail("I can't work out the number in '" + expr + "'.", at); }
+    return Math.round(v);
+  }
+  function stmts(b){
+    var out = [], cur = "", curAt = b.off, inStr = false, t = b.text;
+    for (var i = 0; i < t.length; i++){
+      var c = t[i];
+      if (c === '"' && t[i-1] !== "\\") inStr = !inStr;
+      if (!inStr && c === ";"){ if (cur.trim()) out.push({ s: cur.trim(), at: curAt }); cur = ""; curAt = b.off + i + 1; continue; }
+      if (!cur.trim() && /\s/.test(c)) curAt = b.off + i + 1;
+      cur += c;
+    }
+    if (cur.trim()) fail("Missing semicolon ; after '" + cur.trim().slice(0, 30) + "'.", curAt);
+    return out.map(function(o){
+      var s = o.s, m;
+      if (/[{}]/.test(s)) fail("Sorry — if, for and while blocks aren't in this lesson yet. Keep to one command per line.", o.at);
+      if ((m = /^pinMode\s*\(\s*(.+?)\s*,\s*(OUTPUT|INPUT|INPUT_PULLUP)\s*\)$/.exec(s))) return { op: "mode", pin: val(m[1], o.at), mode: m[2] === "OUTPUT" ? "OUTPUT" : "INPUT", at: o.at };
+      if ((m = /^digitalWrite\s*\(\s*(.+?)\s*,\s*(.+?)\s*\)$/.exec(s))) return { op: "write", pin: val(m[1], o.at), v: val(m[2], o.at) ? 1 : 0, at: o.at };
+      if ((m = /^delay\s*\(\s*(.+?)\s*\)$/.exec(s))) return { op: "delay", ms: Math.max(0, val(m[1], o.at)), at: o.at };
+      if (/^Serial\.begin\s*\(.*\)$/.test(s)) return { op: "begin", at: o.at };
+      if ((m = /^Serial\.(println|print)\s*\(\s*([\s\S]*?)\s*\)$/.exec(s))){
+        var a = m[2], txt = /^"([\s\S]*)"$/.test(a) ? a.slice(1, -1).replace(/\\"/g, '"') : (a === "" ? "" : String(val(a, o.at)));
+        return { op: "print", text: txt, nl: m[1] === "println", at: o.at };
+      }
+      if (/^(int|byte|long|const)\b/.test(s)) fail("Put variables at the top of the sketch, outside setup() and loop().", o.at);
+      if (/^pinMode/.test(s)) fail("pinMode needs a pin and OUTPUT or INPUT, like pinMode(26, OUTPUT).", o.at);
+      fail("I don't understand '" + s.slice(0, 40) + "' yet.", o.at);
+    });
+  }
+  return { setup: stmts(setup), loop: stmts(loop) };
+}
+function esRun(){
+  var prog;
+  try { prog = esCompile(ES.code); }
+  catch(e){ if (!e.msg) throw e; esStop(false); esSerial("❌ " + (e.line ? "Line " + e.line + ": " : "") + e.msg, "err"); return; }
+  esStop(false);
+  ES.running = true; ES.pins = {}; ES.modes = {}; ES.toggles = {}; ES.warnedNoDelay = false; ES.lineBuf = "";
+  var box = el("es-serial"); if (box) box.innerHTML = "";
+  esSerial("Uploading… done ✔  Running on virtual ESP32", "sys");
+  esButtons(); esPaint();
+  var phase = "setup", i = 0, loopWait = 0, runId = ES.runId = (ES.runId || 0) + 1;
+  function step(){
+    if (!ES.running || runId !== ES.runId) return;
+    var list = prog[phase], guard = 0;
+    while (guard++ < 500){
+      if (i >= list.length){
+        if (phase === "setup"){ phase = "loop"; i = 0; list = prog.loop; loopWait = 0; if (!list.length){ esSerial("loop() is empty — nothing more to do.", "sys"); return; } continue; }
+        i = 0;
+        if (loopWait === 0){ if (!ES.warnedNoDelay){ ES.warnedNoDelay = true; esSerial("⚠️ Your loop has no delay(), so it runs too fast to see. Try adding delay(500);", "sys"); } ES.timer = setTimeout(step, 60); return; }
+        loopWait = 0;
+      }
+      var c = list[i++];
+      if (c.op === "mode"){ ES.modes[c.pin] = c.mode; }
+      else if (c.op === "write"){
+        if (ES.modes[c.pin] !== "OUTPUT" && !ES.warn) { esSerial("⚠️ GPIO " + c.pin + " isn't set as OUTPUT — add pinMode(" + c.pin + ", OUTPUT); in setup().", "err"); ES.warn = true; }
+        if (!esIsWired(c.pin) && !ES["w" + c.pin]){ ES["w" + c.pin] = 1; esSerial("(Nothing is connected to GPIO " + c.pin + " in this circuit.)", "sys"); }
+        if ((ES.pins[c.pin] || 0) !== c.v) ES.toggles[c.pin] = (ES.toggles[c.pin] || 0) + 1;
+        ES.pins[c.pin] = c.v; esPaint(); esCheckDone();
+      }
+      else if (c.op === "print"){ ES.lineBuf += c.text; if (c.nl){ esSerial(ES.lineBuf); ES.lineBuf = ""; } }
+      else if (c.op === "delay"){ loopWait += c.ms; ES.timer = setTimeout(step, Math.max(c.ms, 15)); return; }
+    }
+    ES.timer = setTimeout(step, 15);
+  }
+  step();
+}
+function esIsWired(pin){ return pin === 2 || esLesson().leds.some(function(L){ return L.pin === pin; }); }
+function esStop(say){
+  ES.runId = (ES.runId || 0) + 1; clearTimeout(ES.timer);
+  var was = ES.running; ES.running = false; ES.pins = {}; ES.warn = false;
+  esLesson().leds.forEach(function(L){ ES["w" + L.pin] = 0; }); ES.w2 = 0;
+  for (var k in ES) if (/^w\d+$/.test(k)) ES[k] = 0;
+  esPaint(); esButtons();
+  if (say && was) esSerial("⏹ Stopped.", "sys");
+}
+function esCheckDone(){
+  var les = esLesson(); if (ES.done[les.id]) return;
+  var ok = les.leds.every(function(L){ return (ES.toggles[L.pin] || 0) >= 4; });
+  if (!ok) return;
+  ES.done[les.id] = true; esSave(); lbSubmit("esp32", 1, les.id); award(3, "ESP32 lesson complete!");
+  var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
+  var chip = document.querySelector('[data-esl="'+ES.lesson+'"]'); if (chip && !chip.querySelector(".tick")) chip.insertAdjacentHTML("beforeend", ' <span class="tick">✔</span>');
+}
 /* ================= STEM GAMES HUB ================= */
-var GAMES_SUB = ["coder","game","lander","binary","launch","leds"]; // pages that live inside the Games tab
+var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board","machines"]; // pages that live inside the Games tab
 var GAME_CARDS = [
   { group:"🎮 Play", items:[
     {id:"game",age:5,e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
@@ -3091,9 +4232,11 @@ var GAME_CARDS = [
     {id:"leds",age:5,e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
   ]}
 ];
+GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain Reaction Lab",d:"Build crazy machines with ramps, dominoes, levers and fans!",c:"g-sky"});
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
-    + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>';
+    + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
+    + '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p>'+(AC.child ? '' : '<p class="lb-card-note">🔑 Sign in'+(typeof acStartJoin === "function" ? ' (or join your class)' : '')+' to get on the board</p>')+'</div></button>';
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
@@ -3112,6 +4255,18 @@ function renderGames(){
 // Public settings — safe to be in the page. The database's Row Level Security rules protect the data.
 var SB_URL = "https://dpkeejuafdxtlniixeke.supabase.co";
 var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
+// Browser storage keys that are saved to the cloud for the active child (never rename these)
+
+// ===== MONTHLY LEADERBOARD (test page). Database: lb_events + functions lb_submit / leaderboard (guide 9G) =====
+// Games call lbSubmit(game, score, item) when a round ends. Only signed-in family children and class children count.
+function lbSubmit(game, score, item){
+  try {
+    if (typeof AC === "undefined" || !AC.sb || !AC.child || !(score > 0)) return;
+    var a = { p_game:game, p_score:Math.round(score), p_item:item || null };
+    if (AC.mode === "class") a.p_token = AC.token; else a.p_child = AC.child.id;
+    AC.sb.rpc("lb_submit", a).then(function(){}, function(){});
+  } catch(e){}
+}
 /* ================= USAGE TRACKER (anonymous) =================
    Counts which pages/games are opened, active minutes on each, and level tries/wins.
    Sent as daily totals with NO child id or name: only "guest", "family" or "class" and live/test.
@@ -3148,8 +4303,83 @@ function uFlush(leaving){
   document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") uFlush(true); });
   window.addEventListener("pagehide", function(){ uFlush(true); });
 })();
-// Browser storage keys that are saved to the cloud for the active child (never rename these)
-var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32"];
+var LB_CATS = [
+  { id:"stars",    e:"⭐", t:"Star collector", u:"stars",    how:"Stars earned this month in any game or lesson" },
+  { id:"catch",    e:"🎮", t:"Robot Catch",    u:"points",   how:"Best single game this month" },
+  { id:"coder",    e:"🤖", t:"Robot Coder",    u:"solved",   how:"Different challenges solved this month" },
+  { id:"lander",   e:"🚀", t:"Rover Lander",   u:"points",   how:"Best run this month" },
+  { id:"binary",   e:"🔢", t:"Binary Bots",    u:"points",   how:"Best game this month" },
+  { id:"launch",   e:"🎯", t:"Robot Launch",   u:"points",   how:"Best run this month" },
+  { id:"circuits", e:"🔌", t:"Circuit Lab",    u:"missions", how:"Different missions completed this month" },
+  { id:"esp32",    e:"📶", t:"ESP32 Lab",      u:"lessons",  how:"ESP32 lessons completed this month" },
+  { id:"machines", e:"⚙️", t:"Chain Reaction Lab", u:"levels", how:"Different machine levels solved this month" }
+];
+var LB = { scope:null, age:"all", month:null, data:null, loading:false, err:"" };
+function lbMonthLabel(d){ return d.toLocaleDateString([], { month:"long", year:"numeric" }); }
+function lbThisMonth(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); }
+async function lbLoad(){
+  if (!AC.sb){ LB.err = "The leaderboard needs an internet connection."; renderBoard(); return; }
+  LB.loading = true; LB.err = "";
+  var m = LB.month || lbThisMonth();
+  var a = { p_scope:LB.scope, p_age:LB.age, p_month: m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0") + "-15", p_top:5 };
+  if (AC.mode === "class") a.p_token = AC.token; else if (AC.child) a.p_child = AC.child.id;
+  var r = await AC.sb.rpc("leaderboard", a);
+  LB.loading = false;
+  if (r.error){ LB.err = r.error.message; LB.data = null; } else LB.data = r.data;
+  if (S.tab === "board") renderBoard();
+}
+function renderBoard(){
+  var m = LB.month || lbThisMonth(), isNow = +m === +lbThisMonth();
+  if (!LB.scope) LB.scope = AC.mode === "class" ? "class" : "public";
+  if (AC.mode !== "class" && LB.scope === "class") LB.scope = "public";
+  var who = AC.child ? (AC.child.avatar + " " + acEsc(AC.child.nickname)) : null;
+  var h = '<div class="page"><h2 class="page-title">🏆 Monthly Leaderboard</h2>'
+    + '<p class="page-sub">The Top 5 makers in every game this month. Scores start again on the 1st of every month — anyone can reach the top!</p>'
+    + '<div class="lb-bar"><button class="lb-nav" id="lb-prev" aria-label="Previous month">◀</button><b>' + lbMonthLabel(m) + '</b><button class="lb-nav" id="lb-next" aria-label="Next month"' + (isNow ? ' disabled' : '') + '>▶</button></div>';
+  if (AC.mode === "class") h += '<div class="lb-chips">' + [["class","🏫 My class"],["public","🌍 Everyone"]].map(function(x){ return '<button class="lb-chip' + (LB.scope === x[0] ? ' on' : '') + '" data-lbs="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  h += '<div class="lb-chips">' + [["all","All ages"]].concat(Object.keys(AGE_GROUPS).map(function(g){ return [g, AGE_GROUPS[g]]; })).map(function(x){ return '<button class="lb-chip' + (LB.age === x[0] ? ' on' : '') + '" data-lba="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  if (!AC.child) h += '<p class="lb-note">👋 To get on the board, <b>sign in</b> as a family (then a grown-up switches on 🏆 for you in My family)'+(typeof acStartJoin === "function" ? ' or <b>join your class</b>' : '')+'. Then just play!</p>';
+  else if (AC.mode !== "class" && !((AC.kids.filter(function(k){ return k.id === AC.child.id; })[0] || AC.child).lb_public)) h += '<p class="lb-note">' + who + ', your scores are being counted, but you\'re not shown on the Everyone board yet. A grown-up can switch it on: 👤 › My family › ✏️ › 🏆.</p>';
+  if (LB.err) h += '<p class="lb-note" style="background:#fee2e2;border-color:#fca5a5">' + acEsc(LB.err) + '</p>';
+  if (!LB.data){ h += '<p style="text-align:center;color:#888;margin:30px 0">' + (LB.loading || !LB.err ? 'Loading the leaderboard…' : '') + '</p></div>'; el("app").innerHTML = h; lbBind(); if (!LB.loading && !LB.err) lbLoad(); return; }
+  if (LB.data.class && LB.scope === "class") h += '<p style="text-align:center;font-weight:800;color:#123;margin:6px 0 0">🏫 ' + acEsc(LB.data.class) + '</p>';
+  // one game at a time, podium style
+  if (!LB.cat) LB.cat = "stars";
+  var c = LB_CATS.filter(function(x){ return x.id === LB.cat; })[0] || LB_CATS[0];
+  var g = (LB.data.games || {})[c.id] || { top:[], players:0 };
+  h += '<div class="lbx-cats" role="tablist">' + LB_CATS.map(function(x){ var n = ((LB.data.games || {})[x.id] || { players:0 }).players; return '<button class="lbx-cat' + (x.id === c.id ? ' on' : '') + '" data-lbc="' + x.id + '" role="tab"><span>' + x.e + '</span>' + x.t + (n ? ' <i>' + n + '</i>' : '') + '</button>'; }).join("") + '</div>';
+  var top = g.top, num = function(v){ return Number(v).toLocaleString(); };
+  var slot = function(p, place){
+    if (!p) return '<div class="lbx-pod lbx-p' + place + ' empty"><div class="lbx-rank">' + place + '</div><div class="lbx-av">?</div><div class="lbx-pname">—</div><div class="lbx-pscore">&nbsp;</div></div>';
+    return '<div class="lbx-pod lbx-p' + place + (p.me ? ' me' : '') + '">' + (place === 1 ? '<div class="lbx-crown">👑</div>' : '<div class="lbx-rank">' + place + '</div>')
+      + '<div class="lbx-av">' + acEsc(p.avatar || "🤖") + '</div><div class="lbx-pname">' + acEsc(p.nickname) + (p.me ? ' (you)' : '') + '</div><div class="lbx-pscore">' + num(p.score) + '</div></div>';
+  };
+  h += '<div class="lbx"><div class="lbx-title">LEADERBOARD</div><div class="lbx-sub">' + c.e + ' ' + c.t + ' · ' + lbMonthLabel(m) + (LB.data.class && LB.scope === "class" ? ' · 🏫 ' + acEsc(LB.data.class) : '') + '</div>'
+    + '<div class="lbx-how">' + c.how + ' (' + c.u + ')</div>';
+  if (!top.length){
+    h += '<div class="lbx-podium">' + slot(null, 2) + slot(null, 1) + slot(null, 3) + '</div><p class="lbx-empty">No scores yet' + (isNow ? ' — be the first! 🚀' : '.') + '</p>';
+  } else {
+    h += '<div class="lbx-podium">' + slot(top[1], 2) + slot(top[0], 1) + slot(top[2], 3) + '</div><ol class="lbx-rows">'
+      + top.map(function(p){ return '<li class="' + (p.me ? 'me' : '') + '"><span class="lbx-n">' + p.rank + '</span><span class="lbx-rav">' + acEsc(p.avatar || "🤖") + '</span><span class="lbx-bar"><b>' + acEsc(p.nickname) + (p.me ? ' <small>(you)</small>' : '') + '</b><em>' + num(p.score) + '</em></span></li>'; }).join("") + '</ol>';
+  }
+  if (g.me && g.me.rank > 5) h += '<div class="lbx-mine">You: <b>#' + g.me.rank + '</b> of ' + g.players + ' · ' + num(g.me.score) + ' ' + c.u + '</div>';
+  else if (!g.me && g.my_score) h += '<div class="lbx-mine">Your score: ' + num(g.my_score) + ' ' + c.u + ' (not shown on this board)</div>';
+  else if (g.players > 5) h += '<div class="lbx-mine dim">' + g.players + ' players this month</div>';
+  h += '</div>';
+  h += '<p class="tiny-tip" style="text-align:center">Only nicknames and avatars are shown. Months follow Uganda time.</p></div>';
+  el("app").innerHTML = h; lbBind();
+}
+function lbBind(){
+  var pv = el("lb-prev"), nx = el("lb-next"), m = LB.month || lbThisMonth();
+  if (pv) pv.onclick = function(){ LB.month = new Date(m.getFullYear(), m.getMonth() - 1, 1); LB.data = null; renderBoard(); };
+  if (nx) nx.onclick = function(){ var n = new Date(m.getFullYear(), m.getMonth() + 1, 1); LB.month = +n >= +lbThisMonth() ? null : n; LB.data = null; renderBoard(); };
+  document.querySelectorAll("[data-lbs]").forEach(function(b){ b.onclick = function(){ LB.scope = b.getAttribute("data-lbs"); LB.data = null; renderBoard(); }; });
+  document.querySelectorAll("[data-lba]").forEach(function(b){ b.onclick = function(){ LB.age = b.getAttribute("data-lba"); LB.data = null; renderBoard(); }; });
+  document.querySelectorAll("[data-lbc]").forEach(function(b){ b.onclick = function(){ LB.cat = b.getAttribute("data-lbc"); renderBoard(); }; });
+  var onCat = document.querySelector(".lbx-cat.on"); if (onCat && onCat.parentNode){ var row = onCat.parentNode; row.scrollLeft = onCat.offsetLeft - (row.clientWidth - onCat.offsetWidth) / 2; }
+}
+
+var SYNC_KEYS = ["miniMakersAcademy","miniMakersCircuits","miniMakersPractical","miniMakersLeds","miniMakersLander","miniMakersBinary","miniMakersLaunch","miniMakersEsp32","miniMakersMachines"];
 var AGE_GROUPS = { mini:"Mini-makers (5–6)", mega:"Mega-makers (7–9)", sumo:"Sumo-makers (10–12)" };
 var AVATARS = ["🤖","🚀","🦁","🐢","🦄","⚽","🎸","🌟","🐙","🦖","🐝","🎨"];
 var AC = { sb:null, user:null, kids:[], kidsLoaded:false, child:null, last:{}, view:"signin", msg:"", err:"", busy:false, avatar:"🤖", syncedAt:null, syncErr:false };
@@ -3196,6 +4426,31 @@ async function acSignOut(){
   acMenuClose(); await acPush(); if (AC.sb) await AC.sb.auth.signOut();
   acClearLocal("👋 Signed out. This device is back to guest mode.");
 }
+// Avatar picker for the child who is playing (family child: saved by the parent's login; class child: by their class login)
+function acAvatarPicker(){
+  if (!AC.child || !AC.sb) return;
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;background:rgba(10,30,60,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+  box.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)">'
+    + '<div style="font-size:3rem" id="avp-now">'+acEsc(AC.child.avatar)+'</div><h3 style="margin:4px 0 12px;color:#123">Pick your avatar, '+acEsc(AC.child.nickname)+'!</h3>'
+    + '<div class="ac-avs" style="justify-content:center">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===AC.child.avatar?'on':'')+'" data-avp="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+    + '<p id="avp-err" style="color:#b91c1c;font-size:.8rem;min-height:1em;margin:10px 0 4px"></p>'
+    + '<button class="btn-primary" id="avp-close" style="border:none;cursor:pointer;background:#94a3b8">Close</button></div>';
+  document.body.appendChild(box);
+  box.onclick = function(e){ if (e.target === box) box.remove(); };
+  box.querySelector("#avp-close").onclick = function(){ box.remove(); };
+  box.querySelectorAll("[data-avp]").forEach(function(b){ b.onclick = async function(){
+    var a = b.getAttribute("data-avp"); if (a === AC.child.avatar){ box.remove(); return; }
+    box.querySelectorAll("[data-avp]").forEach(function(x){ x.disabled = true; });
+    var r = AC.mode === "class"
+      ? await AC.sb.rpc("class_set_avatar", { p_token: AC.token, p_avatar: a })
+      : await AC.sb.from("children").update({ avatar: a }).eq("id", AC.child.id).select("id").single();
+    if (r.error){ box.querySelector("#avp-err").textContent = "Couldn't save: " + r.error.message; box.querySelectorAll("[data-avp]").forEach(function(x){ x.disabled = false; }); return; }
+    AC.child.avatar = a; AC.kids.forEach(function(k){ if (k.id === AC.child.id) k.avatar = a; });
+    acSaveState(); acPill(); box.remove(); acToast(a + " Looking good, " + AC.child.nickname + "!");
+    if (S.tab === "account") renderAccount();
+  }; });
+}
 function acMenuRender(){
   var m = el("acct-menu"), h = "";
   if (!AC.sb){
@@ -3208,11 +4463,15 @@ function acMenuRender(){
       + (AC.child ? '<span class="now">'+acEsc(AC.child.avatar)+' Playing as '+acEsc(AC.child.nickname)+'</span>' : '') + '</div>'
       + '<button data-acm="details">⚙️ Account details</button>'
       + '<button data-acm="family">👨‍👩‍👧 My family '+(AC.kids.length ? '<span class="ac-small">· switch child</span>' : '')+'</button>'
+      + (AC.child ? '<button data-acm="avatar">🎨 Change '+acEsc(AC.child.nickname)+'\'s avatar</button>' : '')
       + '<div class="sep"></div><button data-acm="signout" class="danger">🚪 Sign out</button>';
   }
   m.innerHTML = h;
   m.querySelectorAll("[data-acm]").forEach(function(b){ b.onclick = function(){
-    var a = b.getAttribute("data-acm"); if (a === "signout") acSignOut(); else acGo(a);
+    var a = b.getAttribute("data-acm");
+    if (a === "signout") acSignOut();
+    else if (a === "avatar"){ acMenuClose(); acAvatarPicker(); }
+    else acGo(a);
   }; });
 }
 function acMenuOpen(){ acMenuRender(); var mm = el("acct-menu"), r = el("acct-wrap").getBoundingClientRect(); if (r.left + r.width / 2 < window.innerWidth / 2){ mm.style.left = "0"; mm.style.right = "auto"; } else { mm.style.left = ""; mm.style.right = ""; } el("acct-menu").hidden = false; el("acct-pill").setAttribute("aria-expanded", "true"); var f = el("acct-menu").querySelector("button"); if (f) f.focus(); }
@@ -3222,7 +4481,7 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") acMenu
 
 async function acLoadKids(){
   if (!AC.user) return;
-  var r = await AC.sb.from("children").select("id,nickname,age_group,avatar,created_at").order("created_at");
+  var r = await AC.sb.from("children").select("id,nickname,age_group,avatar,created_at,lb_public").order("created_at");
   if (r.error){ AC.err = "Couldn't load your children: " + r.error.message; }
   else {
     AC.kids = r.data; AC.kidsLoaded = true;
@@ -3337,9 +4596,20 @@ function renderAccount(){
     if (!AC.kidsLoaded) h += '<p class="ac-small">Loading…</p>';
     AC.kids.forEach(function(k){
       var on = AC.child && AC.child.id === k.id;
-      h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+'</span></div>'
+      h += '<div class="ac-kid'+(on?' on':'')+'"><div class="ac-av">'+acEsc(k.avatar)+'</div><div class="ac-kinfo"><b>'+acEsc(k.nickname)+'</b><span>'+AGE_GROUPS[k.age_group]+(k.lb_public?' · 🏆 on leaderboard':'')+'</span></div>'
         + (on ? '<span class="ac-now">✔ Playing now</span>' : '<button class="btn-primary ac-play" data-acuse="'+k.id+'">Play as '+acEsc(k.nickname)+'</button>')
+        + '<button class="ac-del" data-acedit="'+k.id+'" title="Edit '+acEsc(k.nickname)+'">✏️</button>'
         + '<button class="ac-del" data-acdel="'+k.id+'" title="Remove '+acEsc(k.nickname)+'">🗑️</button></div>';
+      if (AC.editKid === k.id){
+        var ea = AC.editAv || k.avatar;
+        h += '<div class="ac-card" style="margin:-4px 0 10px;border:2px solid #ffb466"><h3>✏️ Edit '+acEsc(k.nickname)+'</h3><form id="ac-editform">'
+          + '<label>Nickname<input id="ac-enick" maxlength="30" required value="'+acEsc(k.nickname)+'"></label>'
+          + '<label>Age group<select id="ac-egroup">' + Object.keys(AGE_GROUPS).map(function(g){ return '<option value="'+g+'"'+(g===k.age_group?' selected':'')+'>'+AGE_GROUPS[g]+'</option>'; }).join("") + '</select></label>'
+          + '<label>Avatar</label><div class="ac-avs">' + AVATARS.map(function(a){ return '<button type="button" class="'+(a===ea?'on':'')+'" data-aceav="'+a+'">'+a+'</button>'; }).join("") + '</div>'
+          + '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:10px"><input type="checkbox" id="ac-elb"'+(k.lb_public?' checked':'')+' style="width:auto;margin-top:3px"> <span>🏆 Show '+acEsc(k.nickname)+' on the public <b>Monthly Leaderboard</b> (nickname and avatar only — no surname, school or photo)</span></label>'
+          + '<p class="ac-small">Stars and progress are kept.</p>'
+          + '<button class="btn-primary" type="submit">Save changes</button> <button class="btn-primary" type="button" id="ac-ecancel" style="background:#94a3b8">Cancel</button></form></div>';
+      }
     });
     if (AC.kidsLoaded && !AC.kids.length) h += '<p class="ac-small">No children added yet — add your first MiniMaker below.</p>';
     h += '</div>';
@@ -3356,6 +4626,17 @@ function renderAccount(){
   document.querySelectorAll("[data-acv]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); AC.view = b.getAttribute("data-acv"); AC.msg = AC.err = ""; renderAccount(); }; });
   document.querySelectorAll("[data-acav]").forEach(function(b){ b.onclick = function(){ AC.avatar = b.getAttribute("data-acav"); document.querySelectorAll("[data-acav]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
   document.querySelectorAll("[data-acuse]").forEach(function(b){ b.onclick = function(){ acUseChild(b.getAttribute("data-acuse")); }; });
+  document.querySelectorAll("[data-acedit]").forEach(function(b){ b.onclick = function(){ var id = b.getAttribute("data-acedit"); AC.editKid = AC.editKid === id ? null : id; AC.editAv = null; renderAccount(); }; });
+  document.querySelectorAll("[data-aceav]").forEach(function(b){ b.onclick = function(){ AC.editAv = b.getAttribute("data-aceav"); document.querySelectorAll("[data-aceav]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
+  var ec = el("ac-ecancel"); if (ec) ec.onclick = function(){ AC.editKid = null; AC.editAv = null; renderAccount(); };
+  var ef = el("ac-editform"); if (ef) ef.onsubmit = async function(e){
+    e.preventDefault(); var id = AC.editKid, k = AC.kids.filter(function(x){ return x.id === id; })[0], nick = el("ac-enick").value.trim(); if (!k || !nick) return;
+    var upd = { nickname:nick, age_group:el("ac-egroup").value, avatar:AC.editAv || k.avatar };
+    if (el("ac-elb")) upd.lb_public = el("ac-elb").checked;
+    var r = await AC.sb.from("children").update(upd).eq("id", id).select("id").single();
+    if (r.error) return acStatus("", "Couldn't save: " + r.error.message);
+    AC.editKid = null; AC.editAv = null; acStatus("✔ " + nick + "'s profile saved."); acLoadKids();
+  };
   document.querySelectorAll("[data-acdel]").forEach(function(b){ b.onclick = async function(){
     var id = b.getAttribute("data-acdel"), k = AC.kids.filter(function(x){ return x.id === id; })[0];
     if (!confirm("Remove " + k.nickname + "? Their stars and saved progress will be deleted for good.")) return;
@@ -3417,7 +4698,8 @@ function acToast(msg){ var t = el("toast"); if (!t) return; t.textContent = msg;
 
 /* ================= ROUTER ================= */
 function render(){
-  renderTabs(); uPage();
+  renderTabs(); routeSync(); uPage();
+  if (S.tab !== "esp32" && ES.running) esStop(false);
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
@@ -3430,19 +4712,39 @@ function render(){
   else if (S.tab==="binary") renderBinary();
   else if (S.tab==="launch") renderLaunch();
   else if (S.tab==="leds") renderLeds();
+  else if (S.tab==="esp32") renderEsp32();
+  else if (S.tab==="builds" && typeof IS_TEST !== "undefined" && IS_TEST) renderBuilds();
+  else if (S.tab==="board") renderBoard();
+  else if (S.tab==="machines") renderMachines();
 }
 load();
-if (location.hash === "#game") S.tab = "game";
-if (location.hash === "#games") S.tab = "games";
-if (location.hash === "#account") S.tab = "account";
-if (location.hash === "#learn") S.tab = "learn";
-if (location.hash === "#lab") S.tab = "lab";
-if (location.hash === "#sim"){ S.tab = "lab"; L.view = "sim"; }
-if (location.hash === "#guide"){ S.tab = "lab"; L.view = "guide"; }
-if (location.hash === "#leds") S.tab = "leds";
-if (location.hash === "#lander") S.tab = "lander";
-if (location.hash === "#binary") S.tab = "binary";
-if (location.hash === "#launch") S.tab = "launch";
+// Deep links: test.html#lander, #coder, #catch … open that page. Read on load AND whenever the # changes
+// (pasting a link into an open tab), and kept in the address bar as you move around so links/refresh work.
+var ROUTES = { home:"home", learn:"learn", games:"games", account:"account", coder:"coder", game:"game", catch:"game",
+  lab:"lab", circuit:"lab", sim:"lab", guide:"lab", leds:"leds", lander:"lander", binary:"binary", launch:"launch", esp32:"esp32" };
+ROUTES.leaderboard = "board"; ROUTES.board = "board"; ROUTES.machines = "machines";
+if (typeof IS_TEST !== "undefined" && IS_TEST) ROUTES.builds = "builds";
+function routeFromHash(){
+  var h = (location.hash || "").replace(/^#/, "").toLowerCase();
+  if (!h || !ROUTES[h]) return false;
+  S.tab = ROUTES[h];
+  if (h === "sim" || h === "guide") L.view = h; else if (h === "lab" || h === "circuit"){ L.view = "hub"; P.exp = null; }
+  return true;
+}
+function routeHash(){ // the # that matches the page on screen
+  if (S.tab === "home") return "";
+  if (S.tab === "board") return "leaderboard";
+  if (S.tab === "lab" && (L.view === "sim" || L.view === "guide")) return L.view;
+  return ROUTES[S.tab] === S.tab ? S.tab : "";
+}
+function routeSync(){
+  if (/^#join/.test(location.hash)) return; // the class-join link is handled by the account code
+  var want = routeHash(), cur = location.hash.replace(/^#/, "");
+  if (want === cur) return;
+  try { history.replaceState(null, "", location.pathname + location.search + (want ? "#" + want : "")); } catch(e){}
+}
+routeFromHash();
+window.addEventListener("hashchange", function(){ if (routeFromHash()){ render(); window.scrollTo(0, 0); } });
 el("acct-pill").onclick = function(e){ e.stopPropagation(); if (el("acct-menu").hidden) acMenuOpen(); else acMenuClose(); };
 acInit();
 el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };

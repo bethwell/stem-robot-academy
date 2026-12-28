@@ -1189,7 +1189,7 @@ async function runProgram(){
 }
 
 
-/* ================= CHAIN REACTION LAB (test page; physics: Matter.js 0.20.0, loaded only when the game opens) ================= */
+/* ================= CHAIN REACTION LAB (physics: Matter.js 0.20.0, loaded only when the game opens) ================= */
 // ===== CHAIN REACTION LAB core (physics: Matter.js 0.20.0) =====
 var CR_W = 800, CR_H = 480, CR_GROUND = 460;
 // Parts a child can place. size: ramp/pad length; all angles in radians (positive = clockwise on screen)
@@ -4194,9 +4194,10 @@ var BUILD_STATUSES = ["Idea", "Building", "Testing", "Ready to go live", "Live"]
 var BUILD_COLORS = { "Idea":"#94a3b8", "Building":"#3b82f6", "Testing":"#f59e0b", "Ready to go live":"#16a34a", "Live":"#0f766e" };
 // Source of truth: edit this list (or tap "Copy as code" below and paste it here) to share progress across devices.
 var BUILDS = [
-  { id:"esp32-lab", title:"📶 ESP32 Lab", where:"Play & Learn tab (this page)", link:"#esp32", status:"Testing", started:"2026-12-08",
+  { id:"esp32-lab", title:"📶 ESP32 Lab", where:"Play & Learn tab (this page)", link:"#esp32", status:"Live", started:"2026-12-08",
     notes:"Virtual ESP32 + breadboard with a mini Arduino interpreter.",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"Lesson 1: Flash two LEDs", d:true },
       { t:"Works on phones and tablets", d:true },
       { t:"Try it with a class of Sumo Makers", d:false },
@@ -4277,18 +4278,20 @@ var BUILDS = [
       { t:"Owner: open the live site once and check the visit shows in 📈 Usage", d:false },
       { t:"Ideas: count Circuit Lab / ESP32 lesson tries too; a weekly email summary", d:false },
     ] },
-  { id:"guest-polish", title:"✨ Guest experience fixes (tester notes)", where:"Deep links · Robot Catch · Chain Reaction Lab level 1 · Monthly Leaderboard card", status:"Testing", started:"2026-12-28",
+  { id:"guest-polish", title:"✨ Guest experience fixes (tester notes)", where:"Deep links · Robot Catch · Chain Reaction Lab level 1 · Monthly Leaderboard card", status:"Live", started:"2026-12-28",
     notes:"Four small fixes from a tester's guest run. Copy to the live page together with the games they touch (the leaderboard and Chain Reaction parts only exist on the test page for now).",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"Deep links (#lander, #coder, #catch, #machines …) open the game on load AND when the link is pasted into an open tab; the address bar follows you, so refresh stays on the same game", d:true },
       { t:"Robot Catch: 'Move the robot!' nudge on the first lost life if the player hasn't moved; tip on the Game over screen", d:true },
       { t:"Chain Reaction level 1: dotted outline shows where the ramp goes + 3 'First time?' steps, until level 1 is solved once", d:true },
       { t:"Leaderboard card says 'Sign in (or join your class) to get on the board' for guests", d:true },
       { t:"Owner check on phone", d:false },
     ] },
-  { id:"chain-reaction-lab", title:"⚙️ Chain Reaction Lab", where:"Games › Make & Code › ⚙️ Chain Reaction Lab (also test.html#machines)", status:"Testing", started:"2026-12-28",
+  { id:"chain-reaction-lab", title:"⚙️ Chain Reaction Lab", where:"Games › Make & Code › ⚙️ Chain Reaction Lab (also test.html#machines)", status:"Live", started:"2026-12-28",
     notes:"Physics puzzle + creativity game (inspired by The Incredible Machine). Place ramps, balls, dominoes, levers, bouncy pads and fans, press ▶ Start and watch the chain reaction ring the bell / press the button / fill the basket. 6 levels, each teaching a simple-machine idea (inclined plane, energy transfer, lever, elastic energy, force, combining stages) + 🎨 Sandbox to build anything. 💡 Hint shows a ghost of one solution. Physics engine: Matter.js, loaded only when the game opens.",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"Physics + 6 levels; every level checked by simulation (fails empty, hint solves it, still solves when nudged)", d:true },
       { t:"Editor: add from tray, drag, turn, longer/shorter, remove; grey fixed parts; works with touch", d:true },
       { t:"Win: explains the STEM idea, ⭐ stars, saves progress (synced), Monthly Leaderboard category", d:true },
@@ -4299,9 +4302,10 @@ var BUILDS = [
       { t:"Ideas: share a sandbox machine with the class; more levels (pulley, conveyor, magnet)", d:false },
       { t:"Copy to live", d:false }
     ] },
-  { id:"coder-conditions", title:"❓ Robot Coder: If / Else + Repeat until (Maze Runner, Sorting Factory)", where:"Games › Robot Coder › Challenges 5 and 6", status:"Testing", started:"2026-12-27",
+  { id:"coder-conditions", title:"❓ Robot Coder: If / Else + Repeat until (Maze Runner, Sorting Factory)", where:"Games › Robot Coder › Challenges 5 and 6", status:"Live", started:"2026-12-27",
     notes:"New blocks: ❓ If (pick a condition) / ↪️ Else / End if and 🔁 Repeat until. Challenge 5 Maze Runner: a long 6×6 maze with a 7-block limit, so kids must build a 'smart robot' (Repeat until ⭐ → If 🧱 wall ahead → Turn right, Else → Move); a 🔍 sensor bubble shows each check. Challenge 6 Sorting Factory: a new conveyor-belt world; parcels arrive in a new random order every run, so only If/Else sorting works (🟥 left, 🟦 right). The running block is highlighted.",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"New block runner (nested Repeat / Repeat until / If / Else); challenges 1–4 unchanged", d:true },
       { t:"Maze Runner: 7-block limit, sensor bubble, stuck-in-a-loop message", d:true },
       { t:"Sorting Factory: random parcels each run, wrong-bin and leftover messages", d:true },
@@ -4312,9 +4316,10 @@ var BUILDS = [
       { t:"Owner/kids play-test", d:false },
       { t:"When copied to live: add \"Maze Runner\" and \"Sorting Factory\" (and \"Robot Patrol\") to R_CODE in admin.html", d:false }
     ] },
-  { id:"monthly-leaderboard", title:"🏆 Monthly Leaderboard", where:"Games › 🏆 Monthly Leaderboard (also minimakers.me/learn/test.html#leaderboard) · dashboard class page", status:"Testing", started:"2026-12-26",
+  { id:"monthly-leaderboard", title:"🏆 Monthly Leaderboard", where:"Games › 🏆 Monthly Leaderboard (also minimakers.me/learn/test.html#leaderboard) · dashboard class page", status:"Live", started:"2026-12-26",
     notes:"Top 5 per game each calendar month (Kampala time): Star collector, Robot Catch, Robot Coder, Rover Lander, Binary Bots, Robot Launch, Circuit Lab, ESP32 Lab. Filters: month, age group, My class / Everyone. Public board shows only children a parent switched on (✏️ › 🏆) or classes an admin allowed. Nicknames + avatars only. LED Designer left out (no score).",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"Database: monthly scores, opt-in / hide / class switches, score caps + rate limit", d:true },
       { t:"Games report results (only for signed-in family or class children)", d:true },
       { t:"Leaderboard page: month, age and class/everyone filters; your own place", d:true },
@@ -4325,18 +4330,20 @@ var BUILDS = [
       { t:"Privacy Notice: mention the leaderboard before copying to live", d:false },
       { t:"Copy to live (games hooks + page + family accounts block)", d:false }
     ] },
-  { id:"change-avatars", title:"🎨 Change avatars", where:"Account › My family (✏️) · account menu › 🎨 · class welcome page · dashboard class page (🎨)", status:"Testing", started:"2026-12-26",
+  { id:"change-avatars", title:"🎨 Change avatars", where:"Account › My family (✏️) · account menu › 🎨 · class welcome page · dashboard class page (🎨)", status:"Live", started:"2026-12-26",
     notes:"Avatars can be changed after a child is added: parents edit a child (avatar, nickname, age group — progress kept), kids pick their own while playing (family and class logins), and teachers/admins change a class child's avatar in the dashboard. Every change shows in the Activity log.",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026) — family part; class logins stay on the test page", d:true },
       { t:"Parent ✏️ Edit on each child card (avatar, nickname, age group)", d:true },
       { t:"Kid picks own avatar: account menu + class welcome page (database checks the class login)", d:true },
       { t:"Teacher/admin 🎨 on the dashboard class page", d:true },
       { t:"Owner tries all three on a phone", d:false },
       { t:"Copy to live (with family accounts block)", d:false }
     ] },
-  { id:"robot-patrol", title:"⏳ Robot Coder: Wait block + Robot Patrol mission", where:"Games › Robot Coder › Challenge 4", status:"Testing", started:"2026-12-26",
+  { id:"robot-patrol", title:"⏳ Robot Coder: Wait block + Robot Patrol mission", where:"Games › Robot Coder › Challenge 4", status:"Live", started:"2026-12-26",
     notes:"New ⏳ Wait block. Challenge 4: drive up, turn right, cross the patrol robot's path, then turn left and climb to the star (11 blocks). A red patrol robot walks up and down the crossing one square per block; with no Wait you crash, 1–3 Waits are safe, 4 crash again. Teaches timing: every block takes one tick.",
     checks:[
+      { t:"Live on minimakers.me/learn (28 Dec 2026)", d:true },
       { t:"⏳ Wait block in the palette (works in every challenge)", d:true },
       { t:"Robot Patrol mission: patrol robot, crash detection, 💥 and hint", d:true },
       { t:"Harder route after owner test: turns before and after the crossing (26 Dec)", d:true },
@@ -4483,11 +4490,11 @@ var GAME_CARDS = [
     {id:"leds",age:5,e:"💡",t:"LED Designer",d:"Draw on a micro:bit and get the code!",c:"g-teal"}
   ]}
 ];
-if (IS_TEST) GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain Reaction Lab",d:"Build crazy machines with ramps, dominoes, levers and fans!",c:"g-sky"});
+GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain Reaction Lab",d:"Build crazy machines with ramps, dominoes, levers and fans!",c:"g-sky"});
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
     + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
-    + (IS_TEST ? '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p>'+(AC.child ? '' : '<p class="lb-card-note">🔑 Sign in (or join your class) to get on the board</p>')+'</div></button>' : '');
+    + '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p>'+(AC.child ? '' : '<p class="lb-card-note">🔑 Sign in'+(typeof acStartJoin === "function" ? ' (or join your class)' : '')+' to get on the board</p>')+'</div></button>';
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
@@ -4512,7 +4519,6 @@ var SB_KEY = "sb_publishable_cJiVTBHuNxlIXhj77eapaA_Daki-MSp";
 // Games call lbSubmit(game, score, item) when a round ends. Only signed-in family children and class children count.
 function lbSubmit(game, score, item){
   try {
-    if (typeof IS_TEST === "undefined" || !IS_TEST) return;
     if (typeof AC === "undefined" || !AC.sb || !AC.child || !(score > 0)) return;
     var a = { p_game:game, p_score:Math.round(score), p_item:item || null };
     if (AC.mode === "class") a.p_token = AC.token; else a.p_child = AC.child.id;
@@ -4590,7 +4596,7 @@ function renderBoard(){
     + '<div class="lb-bar"><button class="lb-nav" id="lb-prev" aria-label="Previous month">◀</button><b>' + lbMonthLabel(m) + '</b><button class="lb-nav" id="lb-next" aria-label="Next month"' + (isNow ? ' disabled' : '') + '>▶</button></div>';
   if (AC.mode === "class") h += '<div class="lb-chips">' + [["class","🏫 My class"],["public","🌍 Everyone"]].map(function(x){ return '<button class="lb-chip' + (LB.scope === x[0] ? ' on' : '') + '" data-lbs="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
   h += '<div class="lb-chips">' + [["all","All ages"]].concat(Object.keys(AGE_GROUPS).map(function(g){ return [g, AGE_GROUPS[g]]; })).map(function(x){ return '<button class="lb-chip' + (LB.age === x[0] ? ' on' : '') + '" data-lba="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>';
-  if (!AC.child) h += '<p class="lb-note">👋 To get on the board, <b>sign in</b> as a family (then a grown-up switches on 🏆 for you in My family) or <b>join your class</b>. Then just play!</p>';
+  if (!AC.child) h += '<p class="lb-note">👋 To get on the board, <b>sign in</b> as a family (then a grown-up switches on 🏆 for you in My family)'+(typeof acStartJoin === "function" ? ' or <b>join your class</b>' : '')+'. Then just play!</p>';
   else if (AC.mode !== "class" && !((AC.kids.filter(function(k){ return k.id === AC.child.id; })[0] || AC.child).lb_public)) h += '<p class="lb-note">' + who + ', your scores are being counted, but you\'re not shown on the Everyone board yet. A grown-up can switch it on: 👤 › My family › ✏️ › 🏆.</p>';
   if (LB.err) h += '<p class="lb-note" style="background:#fee2e2;border-color:#fca5a5">' + acEsc(LB.err) + '</p>';
   if (!LB.data){ h += '<p style="text-align:center;color:#888;margin:30px 0">' + (LB.loading || !LB.err ? 'Loading the leaderboard…' : '') + '</p></div>'; el("app").innerHTML = h; lbBind(); if (!LB.loading && !LB.err) lbLoad(); return; }
@@ -4753,7 +4759,7 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") acMenu
 
 async function acLoadKids(){
   if (!AC.user) return;
-  var r = await AC.sb.from("children").select(IS_TEST ? "id,nickname,age_group,avatar,created_at,lb_public" : "id,nickname,age_group,avatar,created_at").order("created_at");
+  var r = await AC.sb.from("children").select("id,nickname,age_group,avatar,created_at,lb_public").order("created_at");
   if (r.error){ AC.err = "Couldn't load your children: " + r.error.message; }
   else {
     AC.kids = r.data; AC.kidsLoaded = true;
@@ -5220,16 +5226,17 @@ function render(){
   else if (S.tab==="launch") renderLaunch();
   else if (S.tab==="leds") renderLeds();
   else if (S.tab==="esp32") renderEsp32();
-  else if (S.tab==="builds" && IS_TEST) renderBuilds();
-  else if (S.tab==="board" && IS_TEST) renderBoard();
-  else if (S.tab==="machines" && IS_TEST) renderMachines();
+  else if (S.tab==="builds" && typeof IS_TEST !== "undefined" && IS_TEST) renderBuilds();
+  else if (S.tab==="board") renderBoard();
+  else if (S.tab==="machines") renderMachines();
 }
 load();
 // Deep links: test.html#lander, #coder, #catch … open that page. Read on load AND whenever the # changes
 // (pasting a link into an open tab), and kept in the address bar as you move around so links/refresh work.
 var ROUTES = { home:"home", learn:"learn", games:"games", account:"account", coder:"coder", game:"game", catch:"game",
   lab:"lab", circuit:"lab", sim:"lab", guide:"lab", leds:"leds", lander:"lander", binary:"binary", launch:"launch", esp32:"esp32" };
-if (IS_TEST){ ROUTES.leaderboard = "board"; ROUTES.board = "board"; ROUTES.machines = "machines"; ROUTES.builds = "builds"; }
+ROUTES.leaderboard = "board"; ROUTES.board = "board"; ROUTES.machines = "machines";
+if (typeof IS_TEST !== "undefined" && IS_TEST) ROUTES.builds = "builds";
 function routeFromHash(){
   var h = (location.hash || "").replace(/^#/, "").toLowerCase();
   if (!h || !ROUTES[h]) return false;

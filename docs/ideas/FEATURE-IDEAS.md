@@ -41,8 +41,10 @@ The foundation these ideas build on:
 | Admin dashboard + admin-created teacher accounts | 🧪 Test page |
 | Activity log (who changed what, when) in the dashboard | 🧪 Test page |
 | Mobile money payments (Nylon Pay sandbox, Pay button) | 🧪 Test page |
-| ESP32 Lab (virtual ESP32, lesson 1) | 🧪 Test page |
+| ESP32 Lab (virtual ESP32, lessons) | ✅ Live (28 Dec 2026) |
 | Online Lessons layout (learner dashboard, lesson page, parent view) | 🧪 Test page |
+| All STEM games incl. ⚙️ Chain Reaction Lab, Robot Coder challenges 4–6, 🏆 Monthly Leaderboard, edit-child / avatars | ✅ Live (28 Dec 2026) |
+| 📈 Usage tracker (anonymous) + dashboard Usage page | ✅ Live (28 Dec 2026) |
 | Kit Shop with daily supplier prices and WhatsApp ordering | ✅ Live |
 
 # 3. Revenue from schools that already run robotics programmes
@@ -129,7 +131,7 @@ See 3.3. Also useful for family accounts (a weekly "what your child did" email).
 
 ## 4.4 School-wide leaderboards — 🧪 In the tracker
 
-- **Status (26 Dec 2026):** built on the test page as the **🏆 Monthly Leaderboard** (Maintainer Guide 9G): Top 5 per game per month, class board + opt-in public board, age filter. Still to do: school-wide boards (all classes of one school together) and termly challenges (4.1).
+- **Status:** ✅ live since 28 Dec 2026 (built on the test page 26 Dec) as the **🏆 Monthly Leaderboard** (Maintainer Guide 9G): Top 5 per game per month, class board + opt-in public board, age filter. Still to do: school-wide boards (all classes of one school together) and termly challenges (4.1).
 - **What:** class and school leaderboards by stars or challenge scores, nickname only, opt-in by the school.
 - **Needs:** aggregated scores (database view/function), leaderboard page, privacy setting per class.
 - **Effort:** S–M.
@@ -255,7 +257,7 @@ Pattern that works: **solve set puzzles first, then build your own and share it 
 
 | Game | Inspired by | What kids do | STEM idea | Ages | Effort | Status |
 |---|---|---|---|---|---|---|
-| ⚙️ **Chain Reaction Lab** | The Incredible Machine, Contraption Maker | Place ramps, balls, dominoes, levers, bouncy pads and fans so a chain reaction rings the bell / fills the basket; free-build Sandbox | Simple machines, energy transfer, forces | 7+ | M | 🧪 Built on the test page 28 Dec 2026 (6 levels + Sandbox) |
+| ⚙️ **Chain Reaction Lab** | The Incredible Machine, Contraption Maker | Place ramps, balls, dominoes, levers, bouncy pads and fans so a chain reaction rings the bell / fills the basket; free-build Sandbox | Simple machines, energy transfer, forces | 7+ | M | ✅ Live 28 Dec 2026 (6 levels + Sandbox; built and tested on the test page first) |
 | 🌉 **Bridge Builder** | Poly Bridge, Bridge Constructor | Build a bridge over a river with sticks and rope on a budget; a boda-boda / matatu drives over — it holds or collapses | Structures, triangles, load, budget | 8+ | M | 💡 Idea |
 | 💡 **Gate Garden** | Minecraft redstone, Turing Complete | Wire AND / OR / NOT gates so the lamp lights only for the right buttons | Logic gates, digital circuits (leads into Circuit Lab / ESP32) | 10+ | S–M | 💡 Idea |
 | 🔵 **Marble Run** | ThinkFun Gravity Maze | Place tiles so the marble rolls to the goal; then design your own run | Spatial reasoning, gravity, planning | 7+ | S–M | 💡 Idea |
@@ -293,6 +295,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-28 | All games moved to the live site for live user testing: ⚙️ Chain Reaction Lab, Robot Coder challenges 4–6 (Wait, If/Else, Repeat until), 🏆 Monthly Leaderboard, 📶 ESP32 Lab, and the edit-child box / avatar picker for families. Paid tracks, class codes and payments stay on the test page | ✅ Live |
 | 2026-12-28 | ⚙️ Chain Reaction Lab built on the test page: 6 physics levels (ramp, dominoes, lever, bouncy pad, fan, grand machine) + Sandbox; next ideas: share a machine with the class, pulley / conveyor / magnet parts | 🧪 In the tracker |
 | 2026-12-28 | Five puzzle + creativity games added (5.11): Chain Reaction Lab, Bridge Builder, Gate Garden, Marble Run, Rule Robots. Chain Reaction Lab chosen and put in the tracker | 🧪 In the tracker (Chain Reaction Lab) |
 | 2026-12-28 | Build-your-own robot + ⭐ Parts Shop added (5.10), from a discussion about making Play & Learn more engaging than entertainment games | 💡 Idea |

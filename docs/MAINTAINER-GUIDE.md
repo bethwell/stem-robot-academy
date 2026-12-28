@@ -297,7 +297,7 @@ To move a game between groups, cut its line from one group's `items` and paste i
 | Rover Lander (`lander`) | ROVER LANDER | `PLANETS` (gravity per planet), `LANDER` (thrust, fuel burn, safe landing speeds) | `miniMakersLander` |
 | Binary Bots (`binary`) | BINARY BOTS | `BMODES` (how many cards / difficulty) | `miniMakersBinary` |
 | Robot Launch (`launch`) | ROBOT LAUNCH | `LWORLDS` (worlds and gravity), `LV_MAX` (launcher speed), `LTYPES` (level shapes) | `miniMakersLaunch` |
-| ⚙️ Chain Reaction Lab (`machines`, *test page*) | CHAIN REACTION LAB | `CR_LEVELS` — each level: `id`, `name`, `idea` (STEM idea), `goal`, `learn` (shown on success), `tray` (which parts and how many the child gets), `fixed` (parts already in the level: `ball`, `heavy`, `ramp`, `block`, `domino`, `box`, `seesaw`, `pad`, `fan`, goals `bell` / `button` / `basket`; position `x`,`y` in an 800×480 world, angle `a` in radians, `len`/`w`/`h`), `hint` (one placement that works — shown as a dotted ghost by 💡). `CR_PARTS` = part names and descriptions. Physics in `crMakeWorld` / `crStep` (Matter.js **0.20.0**, loaded from jsdelivr only when the game opens — `CR_MATTER_URL`). Note: Matter resets bounciness on fixed bodies, so the bouncy pad sets `restitution` after creating the body. **If you change a level, re-check it:** it must fail with no parts placed and its `hint` must still solve it | `miniMakersMachines` (`done` levels, `sandbox` parts; synced) Dominoes always drop onto the surface below them (`crSnapDomino`); if you add a new flat part type, add its top surface to `crSurfaceY`. Level 1 is a tutorial: `crTutorial()` shows its `hint` outline and the "First time?" steps until it has been solved once. |
+| ⚙️ Chain Reaction Lab (`machines`) | CHAIN REACTION LAB | `CR_LEVELS` — each level: `id`, `name`, `idea` (STEM idea), `goal`, `learn` (shown on success), `tray` (which parts and how many the child gets), `fixed` (parts already in the level: `ball`, `heavy`, `ramp`, `block`, `domino`, `box`, `seesaw`, `pad`, `fan`, goals `bell` / `button` / `basket`; position `x`,`y` in an 800×480 world, angle `a` in radians, `len`/`w`/`h`), `hint` (one placement that works — shown as a dotted ghost by 💡). `CR_PARTS` = part names and descriptions. Physics in `crMakeWorld` / `crStep` (Matter.js **0.20.0**, loaded from jsdelivr only when the game opens — `CR_MATTER_URL`). Note: Matter resets bounciness on fixed bodies, so the bouncy pad sets `restitution` after creating the body. **If you change a level, re-check it:** it must fail with no parts placed and its `hint` must still solve it | `miniMakersMachines` (`done` levels, `sandbox` parts; synced) Dominoes always drop onto the surface below them (`crSnapDomino`); if you add a new flat part type, add its top surface to `crSurfaceY`. Level 1 is a tutorial: `crTutorial()` shows its `hint` outline and the "First time?" steps until it has been solved once. |
 
 When changing numbers in a game, change one thing at a time and play it on both a phone and a PC.
 
@@ -318,11 +318,11 @@ All browser storage keys used by the site:
 | `miniMakersLander` | Rover Lander |
 | `miniMakersBinary` | Binary Bots |
 | `miniMakersLaunch` | Robot Launch |
-| `miniMakersEsp32` | ESP32 Lab (test page only for now) |
+| `miniMakersEsp32` | ESP32 Lab |
 | `miniMakersBuilds` | Builds tracker edits (test page only) |
 | `miniMakersActiveChild` | Which child is playing on this device + sync bookkeeping (section 9A) |
-| `miniMakersMachines` | Chain Reaction Lab: levels solved and the Sandbox machine (test page; synced) |
-| `miniMakersCoderSlow` | Robot Coder 🐢 Slow speed switch (test page; not synced) |
+| `miniMakersMachines` | Chain Reaction Lab: levels solved and the Sandbox machine (synced) |
+| `miniMakersCoderSlow` | Robot Coder 🐢 Slow speed switch (not synced) |
 | `miniMakersClassKid` | A class child logged in on this device: login token, name, class, sync bookkeeping (test page, section 9C) |
 | `mmCart` | Shop cart |
 
@@ -349,6 +349,12 @@ The test-only features check `IS_TEST` (true when the address ends in `test.html
 4. Open the live file locally and check the feature plus two or three other pages still work. Open the browser console (F12) and check for red errors.
 5. Commit, then update the build's status to **Live** in the `BUILDS` list (section 8) and update this guide.
 
+## 7.2 What is still test-only (28 December 2026)
+
+Since 28 December 2026 **all games and labs are live**: Robot Coder (all 6 challenges), Robot Catch, Rover Lander, Binary Bots, Robot Launch, LED Designer, Circuit Lab, ⚙️ Chain Reaction Lab, 📶 ESP32 Lab and the 🏆 Monthly Leaderboard, plus the ✏️ edit-child box and 🎨 avatar picker for families. Their code blocks are identical in both pages.
+
+Still only on the test page: the 🧪 Builds tracker, 💳 paid tracks / premium lesson unlocking (9B, so the `LESSONS` list differs), 🏫 class codes and class logins (9C), 💳 Mobile Money payments (9E), and the Online Lessons layout page. In the page code, `IS_TEST` now only gates the Builds tab and the payment buttons; the other test-only features simply aren't in `learn/index.html`. Any `IS_TEST` check that might run on the live page must be written `typeof IS_TEST !== "undefined" && IS_TEST`, because the live page doesn't define it.
+
 # 8. Pending builds tracker (test page only)
 
 The **🧪 Builds** tab on the test page lists everything that is not live yet, with a status, a checklist of steps, a progress bar and notes.
@@ -367,7 +373,7 @@ Builds at the time of writing:
 | ⚡ Circuit Lab → Learn tab | Live |
 | 🗂️ Top tabs: Learn + Games | Live |
 
-# 9. ESP32 Lab (test page only for now)
+# 9. ESP32 Lab
 
 A virtual ESP32 on a breadboard for the Sumo-makers (10+). Kids edit real Arduino-style C++ code, press **▶ Run**, and watch LEDs blink and messages appear in a Serial Monitor. Code block: "ESP32 LAB" in `test.html`; CSS starts at `/* ESP32 Lab */`.
 
@@ -442,8 +448,8 @@ Code block "ACCOUNTS" in both `learn/index.html` and `learn/test.html` (keep the
 - **Account icon** in the header (`id="acct-pill"`): a round avatar (👤, or the active child's emoji) plus a name on wider screens. It opens a **drop-down menu** (`acMenuRender`): signed out → Sign in / Create account; signed in → the parent's name and email, who is playing, **⚙️ Account details**, **👨‍👩‍👧 My family** (switch child) and **🚪 Sign out**. The menu closes on a tap outside it or the Esc key, and opens towards whichever side of the screen has room.
 - **Account details** (`AC.view = "details"`): change the parent's name (saved to the login and the `profiles` table), see the email and "member since", change password (asked twice), link to the Privacy Notice, and an "Email us a deletion request" link that opens an email to minimakersug@gmail.com.
 - **Signed out:** Sign in / Create account / Forgot password. Sign-up asks for the parent's name, the password twice (they must match; a "Show passwords" tick-box reveals them) and a tick-box "I am a parent or guardian, aged 18 or over, and I agree to the Privacy Notice (including storage outside Uganda)" — this is the parent consent the law requires for children's data. Supabase emails a confirmation link.
-- **Signed in (My family):** list of children with **Play as …**, *(test page)* ✏️ **edit** (avatar, nickname, age group — progress kept), 🗑️ remove, and an **Add a child** form (nickname, age group, avatar). Sign out is in the account menu and on the Account details page.
-- *(Test page)* **Change avatar while playing:** account menu › 🎨 (and a button on the class welcome page) opens `acAvatarPicker`. A family child is saved with the parent's login; a class child through `class_set_avatar` (checks the class login token). Only the 12 avatars in `AVATARS` are accepted (database function `avatar_ok` — if you add an avatar, add it there too).
+- **Signed in (My family):** list of children with **Play as …**, ✏️ **edit** (avatar, nickname, age group, 🏆 public leaderboard switch — progress kept), 🗑️ remove, and an **Add a child** form (nickname, age group, avatar). Sign out is in the account menu and on the Account details page.
+- **Change avatar while playing** (family children on both pages; class children on the test page only): account menu › 🎨 (and a button on the class welcome page) opens `acAvatarPicker`. A family child is saved with the parent's login; a class child through `class_set_avatar` (checks the class login token). Only the 12 avatars in `AVATARS` are accepted (database function `avatar_ok` — if you add an avatar, add it there too).
 - **Syncing** (`acPush`): every 20 seconds, and when the page is hidden or closed, any changed `SYNC_KEYS` values are uploaded for the active child.
 - **Play as** (`acUseChild`): saves the current child, downloads the chosen child's progress into the browser, then reloads the page so every game picks it up. The **first** time a child with no cloud data is chosen on a device that already has guest progress, that guest progress is kept and saved to the child.
 - **Sign out** saves, then clears the synced keys so the next person on the device starts fresh as a guest.
@@ -677,9 +683,9 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 - Restoring something removed by mistake: open its **details**, copy the values from "Before / removed", and re-create it (e.g. re-enroll the child with the same end date in Families & paid tracks).
 - Migration: `activity_log`. To log another table, add a branch to `log_activity` and a trigger like the others.
 
-# 9G. Monthly Leaderboard (test page)
+# 9G. Monthly Leaderboard
 
-**Where:** Play & Learn › 🎮 Games › **🏆 Monthly Leaderboard** (direct link: `test.html#leaderboard`). Teachers and admins also see a small "🏆 Class leaderboard — this month" on each class page in the dashboard.
+**Where:** Play & Learn › 🎮 Games › **🏆 Monthly Leaderboard** (direct link: `minimakers.me/learn/#leaderboard`). Teachers and admins also see a small "🏆 Class leaderboard — this month" on each class page in the dashboard.
 
 ## 9G.1 What it shows
 
@@ -695,7 +701,7 @@ The **Top 5** in each category for one calendar month (Uganda time), **one categ
 | 🎯 Robot Launch | best run this month |
 | 🔌 Circuit Lab | different missions completed this month |
 | 📶 ESP32 Lab | lessons completed for the first time this month |
-| ⚙️ Chain Reaction Lab | different machine levels solved this month (test page) |
+| ⚙️ Chain Reaction Lab | different machine levels solved this month |
 
 LED Designer is not included (it's a drawing tool with no score). Ties: whoever reached the score first ranks higher.
 
@@ -711,7 +717,7 @@ LED Designer is not included (it's a drawing tool with no score). Ties: whoever 
 - Each game calls `lbSubmit(game, score, item)` when a round ends (Catch: game over; Lander: each safe landing, run score; Binary: game over; Launch: each hit, run score; Coder: challenge solved; Circuit Lab: mission done; ESP32: lesson done; stars: every `award`). It does nothing for guests.
 - Database: table `lb_events` (no direct access), columns `children.lb_public`, `children.lb_hidden`, `classes.lb_public`. Functions: `lb_submit` (checks the parent's login or the class login token; caps each score with `lb_cap`; at most 300 results per child per hour), `leaderboard` (builds the board), `admin_set_lb` (admins: hide child / class on public board). Parents can't change `lb_hidden` (trigger `guard_lb_hidden`). Migrations: `monthly_leaderboard`, `children_lb_select`, `revoke_guard_lb_hidden`.
 - Monthly score = for each child and game, the sum over items of the best score per item this month (arcade games have no item → best round; Coder/labs → one point per different challenge/mission; stars → each award is its own item → total).
-- **Adding a new game:** give it an id, add a cap in `lb_cap`, call `lbSubmit("id", score)` at the end of a round, and add it to `LB_CATS` (test page) and `LB_NAMES` (dashboard).
+- **Adding a new game:** give it an id, add a cap in `lb_cap`, call `lbSubmit("id", score)` at the end of a round, and add it to `LB_CATS` (both pages) and `LB_NAMES` (dashboard).
 - **Honest limit:** scores are sent by the child's device, so a determined child with developer tools could send a fake score (up to the cap). Use **⚠️ Check scores** (9G.4) to find and remove them. Stronger protections (replaying Robot Coder solutions, timed game tickets) are in the ideas doc (4.6).
 
 ## 9G.4 ⚠️ Check scores (dashboard, admins)
@@ -748,7 +754,7 @@ Each count is split by **who**: `guest` (not signed in), `family` (family child 
 
 ## 9H.2 How it works
 
-- **Live since 28 December 2026.** The same block is in `learn/index.html` (live) and `learn/test.html` (keep them identical). On the live page it counts opens, time and Robot Coder tries/wins; Chain Reaction Lab levels are counted on the test page until that game goes live. Use the dashboard's site filter to look at live visits only.
+- **Live since 28 December 2026.** The same block is in `learn/index.html` (live) and `learn/test.html` (keep them identical). It counts opens, time and level tries/wins for Robot Coder and Chain Reaction Lab on both pages. Use the dashboard's site filter to look at live visits only.
 - Page code: block **USAGE TRACKER** in `learn/test.html` and `learn/index.html` (`USAGE`, `uAdd`, `uPage`, `uTry`, `uWin`, `uFlush`). It collects counts in memory and sends one small batch a minute, and when the page is hidden or closed (`keepalive` fetch). Nothing is kept in `localStorage`.
 - Database: table `usage_daily` (key: day, site, kind, game, item; columns opens, seconds, tries, wins). Nobody can read it directly. Function `log_usage(site, kind, batch)` adds to today's row (Kampala date); it ignores unknown names and caps each call (opens 20, seconds 300, tries/wins 50, 30 entries), so one device can't add much. Function `admin_usage(from, to, site)` is admins-only and feeds the dashboard. Migration `usage_tracker`.
 - **Dashboard › 📈 Usage** (admins): choose the period and site. Shows totals, **🏅 Most popular games** (time played, opens, average per open, guests/family/class; 👀 *quick exits* = opened 5+ times but under a minute each), **🧩 Levels** (win rate; 😓 *very hard* under 25%, 🤔 *tricky* under 45% once 5+ tries; 📉 *big drop* when tries fall below 40% of the level before) and **📅 Day by day** bars.
@@ -833,6 +839,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-28 | *(test page)* Guest fixes from tester notes: (1) deep links rebuilt as one `ROUTES` table, read on load and on `hashchange`, with the address bar kept in step (`routeSync`), plus new `#coder`, `#catch`, `#circuit`; (2) Robot Catch shows a "👈 Move the robot! 👉" nudge on the first lost life if the player never moved (`gmNudge`) and a steering tip on Game over; (3) Chain Reaction level 1 shows the dotted ramp outline and 3 "First time?" steps until it is solved once (`crTutorial`); (4) the Monthly Leaderboard card on the Games page tells guests to sign in or join their class to get on the board. |
 | 2026-12-28 | *(test page + dashboard)* New anonymous **📈 Usage tracker** (section 9H): counts page/game opens, active time per game and Robot Coder / Chain Reaction level tries and wins as daily totals (table `usage_daily`, functions `log_usage`, `admin_usage`, migration `usage_tracker`); new dashboard page 📈 Usage with most popular games, quick exits, hard levels, drop-offs and day-by-day bars. Dashboard layout fix: wide tables now scroll inside their box on phones instead of widening the page (`main { min-width:0 }`). |
 | 2026-12-28 | **Live:** 📈 Usage tracker copied to `learn/index.html` (opens, time, Robot Coder level tries/wins). Privacy Notice updated (last updated 28 December 2026): anonymous usage totals added to the summary and sections 2, 3, 4 and 7, and section 2 no longer says nothing is sent for guests. Tracker uses the publishable key on the `apikey` header only. |
+| 2026-12-28 | **Live: all games.** Copied to `learn/index.html`: ⚙️ Chain Reaction Lab, Robot Coder challenges 4–6 (⏳ Wait, ❓ If/Else, 🔁 Repeat until, block tabs, 🐢 Slow switch), 🏆 Monthly Leaderboard (every game reports scores; card on the Games page), 📶 ESP32 Lab tab, guest fixes (deep links, Robot Catch nudge, Chain Reaction level 1 tutorial), ✏️ edit-child box with the public leaderboard switch and the 🎨 avatar picker for family children. Styles now the same in both pages. Lessons, paid tracks, class codes and payments are unchanged on live. Test page: game `IS_TEST` gates removed so the game code is identical in both pages (7.2). Dashboard: Robot Coder progress report now counts all 6 challenges (`R_CODE`). |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |
