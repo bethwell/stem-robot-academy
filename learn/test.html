@@ -117,6 +117,11 @@
   .falling { position: absolute; font-size: 1.8rem; transform: translateX(-50%); pointer-events: none; }
   #basket { position: absolute; font-size: 2.2rem; transform: translateX(-50%); pointer-events: none; }
   .game-overlay { position: absolute; inset: 0; background: rgba(7,27,51,.4); backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .lb-card-note { margin:4px 0 0; font-size:.78rem; font-weight:800; opacity:.85; }
+  .gm-nudge { position:absolute; left:50%; top:34%; transform:translateX(-50%); background:#ff8c00; color:#fff; font-weight:900; font-size:1.15rem; padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3); pointer-events:none; white-space:nowrap; animation:gmNudge .9s ease-in-out infinite alternate; z-index:3; }
+  @keyframes gmNudge { from { transform:translateX(-60%); } to { transform:translateX(-40%); } }
+  .game-overlay .tip { color:#fff; font-weight:800; font-size:.95rem; text-align:center; padding:0 16px; }
+  .cr-steps { margin:8px 0 0; padding:8px 12px; background:#fff7e6; border:2px dashed #ffb347; border-radius:12px; font-size:.92rem; }
   .game-overlay .t { color: #fff; font-weight: 900; font-size: 1.2rem; text-align: center; padding: 0 16px; }
   .game-overlay .start { background: #ff8c00; color: #fff; font-weight: 900; border-radius: 999px; padding: 12px 32px; font-size: 1rem; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 
@@ -1345,7 +1350,7 @@ function renderMachines(){
     + '<p class="page-sub">Build a machine that does the job! Place parts, press <b>▶ Start</b> and watch the chain reaction. If it doesn\'t work, move things and try again — that\'s what engineers do.</p><div class="ch-pills">';
   CR_LEVELS.forEach(function(l, i){ h += '<button class="pill'+(CRS.lv === i ? " active" : "")+'" data-crl="'+i+'">'+(done[l.id] ? "✅ " : "")+(i+1)+'. '+l.name+'</button>'; });
   h += '<button class="pill'+(sandbox ? " active" : "")+'" data-crl="sandbox">🎨 Sandbox</button></div>'
-    + '<div class="panel cr-panel"><div class="cr-goal"><b>'+(sandbox ? "🎨 Sandbox" : "Level "+(CRS.lv+1)+": "+lv.name)+'</b> — '+lv.goal+(sandbox ? '' : ' <span class="cr-idea">🧪 '+lv.idea+'</span>')+'</div>'
+    + '<div class="panel cr-panel"><div class="cr-goal"><b>'+(sandbox ? "🎨 Sandbox" : "Level "+(CRS.lv+1)+": "+lv.name)+'</b> — '+lv.goal+(sandbox ? '' : ' <span class="cr-idea">🧪 '+lv.idea+'</span>')+(crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>Ramp</b> under the machine. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')+'</div>'
     + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
     + (CRS.loading || !window.Matter ? '<div class="cr-loading">'+(CRS.failed ? '⚠️ Physics engine not loaded' : '⚙️ Loading the physics engine…')+'</div>' : '') + '</div>';
   // part tray
@@ -1447,6 +1452,8 @@ function crSnapDomino(p){
   p.y = Math.round(best - halfH);
 }
 function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
+// Level 1 is the tutorial: until it's solved once, show where the ramp goes and the 3 steps
+function crTutorial(){ return CRS.mode === "edit" && crLevel().id === "ramp" && !(crLoad().done || {}).ramp; }
 function crHintTick(){ crDrawNow(); if (Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit") setTimeout(crHintTick, 250); }
 function crPoint(cv, e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * CR_W / r.width, y:(e.clientY - r.top) * CR_H / r.height }; }
 function crSize(p){
@@ -1517,7 +1524,7 @@ function crDrawNow(){
   } else {
     lv.fixed.forEach(function(p){ crDrawPart(c, p, { fixed:true }); });
     crPlaced().forEach(function(p, i){ crDrawPart(c, p, { placed:true, sel:i === CRS.sel }); });
-    if (Date.now() < CRS.hintUntil && lv.hint){ c.save(); c.globalAlpha = 0.45; c.setLineDash([6,5]); lv.hint.forEach(function(p){ crDrawPart(c, p, { ghost:true }); }); c.restore(); }
+    if ((Date.now() < CRS.hintUntil || crTutorial()) && lv.hint){ c.save(); c.globalAlpha = 0.45; c.setLineDash([6,5]); lv.hint.forEach(function(p){ crDrawPart(c, p, { ghost:true }); }); c.restore(); }
   }
 }
 function crRect(c, w, h, fill, stroke){ c.fillStyle = fill; c.fillRect(-w/2, -h/2, w, h); if (stroke){ c.strokeStyle = stroke; c.lineWidth = 2; c.strokeRect(-w/2, -h/2, w, h); } }
@@ -2591,7 +2598,7 @@ function renderGame(){
     + '<div class="game-stats"><span id="gs-score">🏆 '+G.score+'</span><span id="gs-best">🥇 Best '+BEST.score+'</span><span id="gs-lives">'+"❤️".repeat(Math.max(0,G.lives))+'</span>'
     + '<span id="gs-mute" style="cursor:pointer;margin-left:auto">'+(G.muted?"🔇 Sound off":"🔊 Sound on")+'</span></div>'
     + '<div id="game-area"><canvas id="game-canvas" style="display:block;width:100%;height:100%"></canvas>'
-    + (G.playing?"":'<div class="game-overlay" id="game-ov"><div class="t">'+(G.lives<=0?("💥 Game over! Score: "+G.score):"🎮 Robot Catch")+'</div><button class="start" id="game-start">'+(G.lives<=0?"Play again!":"Start!")+'</button></div>')
+    + (G.playing?"":'<div class="game-overlay" id="game-ov"><div class="t">'+(G.lives<=0?("💥 Game over! Score: "+G.score):"🎮 Robot Catch")+'</div>'+(G.lives<=0 && !G.moved ? '<div class="tip">💡 Tip: slide your finger (or mouse) left and right to move 🤖 under the falling stars!</div>' : '')+'<button class="start" id="game-start">'+(G.lives<=0?"Play again!":"Start!")+'</button></div>')
     + '</div><p class="tiny-tip">Move your finger or mouse across the game area to steer 🤖 (or use ← → keys).</p></div>';
   el("app").innerHTML = html;
   var area = el("game-area");
@@ -2600,6 +2607,7 @@ function renderGame(){
   function move(clientX){
     var r = area.getBoundingClientRect();
     W.robot.tx = Math.max(0.06, Math.min(0.94, (clientX - r.left) / r.width));
+    gmMoved();
   }
   area.addEventListener("pointermove", function(e){ if (G.playing) move(e.clientX); });
   area.addEventListener("pointerdown", function(e){ if (G.playing) move(e.clientX); });
@@ -2620,6 +2628,7 @@ function sizeCanvas(){
 window.addEventListener("resize", sizeCanvas);
 window.addEventListener("keydown", function(e){
   if (S.tab !== "game" || !G.playing) return;
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && G.playing) gmMoved();
   if (e.key === "ArrowLeft")  { W.robot.tx = Math.max(0.06, W.robot.tx - 0.08); e.preventDefault(); }
   if (e.key === "ArrowRight") { W.robot.tx = Math.min(0.94, W.robot.tx + 0.08); e.preventDefault(); }
 });
@@ -2632,12 +2641,21 @@ function updateHud(){
 }
 
 function startGame(){
-  G.playing = true; G.score = 0; G.lives = 3; G._ten = false;
+  G.playing = true; G.score = 0; G.lives = 3; G._ten = false; G.moved = false; G.nudged = false; gmNudge(false);
   W.items = []; W.parts = []; W.texts = []; W.spawnIn = 0.4; W.speed = 0;
   var ov = el("game-ov"); if (ov) ov.remove();
   updateHud(); SFX.start();
 }
 
+// Youngest players sometimes don't know they steer the robot: on the first lost life, if they haven't moved, show a nudge
+function gmMoved(){ if (G.moved) return; G.moved = true; gmNudge(false); }
+function gmNudge(on){
+  var n = el("gm-nudge"); if (n) n.remove(); if (!on) return;
+  var area = el("game-area"); if (!area) return;
+  n = document.createElement("div"); n.id = "gm-nudge"; n.className = "gm-nudge"; n.textContent = "👈 Move the robot! 👉";
+  area.appendChild(n); clearTimeout(G._nudgeTm); G._nudgeTm = setTimeout(function(){ gmNudge(false); }, 4500);
+}
+function gmLifeLost(){ if (!G.moved && !G.nudged && G.lives > 0){ G.nudged = true; gmNudge(true); } }
 function endGame(){
   G.playing = false; SFX.over(); lbSubmit("catch", G.score);
   if (S.tab === "game") render();
@@ -2693,7 +2711,7 @@ function update(dt){
     if (it.y > groundY - 58 && it.y < groundY - 20 && Math.abs(px - rx) < 40){
       W.items.splice(i, 1);
       if (it.type === "brick"){
-        G.lives--; R.hurt = 0.5; W.shake = 10; SFX.brick();
+        G.lives--; R.hurt = 0.5; W.shake = 10; SFX.brick(); gmLifeLost();
         burst(px, it.y, "#b45309", 18, 220); floatText(px, it.y - 10, "OUCH!", "#dc2626");
       } else {
         G.score++; R.squash = 1;
@@ -2710,7 +2728,7 @@ function update(dt){
     if (it.y > groundY + 10){
       W.items.splice(i, 1);
       if (it.type !== "brick" && G.playing){
-        G.lives--; SFX.miss(); burst(px, groundY, "#94a3b8", 10, 120); floatText(px, groundY - 20, "missed!", "#64748b");
+        G.lives--; SFX.miss(); gmLifeLost(); burst(px, groundY, "#94a3b8", 10, 120); floatText(px, groundY - 20, "missed!", "#64748b");
         updateHud();
         if (G.lives <= 0){ endGame(); return; }
       }
@@ -4246,6 +4264,15 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
+  { id:"guest-polish", title:"✨ Guest experience fixes (tester notes)", where:"Deep links · Robot Catch · Chain Reaction Lab level 1 · Monthly Leaderboard card", status:"Testing", started:"2026-12-28",
+    notes:"Four small fixes from a tester's guest run. Copy to the live page together with the games they touch (the leaderboard and Chain Reaction parts only exist on the test page for now).",
+    checks:[
+      { t:"Deep links (#lander, #coder, #catch, #machines …) open the game on load AND when the link is pasted into an open tab; the address bar follows you, so refresh stays on the same game", d:true },
+      { t:"Robot Catch: 'Move the robot!' nudge on the first lost life if the player hasn't moved; tip on the Game over screen", d:true },
+      { t:"Chain Reaction level 1: dotted outline shows where the ramp goes + 3 'First time?' steps, until level 1 is solved once", d:true },
+      { t:"Leaderboard card says 'Sign in (or join your class) to get on the board' for guests", d:true },
+      { t:"Owner check on phone", d:false },
+    ] },
   { id:"chain-reaction-lab", title:"⚙️ Chain Reaction Lab", where:"Games › Make & Code › ⚙️ Chain Reaction Lab (also test.html#machines)", status:"Testing", started:"2026-12-28",
     notes:"Physics puzzle + creativity game (inspired by The Incredible Machine). Place ramps, balls, dominoes, levers, bouncy pads and fans, press ▶ Start and watch the chain reaction ring the bell / press the button / fill the basket. 6 levels, each teaching a simple-machine idea (inclined plane, energy transfer, lever, elastic energy, force, combining stages) + 🎨 Sandbox to build anything. 💡 Hint shows a ghost of one solution. Physics engine: Matter.js, loaded only when the game opens.",
     checks:[
@@ -4447,7 +4474,7 @@ if (IS_TEST) GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain R
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
     + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
-    + (IS_TEST ? '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p></div></button>' : '');
+    + (IS_TEST ? '<button class="card g-orange" data-go="board" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:6px"><div class="big" style="margin:0">🏆</div><div><h3 style="margin:0">Monthly Leaderboard</h3><p style="margin:2px 0 0">Who\'s top this month in every game? Can you make the Top 5?</p>'+(AC.child ? '' : '<p class="lb-card-note">🔑 Sign in (or join your class) to get on the board</p>')+'</div></button>' : '');
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
@@ -5129,7 +5156,7 @@ async function acClassLogoutThen(code){
 
 /* ================= ROUTER ================= */
 function render(){
-  renderTabs();
+  renderTabs(); routeSync();
   if (S.tab !== "esp32" && ES.running) esStop(false);
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
@@ -5149,21 +5176,32 @@ function render(){
   else if (S.tab==="machines" && IS_TEST) renderMachines();
 }
 load();
-if (location.hash === "#game") S.tab = "game";
-if (location.hash === "#games") S.tab = "games";
-if (location.hash === "#leaderboard" && IS_TEST) S.tab = "board";
-if (location.hash === "#machines" && IS_TEST) S.tab = "machines";
-if (location.hash === "#account") S.tab = "account";
-if (location.hash === "#learn") S.tab = "learn";
-if (location.hash === "#lab") S.tab = "lab";
-if (location.hash === "#sim"){ S.tab = "lab"; L.view = "sim"; }
-if (location.hash === "#guide"){ S.tab = "lab"; L.view = "guide"; }
-if (location.hash === "#leds") S.tab = "leds";
-if (location.hash === "#lander") S.tab = "lander";
-if (location.hash === "#binary") S.tab = "binary";
-if (location.hash === "#launch") S.tab = "launch";
-if (location.hash === "#esp32") S.tab = "esp32";
-if (location.hash === "#builds" && IS_TEST) S.tab = "builds";
+// Deep links: test.html#lander, #coder, #catch … open that page. Read on load AND whenever the # changes
+// (pasting a link into an open tab), and kept in the address bar as you move around so links/refresh work.
+var ROUTES = { home:"home", learn:"learn", games:"games", account:"account", coder:"coder", game:"game", catch:"game",
+  lab:"lab", circuit:"lab", sim:"lab", guide:"lab", leds:"leds", lander:"lander", binary:"binary", launch:"launch", esp32:"esp32" };
+if (IS_TEST){ ROUTES.leaderboard = "board"; ROUTES.board = "board"; ROUTES.machines = "machines"; ROUTES.builds = "builds"; }
+function routeFromHash(){
+  var h = (location.hash || "").replace(/^#/, "").toLowerCase();
+  if (!h || !ROUTES[h]) return false;
+  S.tab = ROUTES[h];
+  if (h === "sim" || h === "guide") L.view = h; else if (h === "lab" || h === "circuit"){ L.view = "hub"; P.exp = null; }
+  return true;
+}
+function routeHash(){ // the # that matches the page on screen
+  if (S.tab === "home") return "";
+  if (S.tab === "board") return "leaderboard";
+  if (S.tab === "lab" && (L.view === "sim" || L.view === "guide")) return L.view;
+  return ROUTES[S.tab] === S.tab ? S.tab : "";
+}
+function routeSync(){
+  if (/^#join/.test(location.hash)) return; // the class-join link is handled by the account code
+  var want = routeHash(), cur = location.hash.replace(/^#/, "");
+  if (want === cur) return;
+  try { history.replaceState(null, "", location.pathname + location.search + (want ? "#" + want : "")); } catch(e){}
+}
+routeFromHash();
+window.addEventListener("hashchange", function(){ if (routeFromHash()){ render(); window.scrollTo(0, 0); } });
 el("acct-pill").onclick = function(e){ e.stopPropagation(); if (el("acct-menu").hidden) acMenuOpen(); else acMenuClose(); };
 acInit();
 el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };
