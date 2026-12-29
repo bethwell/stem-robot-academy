@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 28 December 2026"
+date: "Last updated: 29 December 2026
 ---
 
 # 1. Read this first
@@ -354,6 +354,23 @@ The test-only features check `IS_TEST` (true when the address ends in `test.html
 Since 28 December 2026 **all games and labs are live**: Robot Coder (all 6 challenges), Robot Catch, Rover Lander, Binary Bots, Robot Launch, LED Designer, Circuit Lab, ⚙️ Chain Reaction Lab, 📶 ESP32 Lab and the 🏆 Monthly Leaderboard, plus the ✏️ edit-child box and 🎨 avatar picker for families. Their code blocks are identical in both pages.
 
 Still only on the test page: the 🧪 Builds tracker, 💳 paid tracks / premium lesson unlocking (9B, so the `LESSONS` list differs), 🏫 class codes and class logins (9C), 💳 Mobile Money payments (9E), and the Online Lessons layout page. In the page code, `IS_TEST` now only gates the Builds tab and the payment buttons; the other test-only features simply aren't in `learn/index.html`. Any `IS_TEST` check that might run on the live page must be written `typeof IS_TEST !== "undefined" && IS_TEST`, because the live page doesn't define it.
+
+## 7.3 Compact game controls (GAME UI KIT) — test page, 29 December 2026
+
+To keep game pages tidy (especially on phones), every game uses the same small set of controls from the **GAME UI KIT** block just before the Robot Coder code in `learn/test.html`:
+
+| Helper | What it does | Example |
+|---|---|---|
+| `gxLevelSelect(id, items, current, label, locked, icon)` | One dropdown instead of a row of level buttons. `items` = `{ v, label, done, disabled }`; ✅ is added for `done`; `locked` disables it while a round is being played. | Chain Reaction levels, Robot Coder challenges, Circuit missions, Lander planets, Binary modes, Launch levels (🔒 = `disabled`), ESP32 lessons |
+| `gxOpenMenu(where, items, title)` | A pop-up list next to a button (`where` = the element) or a finger/mouse point (`{x,y}`). `items` = `{ icon, label, sub, right, act, disabled, danger }` or `{ note }` for a line of text. Always stays fully on screen; closes on an outside tap, Esc, scrolling or resizing. | 🧰 Parts / toolbox, ⋯ More, long-press menus |
+| `gxPress(element, fn)` | Long-press (touch, ~0.5 s without moving) **or** right-click (mouse) calls `fn(x, y)`; the click that follows a long-press is ignored. | Parts on the Chain Reaction canvas, circuit parts and wires, Robot Coder blocks, LED frames |
+| `gxMoreMenu(button, howToText, extraItems, onSound)` | The usual ⋯ menu: extra items, then Sound on/off, then a "how to play" line. | Lander, Binary Bots, Robot Launch |
+
+CSS classes: `gx-bar`, `gx-lvl`, `gx-btn` (`.tb` = dark toolbox button, `.gx-badge` = count), `gx-menu`, `gx-info` (a `<details>` box for explanations / hints), `gx-goal`, `gx-hint`.
+
+**Rules for new games:** put levels in `gxLevelSelect`, parts or blocks in a 🧰 toolbox (`gxOpenMenu` from a button, or a compact grid like Robot Coder's), actions on a selected thing in a `gxPress` menu, rarely used buttons (sound, clear, reset, speed, hints) in ⋯, and long explanations in a `gx-info` box. Every action in a long-press menu should also be reachable another way or be explained in a `gx-hint` line under the game, because long-press isn't obvious to everyone.
+
+What changed per game: Chain Reaction Lab (`crToolbox`, `crPartMenu`, `crPartTool`, `crAddPart`); Robot Coder (`coderBlockMenu`; challenge ✅ from `REC.code`); Circuit Simulator (`#lab-parts`, `#lab-more`, long-press on `L.cv`; the old `lab-pal`, `lab-rot`, `lab-del` are gone); Rover Lander (`#ld-pl`, `#ld-more`); Binary Bots (`#bb-md`, hints toggle in ⋯); Robot Launch (`#ln-lv`, rebuilt in `lStartLevel` so new levels unlock); LED Designer (`#ld-edit`, `#ld-pics`, long-press on frame thumbnails; Copy/Delete frame moved there); ESP32 Lab (`#es-lv`, Reset code in `#es-more`). Robot Catch is unchanged.
 
 # 8. Pending builds tracker (test page only)
 
@@ -842,6 +859,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-28 | **Live: all games.** Copied to `learn/index.html`: ⚙️ Chain Reaction Lab, Robot Coder challenges 4–6 (⏳ Wait, ❓ If/Else, 🔁 Repeat until, block tabs, 🐢 Slow switch), 🏆 Monthly Leaderboard (every game reports scores; card on the Games page), 📶 ESP32 Lab tab, guest fixes (deep links, Robot Catch nudge, Chain Reaction level 1 tutorial), ✏️ edit-child box with the public leaderboard switch and the 🎨 avatar picker for family children. Styles now the same in both pages. Lessons, paid tracks, class codes and payments are unchanged on live. Test page: game `IS_TEST` gates removed so the game code is identical in both pages (7.2). Dashboard: Robot Coder progress report now counts all 6 challenges (`R_CODE`). |
 | 2026-12-28 | **Live + test:** Chain Reaction Lab realism fixes after owner testing. Lever Launch no longer gives stars straight away: the heavy ball used to appear on a spot that already solved it (and the old hint only worked because the heavy ball hit the bell itself). New parts now never appear on a winning spot; player-added balls can't ring the bell / fill the basket directly; the seesaw rebuilt (one plank, stops at the floor instead of swinging through it, rests on a support post) and Lever Launch redesigned (bell at 280,250, new hint). Everything plays 1.8× faster for realistic falls; balls roll visibly; balls in mid-air hang from a holder that opens on Start; bouncy pad bounce made realistic (90%) and Bounce Over hint moved. All 6 levels re-checked by simulation (empty fails, hint wins, nudged hints mostly win). |
 | 2026-12-28 | **Live + test:** Chain Reaction Lab: dominoes can no longer be tilted (owner found a tilted domino in Grand Machine fell before the ball reached it — real physics, since a domino falls past ~8° and Turn tilts 15°). The Turn buttons are hidden for dominoes with a short note, and any tilted domino (e.g. in an older saved Sandbox) is stood upright when placed or when ▶ Start is pressed. |
+| 2026-12-29 | *(test page)* Tidier game pages (section 7.3): new GAME UI KIT (level dropdown, pop-up menus, long-press / right-click). Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer and ESP32 Lab now use level dropdowns, 🧰 toolboxes, long-press menus and a ⋯ menu instead of rows of buttons; explanations fold away. Chain Reaction page on a phone went from ~1390 px to ~910 px tall. Heavy ball description corrected to "5× heavier". |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

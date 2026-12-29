@@ -504,10 +504,12 @@
 
   /* Robot Coder block drawers (tabs) */
   .pal-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 0; }
+  .gx-sub { display:block; font-size:.74rem; font-weight:600; color:#64748b; margin-top:2px; }
   .pal-tab { border:none; border-radius:12px 12px 0 0; padding:8px 14px; font-weight:800; font-size:.85rem; font-family:inherit; cursor:pointer; background:#eef2f6; color:#475569; }
   .pal-tab.on { background:var(--c); color:#fff; }
   @media (max-width:420px){ .pal-tabs { gap:4px; } .pal-tab { padding:7px 9px; font-size:.76rem; } }
-  .pal-drawer { border-top:4px solid var(--c); background:#f8fafc; border-radius:0 12px 12px 12px; padding:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-bottom:14px; }
+  .pal-drawer { border-top:4px solid var(--c); background:#f8fafc; border-radius:0 12px 12px 12px; padding:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; margin-bottom:14px; }
+  .pal-drawer .pal-blk { padding:8px 10px; min-height:44px; }
   .pal-blk { display:flex; align-items:center; gap:10px; text-align:left; border:none; border-radius:12px; padding:9px 12px; color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
   .pal-blk:active { transform:scale(.97); }
   .pal-blk b { display:block; font-size:.92rem; } .pal-blk small { display:block; font-size:.72rem; font-weight:600; opacity:.92; line-height:1.25; margin-top:2px; }
@@ -540,6 +542,33 @@
 
   /* Chain Reaction Lab */
   .cr-panel { padding:14px; }
+  /* compact game controls (GAME UI KIT) */
+  .gx-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
+  .gx-lvl { position:relative; display:inline-flex; align-items:center; flex:1 1 220px; max-width:100%; background:#fff3e0; border:2px solid #ffb347; border-radius:14px; padding:0 30px 0 10px; min-height:44px; }
+  .gx-lvl select { appearance:none; -webkit-appearance:none; border:0; background:transparent; font:inherit; font-weight:800; color:#0b2545; padding:10px 4px; width:100%; cursor:pointer; outline:none; }
+  .gx-lvl:focus-within { box-shadow:0 0 0 3px rgba(255,140,0,.35); }
+  .gx-lvl-ic { font-size:1.05rem; }
+  .gx-lvl-arr { position:absolute; right:10px; pointer-events:none; color:#b45309; font-weight:900; }
+  .gx-btn { min-height:44px; padding:8px 14px; border-radius:14px; border:2px solid #e2e8f0; background:#fff; font:inherit; font-weight:800; color:#0b2545; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .gx-btn:disabled { opacity:.5; cursor:default; }
+  .gx-btn.tb { background:#0b2545; color:#fff; border-color:#0b2545; }
+  .gx-btn .gx-badge { background:#ff8c00; color:#fff; border-radius:999px; padding:0 7px; font-size:.78rem; }
+  .gx-info { margin:0 0 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:6px 12px; font-size:.92rem; }
+  .gx-info summary { cursor:pointer; font-weight:800; color:#123a6b; padding:4px 0; }
+  .gx-info[open] summary { margin-bottom:4px; }
+  .gx-goal { margin:0 0 10px; font-size:.98rem; }
+  .gx-hint { font-size:.8rem; color:#64748b; margin:6px 0 0; }
+  .gx-menu { position:fixed; z-index:9999; min-width:210px; max-width:min(320px, calc(100vw - 16px)); max-height:min(70vh, 460px); overflow:auto; background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(11,37,69,.28); border:1px solid #e2e8f0; padding:6px; animation:gxIn .12s ease-out; }
+  @keyframes gxIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  .gx-menu-t { font-weight:900; color:#0b2545; padding:6px 10px 4px; font-size:.9rem; }
+  .gx-menu-note { font-size:.8rem; color:#64748b; padding:4px 10px 6px; }
+  .gx-menu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:none; font:inherit; padding:10px; border-radius:10px; cursor:pointer; color:#0b2545; min-height:44px; }
+  .gx-menu button:hover, .gx-menu button:focus { background:#fff3e0; outline:none; }
+  .gx-menu button:disabled { opacity:.45; cursor:default; background:none; }
+  .gx-menu button.danger { color:#b91c1c; }
+  .gx-mi { font-size:1.2rem; width:26px; text-align:center; }
+  .gx-ml { flex:1; display:flex; flex-direction:column; } .gx-ml small { color:#64748b; font-weight:600; font-size:.76rem; }
+  .gx-mr { font-weight:900; color:#b45309; font-size:.85rem; }
   .cr-goal { background:#f0f9ff; border:2px solid #bae6fd; border-radius:12px; padding:8px 12px; font-size:.9rem; color:#0c4a6e; margin-bottom:10px; }
   .cr-idea { display:inline-block; background:#fef3c7; color:#92400e; border-radius:999px; padding:1px 8px; font-size:.75rem; font-weight:800; margin-left:4px; }
   .cr-stage { position:relative; border-radius:14px; overflow:hidden; border:3px solid #0ea5e9; background:#e0f2fe; }
@@ -555,7 +584,11 @@
   .cr-tools { margin-top:10px; background:#fff7ed; border:2px solid #fed7aa; border-radius:12px; padding:8px 10px; font-size:.85rem; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .cr-tools button { border:none; background:#ff8c00; color:#fff; border-radius:10px; padding:6px 10px; font-weight:800; cursor:pointer; font-family:inherit; }
   .cr-tip { margin:8px 0 0; } .cr-rotate-tip { display:none; } @media (max-width:560px) and (orientation:portrait){ .cr-rotate-tip { display:inline; } }
-  .cr-ctrl { display:flex; gap:8px; margin-top:10px; }
+  .cr-ctrl { display:flex; gap:8px; margin-top:10px; align-items:stretch; }
+  .cr-ctrl .btn-run { flex:1; white-space:nowrap; min-width:0; }
+  .cr-ctrl .gx-btn, .cr-ctrl .btn-clear { white-space:nowrap; flex:0 0 auto; }
+  .cr-ctrl .btn-clear { min-width:48px; }
+  .cr-ctrl .btn-run { flex:1; }
   .cr-ctrl .btn-run { flex:1; }
 
   /* Leaderboard — podium style in MiniMakers colours */
@@ -861,6 +894,59 @@ function renderLearn(){
   };
 }
 
+/* ================= GAME UI KIT (compact controls shared by every game) =================
+   gxLevelSelect: one dropdown instead of a row of level buttons.
+   gxOpenMenu:    a small pop-up list (toolbox, ⋯ more menu, long-press menu) next to a button or a finger.
+   gxPress:       long-press (touch) or right-click (mouse) on an element calls a function. */
+function gxLevelSelect(id, items, cur, label, locked, icon){
+  return '<label class="gx-lvl" title="'+(label || "Choose a level")+'"><span class="gx-lvl-ic">'+(icon || '🎯')+'</span><select id="'+id+'" aria-label="'+(label || "Choose a level")+'"'+(locked ? ' disabled' : '')+'>'
+    + items.map(function(it){ return '<option value="'+it.v+'"'+(String(it.v) === String(cur) ? ' selected' : '')+(it.disabled ? ' disabled' : '')+'>'+(it.done ? '✅ ' : '')+it.label+'</option>'; }).join("")
+    + '</select><span class="gx-lvl-arr">▾</span></label>';
+}
+var GX = { menu:null, at:0 };
+// the ⋯ menu most games share: sound on/off + a "how to play" message (+ any extra items)
+function gxMoreMenu(btn, howTo, extra, onSound){
+  gxOpenMenu(btn, (extra || []).concat([
+    { icon:G.muted ? "🔊" : "🔇", label:G.muted ? "Sound on" : "Sound off", act:function(){ G.muted = !G.muted; if (onSound) onSound(); } },
+    { note:"❓ "+howTo }
+  ]));
+}
+function gxCloseMenu(){ if (GX.menu){ GX.menu.remove(); GX.menu = null; } }
+// items: [{ label, sub, icon, act:function, disabled, danger, note }]; where: an element (menu opens below it) or {x,y} screen point
+function gxOpenMenu(where, items, title){
+  gxCloseMenu(); GX.at = Date.now();
+  var m = document.createElement("div"); m.className = "gx-menu"; m.setAttribute("role", "menu");
+  m.innerHTML = (title ? '<div class="gx-menu-t">'+title+'</div>' : '') + items.map(function(it, i){
+    if (it.note) return '<div class="gx-menu-note">'+it.note+'</div>';
+    return '<button role="menuitem" data-gxi="'+i+'"'+(it.disabled ? ' disabled' : '')+' class="'+(it.danger ? 'danger' : '')+'">'+(it.icon ? '<span class="gx-mi">'+it.icon+'</span>' : '')
+      + '<span class="gx-ml"><b>'+it.label+'</b>'+(it.sub ? '<small>'+it.sub+'</small>' : '')+'</span>'+(it.right ? '<span class="gx-mr">'+it.right+'</span>' : '')+'</button>';
+  }).join("");
+  document.body.appendChild(m); GX.menu = m;
+  var r = where && where.getBoundingClientRect ? where.getBoundingClientRect() : { left:where.x, right:where.x, top:where.y, bottom:where.y };
+  var mw = m.offsetWidth, mh = m.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  var x = Math.max(8, Math.min(vw - mw - 8, r.left)), y = r.bottom + 6;
+  if (y + mh > vh - 8) y = r.top - mh - 6;
+  y = Math.max(8, Math.min(vh - mh - 8, y)); // always fully on screen
+  m.style.left = x + "px"; m.style.top = y + "px";
+  m.querySelectorAll("[data-gxi]").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); var it = items[+b.getAttribute("data-gxi")]; gxCloseMenu(); if (it && it.act) it.act(); }; });
+  var first = m.querySelector("button:not([disabled])"); if (first) try { first.focus({ preventScroll:true }); } catch(e){}
+}
+(function(){
+  document.addEventListener("pointerdown", function(e){ if (GX.menu && !GX.menu.contains(e.target) && Date.now() - GX.at > 300) gxCloseMenu(); }, true);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") gxCloseMenu(); });
+  window.addEventListener("resize", gxCloseMenu); window.addEventListener("scroll", function(){ if (Date.now() - GX.at > 400) gxCloseMenu(); }, true);
+})();
+// long-press / right-click: fn(clientX, clientY). Returns nothing; sets el._gxLong while a long-press fired (so a click can be ignored)
+function gxPress(node, fn){
+  var t = null, sx = 0, sy = 0;
+  node.addEventListener("contextmenu", function(e){ e.preventDefault(); clearTimeout(t); node._gxLong = Date.now(); fn(e.clientX, e.clientY); });
+  node.addEventListener("pointerdown", function(e){ if (e.pointerType === "mouse") return; sx = e.clientX; sy = e.clientY; clearTimeout(t);
+    t = setTimeout(function(){ node._gxLong = Date.now(); fn(sx, sy); }, 520); });
+  node.addEventListener("pointermove", function(e){ if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10){ clearTimeout(t); t = null; } });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ node.addEventListener(ev, function(){ clearTimeout(t); t = null; }); });
+  node.addEventListener("click", function(e){ if (node._gxLong && Date.now() - node._gxLong < 700){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+
 /* ================= CODER ================= */
 var BLOCKS = {
   fwd:{label:"Move ⬆️", bg:"#0d9488", pal:'<button class="blk-btn b-fwd" data-add="fwd">⬆️ Move</button>'},
@@ -927,20 +1013,22 @@ function renderCoder(){
   if (S.robot === null) coderReset(ch);
   if (chIsFactory(ch) && !S.fac) S.fac = facNew(ch);
   var pal = ch.palette || CODER_PALETTE, limit = ch.maxBlocks, over = limit && S.program.length > limit;
+  var cdone = REC.code || {}; // challenges solved (best block count per challenge name)
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
-    + '<p class="page-sub">Challenge '+(S.challenge+1)+': <b>'+ch.name+'</b> — '+ch.hint+'</p><div class="ch-pills">';
-  CHALLENGES.forEach(function(c,i){ html += '<button class="pill'+(i===S.challenge?" active":"")+'" data-c="'+i+'">'+(i+1)+'. '+c.name+'</button>'; });
+    + '<div class="gx-bar">'+gxLevelSelect("c-lvl", CHALLENGES.map(function(c, i){ return { v:i, label:(i+1)+'. '+c.name, done:!!cdone[c.name] }; }), S.challenge, "Choose a challenge")+'</div>'
+    + '<p class="gx-goal"><b>🎯 Goal:</b> '+ch.hint+'</p>';
   var cats = BLOCK_CATS.filter(function(c){ return pal.some(function(t){ return BLOCK_INFO[t].cat === c.id; }); });
   if (!cats.some(function(c){ return c.id === S.palTab; })) S.palTab = cats[0].id;
   var tab = cats.filter(function(c){ return c.id === S.palTab; })[0];
-  html += '</div><div class="coder-grid-2"><div class="panel"><h3>🧩 Tap a block to add it to your program:</h3>'
+  html += '<div class="coder-grid-2"><div class="panel"><h3>🧰 Toolbox <span class="gx-sub">tap a block to add it · long-press to see what it does</span></h3>'
     + '<div class="pal-tabs">' + cats.map(function(c){ return '<button class="pal-tab'+(c.id===S.palTab?" on":"")+'" style="--c:'+c.bg+'" data-paltab="'+c.id+'">'+c.t+'</button>'; }).join("") + '</div>'
     + '<div class="pal-drawer" style="--c:'+tab.bg+'">' + pal.filter(function(t){ return BLOCK_INFO[t].cat === S.palTab; }).map(function(t){
         var i = blockInfo(t, ch);
-        return '<button class="pal-blk" style="background:'+BLOCKS[t].bg+(BLOCKS[t].end?';color:#5b3a00':'')+'" data-add="'+t+'"><span class="pal-e">'+i.e+'</span><span><b>'+i.name+'</b><small>'+i.does+'</small></span><span class="pal-plus">＋</span></button>';
+        return '<button class="pal-blk" style="background:'+BLOCKS[t].bg+(BLOCKS[t].end?';color:#5b3a00':'')+'" data-add="'+t+'" title="'+i.does.replace(/"/g, "&quot;")+'"><span class="pal-e">'+i.e+'</span><span><b>'+i.name+'</b></span><span class="pal-plus">＋</span></button>';
       }).join("") + '</div>'
     + '<h3>📝 Your program:' + (limit ? ' <span class="blk-limit'+(over?" over":"")+'">'+S.program.length+' / '+limit+' blocks</span>' : '') + '</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
+  else html += '<p class="gx-hint" style="margin:0 0 6px">Long-press (or right-click) a block to move, copy or delete it.</p>';
   var depth = 0;
   S.program.forEach(function(b,i){
     var t = BLOCKS[b.type];
@@ -955,8 +1043,8 @@ function renderCoder(){
   html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.</p>' : '')
     + '<div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0||over?"disabled":"")+'>'
     + (S.running?"▶ Running…":"▶ Run Program!")+'</button>'
-    + '<button class="btn-clear" id="clear-btn">🗑️</button></div>'
-    + '<button class="speed-btn" id="speed-btn" title="Change how fast the robot runs">'+(S.coderSlow ? '🐢 Slow — tap for 🐇 Fast' : '🐇 Normal speed — tap for 🐢 Slow')+'</button></div>';
+    + '<button class="btn-clear" id="c-more" title="More" aria-label="More options">⋯</button></div>'
+    + (S.coderSlow ? '<p class="gx-hint">🐢 Slow speed is on (change it in ⋯)</p>' : '') + '</div>';
   if (chIsFactory(ch)) html += '<div class="panel grid-wrap"><h3>🏭 Sorting Factory</h3><div id="factory"></div>';
   else html += '<div class="panel grid-wrap"><h3>🌍 Robot World</h3><div class="robot-grid" id="robot-grid" style="grid-template-columns:repeat('+ch.grid+', '+cellPx(ch)+'px)"></div>';
   html += '<div class="sense" id="sense"'+(S.sense?'':' style="display:none"')+'>'+(S.sense ? S.sense.text : '')+'</div>';
@@ -965,7 +1053,10 @@ function renderCoder(){
   else html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+(ch.conds ? ' 🔍 The sensor checks the square in front of the robot.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
   app.querySelectorAll("[data-paltab]").forEach(function(b){ b.onclick = function(){ S.palTab = b.getAttribute("data-paltab"); render(); }; });
-  app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if (S.running) return; S.challenge = +b.getAttribute("data-c"); S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); }; });
+  el("c-lvl").onchange = function(){ if (S.running){ this.value = S.challenge; return; } S.challenge = +this.value; S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); };
+  app.querySelectorAll("[data-add]").forEach(function(b){ gxPress(b, function(x, y){ var t = b.getAttribute("data-add"), i = blockInfo(t, ch);
+    gxOpenMenu(b, [{ note:i.does }, { icon:"＋", label:"Add to my program", act:function(){ b.click(); } }], i.e+" "+i.name); }); });
+  app.querySelectorAll(".blk-row").forEach(function(r){ gxPress(r, function(x, y){ if (S.running) return; coderBlockMenu(+r.getAttribute("data-row"), x, y); }); });
   app.querySelectorAll("[data-add]").forEach(function(b){
     b.onclick = function(){
       if (S.running) return;
@@ -979,12 +1070,25 @@ function renderCoder(){
     inp.onchange = function(){ var i=+inp.getAttribute("data-cnt"); S.program[i].count = Math.max(1, Math.min(5, +inp.value||1)); render(); };
   });
   app.querySelectorAll("[data-cond]").forEach(function(sel){ sel.onchange = function(){ S.program[+sel.getAttribute("data-cond")].cond = sel.value; }; });
-  el("clear-btn").onclick = function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } };
   el("run-btn").onclick = runProgram;
-  el("speed-btn").onclick = function(){ S.coderSlow = !S.coderSlow; try { localStorage.setItem("miniMakersCoderSlow", S.coderSlow ? "1" : ""); } catch(e){} render(); };
+  el("c-more").onclick = function(){ var mb = this; gxOpenMenu(mb, [
+    { icon:"🗑️", label:"Clear my program", danger:true, disabled:S.running || !S.program.length, act:function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } } },
+    { icon:S.coderSlow ? "🐇" : "🐢", label:S.coderSlow ? "Normal speed" : "Slow speed", sub:S.coderSlow ? "Run the robot at normal speed" : "Watch each block run step by step", act:function(){ S.coderSlow = !S.coderSlow; try { localStorage.setItem("miniMakersCoderSlow", S.coderSlow ? "1" : ""); } catch(e){} render(); } }
+  ]); };
   coderDraw();
 }
 try { S.coderSlow = !!localStorage.getItem("miniMakersCoderSlow"); } catch(e){}
+// long-press menu on a block in the program: move up / down, copy, delete
+function coderBlockMenu(i, x, y){
+  var b = S.program[i]; if (!b) return; var t = BLOCK_INFO[b.type] || { e:"", name:b.type };
+  var mv = function(d){ var j = i + d; if (j < 0 || j >= S.program.length) return; var tmp = S.program[i]; S.program[i] = S.program[j]; S.program[j] = tmp; S.coderMsg = null; render(); };
+  gxOpenMenu({ x:x, y:y }, [
+    { icon:"⬆️", label:"Move up", disabled:i === 0, act:function(){ mv(-1); } },
+    { icon:"⬇️", label:"Move down", disabled:i === S.program.length - 1, act:function(){ mv(1); } },
+    { icon:"📄", label:"Copy this block", act:function(){ S.program.splice(i + 1, 0, JSON.parse(JSON.stringify(b))); S.coderMsg = null; render(); } },
+    { icon:"🗑️", label:"Delete", danger:true, act:function(){ S.program.splice(i, 1); S.coderMsg = null; render(); } }
+  ], t.e+" "+t.name);
+}
 function cellPx(ch){ return ch.grid > 5 ? 44 : 52; }
 function coderDraw(){ if (chIsFactory(CHALLENGES[S.challenge])) drawFactory(); else drawGrid(); }
 
@@ -1196,7 +1300,7 @@ var CR_W = 800, CR_H = 480, CR_GROUND = 460;
 // Parts a child can place. size: ramp/pad length; all angles in radians (positive = clockwise on screen)
 var CR_PARTS = {
   ball:   { e:"⚪", name:"Ball",        does:"Rolls down ramps and knocks things over", idea:"gravity" },
-  heavy:  { e:"⚫", name:"Heavy ball",  does:"10× heavier — great for pushing and launching", idea:"mass" },
+  heavy:  { e:"⚫", name:"Heavy ball",  does:"5× heavier — great for pushing and launching", idea:"mass" },
   ramp:   { e:"📏", name:"Ramp",        does:"A slope: turns falling into rolling", len:200, idea:"inclined plane" },
   domino: { e:"🁢", name:"Domino",      does:"Falls over and pushes the next one", idea:"energy transfer" },
   box:    { e:"📦", name:"Box",         does:"Slides and gets pushed around", idea:"friction" },
@@ -1382,34 +1486,22 @@ function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; i
 
 function renderMachines(){
   var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
+  var lvItems = CR_LEVELS.map(function(l, i){ return { v:i, label:(i+1)+'. '+l.name, done:done[l.id] }; }).concat([{ v:"sandbox", label:"🎨 Sandbox (free build)" }]);
+  var left = 0; Object.keys(lv.tray).forEach(function(t){ left += sandbox ? 0 : Math.max(0, crLeft(t)); });
   var h = '<div class="page"><h2 class="page-title">⚙️ Chain Reaction Lab</h2>'
-    + '<p class="page-sub">Build a machine that does the job! Place parts, press <b>▶ Start</b> and watch the chain reaction. If it doesn\'t work, move things and try again — that\'s what engineers do.</p><div class="ch-pills">';
-  CR_LEVELS.forEach(function(l, i){ h += '<button class="pill'+(CRS.lv === i ? " active" : "")+'" data-crl="'+i+'">'+(done[l.id] ? "✅ " : "")+(i+1)+'. '+l.name+'</button>'; });
-  h += '<button class="pill'+(sandbox ? " active" : "")+'" data-crl="sandbox">🎨 Sandbox</button></div>'
-    + '<div class="panel cr-panel"><div class="cr-goal"><b>'+(sandbox ? "🎨 Sandbox" : "Level "+(CRS.lv+1)+": "+lv.name)+'</b> — '+lv.goal+(sandbox ? '' : ' <span class="cr-idea">🧪 '+lv.idea+'</span>')+(crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>Ramp</b> under the machine. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')+'</div>'
+    + '<p class="page-sub">Build a machine that does the job, then press <b>▶ Start</b>!</p>'
+    + '<div class="panel cr-panel"><div class="gx-bar">'+gxLevelSelect("cr-lvl", lvItems, sandbox ? "sandbox" : CRS.lv, "Choose a level")+'</div>'
+    + '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>'
+    + (sandbox ? '' : '<details class="gx-info"><summary>🧪 The science: '+lv.idea+'</summary>'+(lv.learn || '')+'</details>')
+    + (crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>🧰 Parts</b> and pick the Ramp. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')
     + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
     + (CRS.loading || !window.Matter ? '<div class="cr-loading">'+(CRS.failed ? '⚠️ Physics engine not loaded' : '⚙️ Loading the physics engine…')+'</div>' : '') + '</div>';
-  // part tray
-  h += '<div class="cr-tray"><span class="cr-tray-lbl">'+(sandbox ? 'Parts:' : 'Your parts:')+'</span>';
-  Object.keys(lv.tray).forEach(function(t){
-    var P = CR_PARTS[t], left = crLeft(t);
-    h += '<button class="cr-part'+(P.goal ? " goal" : "")+'" data-crp="'+t+'" '+(left <= 0 || CRS.mode !== "edit" ? "disabled" : "")+' title="'+P.does+'"><span class="cr-pe">'+P.e+'</span><span><b>'+P.name+'</b><small>'+P.does+'</small></span>'+(sandbox ? '' : '<span class="cr-left">×'+left+'</span>')+'</button>';
-  });
-  h += '</div>';
-  // selected part tools
-  var sel = CRS.mode === "edit" ? crPlaced()[CRS.sel] : null;
-  if (sel){
-    var turn = ["ramp","pad","box","fan","seesaw"].indexOf(sel.t) >= 0, longer = sel.t === "ramp" || sel.t === "pad" || sel.t === "seesaw";
-    h += '<div class="cr-tools"><b>'+CR_PARTS[sel.t].e+' '+CR_PARTS[sel.t].name+'</b> — drag it to move.'
-      + (turn ? ' <button data-crt="rotL">↺ Turn</button><button data-crt="rotR">↻ Turn</button>' : '')
-      + (sel.t === "domino" ? ' <span class="cr-note">Dominoes stand straight up — a tilted domino would fall over by itself before anything touched it.</span>' : '')
-      + (longer ? ' <button data-crt="short">➖ Shorter</button><button data-crt="long">➕ Longer</button>' : '')
-      + ' <button data-crt="del">🗑️ Remove</button></div>';
-  } else if (CRS.mode === "edit") h += '<p class="tiny-tip cr-tip">👆 Tap a part above to add it, then <b>drag</b> it into place. Tap a part in the machine to turn, resize or remove it. Grey parts are fixed.<span class="cr-rotate-tip"> 📱 Tip: turn your phone sideways for a bigger machine.</span></p>';
+  if (CRS.mode === "edit") h += '<p class="gx-hint">✋ Drag to move · <b>long-press</b> or right-click a part to turn, resize or remove it<span class="cr-rotate-tip"> · 📱 sideways = bigger</span></p>';
   h += '<div class="cr-ctrl">'
+    + (CRS.mode === "edit" ? '<button class="gx-btn tb" id="cr-parts" '+(CRS.mode !== "edit" ? 'disabled' : '')+'>🧰 Parts'+(sandbox ? '' : ' <span class="gx-badge">'+left+'</span>')+'</button>' : '')
     + (CRS.mode === "edit" ? '<button class="btn-run" id="cr-go" '+(window.Matter ? '' : 'disabled')+'>▶ Start</button>' : '<button class="btn-run" id="cr-reset">⟲ Reset (keep my parts)</button>')
-    + (sandbox ? '' : '<button class="btn-clear" id="cr-hint" title="Show a hint">💡</button>')
-    + '<button class="btn-clear" id="cr-clear" title="Remove all my parts">🧹</button></div>';
+    + (sandbox ? '' : '<button class="btn-clear" id="cr-hint" title="Show a hint" aria-label="Show a hint">💡</button>')
+    + '<button class="btn-clear" id="cr-more" title="More" aria-label="More options">⋯</button></div>';
   if (CRS.msg) h += '<div class="'+(CRS.msg.ok ? "msg-ok" : "msg-no")+'">'+CRS.msg.text+'</div>';
   h += '</div></div>';
   el("app").innerHTML = h;
@@ -1419,29 +1511,22 @@ function renderMachines(){
 }
 function crBind(){
   var app = el("app");
-  app.querySelectorAll("[data-crl]").forEach(function(b){ b.onclick = function(){ crStopRun(); crClearCelebration(); var v = b.getAttribute("data-crl"); CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); }; });
-  app.querySelectorAll("[data-crp]").forEach(function(b){ b.onclick = function(){
-    var t = b.getAttribute("data-crp"); if (crLeft(t) <= 0 || CRS.mode !== "edit") return;
-    var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
-    if (P.len) p.len = P.len;
-    if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
-    crSpawnSpot(p);
-    crPlaced().push(p); crSnapDomino(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
-  }; });
-  app.querySelectorAll("[data-crt]").forEach(function(b){ b.onclick = function(){
-    var p = crPlaced()[CRS.sel]; if (!p) return; var a = b.getAttribute("data-crt"), step = Math.PI/12;
-    if (a === "rotL") p.a = (p.a || 0) - step; else if (a === "rotR") p.a = (p.a || 0) + step;
-    if (a === "rotL" || a === "rotR") crSnapDomino(p);
-    else if (a === "long" || a === "short"){ var lim = p.t === "pad" ? [60,140,20] : p.t === "seesaw" ? [160,280,40] : [120,360,40]; p.len = Math.max(lim[0], Math.min(lim[1], (p.len || CR_PARTS[p.t].len) + (a === "long" ? lim[2] : -lim[2]))); }
-    else if (a === "del"){ crPlaced().splice(CRS.sel, 1); CRS.sel = -1; }
-    crSaveSandbox(); renderMachines();
-  }; });
+  var ls = el("cr-lvl"); if (ls) ls.onchange = function(){ crStopRun(); crClearCelebration(); var v = ls.value; CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  var pb = el("cr-parts"); if (pb) pb.onclick = function(){ crToolbox(pb); };
+  var mb = el("cr-more"); if (mb) mb.onclick = function(){ gxOpenMenu(mb, [
+    { icon:"🧹", label:"Clear my parts", sub:"Take every part you added off the machine", act:function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); } },
+    { icon:"❓", label:"How to play", sub:"Parts, moving, turning", act:function(){ CRS.msg = { ok:true, text:"🧰 Tap <b>Parts</b> to add one. ✋ Drag it to move it. Long-press (or right-click) a part to turn, resize or remove it. Grey parts are fixed. Press ▶ Start to run the machine." }; renderMachines(); } }
+  ]); };
   var go = el("cr-go"); if (go) go.onclick = crStart;
   var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); crClearCelebration(); CRS.msg = null; renderMachines(); };
   var hi = el("cr-hint"); if (hi) hi.onclick = function(){ crStopRun(); CRS.hintUntil = Date.now() + 5000; CRS.msg = { ok:false, text:"💡 Hint: the faint dotted shapes show one way that works. Try putting your parts there — there are other ways too!" }; renderMachines(); crHintTick(); };
-  el("cr-clear").onclick = function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
   var cv = el("cr-canvas"); if (!cv) return;
   cv.style.touchAction = "none";
+  gxPress(cv, function(x, y){
+    if (CRS.mode !== "edit") return;
+    var pt = crPoint(cv, { clientX:x, clientY:y }), list = crPlaced(), pad = 16 * CR_W / cv.getBoundingClientRect().width;
+    for (var i = list.length - 1; i >= 0; i--){ if (crHit(list[i], pt, pad)){ CRS.drag = null; CRS.sel = i; crDrawNow(); crPartMenu(i, x, y); return; } }
+  });
   cv.onpointerdown = function(e){
     if (CRS.mode !== "edit") return;
     var pt = crPoint(cv, e), list = crPlaced(), hit = -1, pad = 16 * CR_W / cv.getBoundingClientRect().width; // ~16 screen pixels of finger room
@@ -1509,6 +1594,37 @@ function crSpawnSpot(p){
     if (!crWouldWin(crPlaced().concat([q]))){ p.x = q.x; p.y = q.y; return; }
   }
 }
+function crAddPart(t){
+  if (crLeft(t) <= 0 || CRS.mode !== "edit") return;
+  var P = CR_PARTS[t], p = { t:t, x:400 + (Math.random()*60 - 30), y:t === "domino" ? 420 : t === "fan" ? 300 : 180, a:0 };
+  if (P.len) p.len = P.len;
+  if (t === "basket"){ p.y = 452; p.w = 140; p.h = 70; } if (t === "button"){ p.y = 451; p.w = 70; } if (t === "seesaw") p.y = 420;
+  crSpawnSpot(p);
+  crPlaced().push(p); crSnapDomino(p); CRS.sel = crPlaced().length - 1; CRS.msg = null; crSaveSandbox(); renderMachines();
+}
+function crToolbox(anchor){
+  var lv = crLevel(), sandbox = lv.id === "sandbox";
+  gxOpenMenu(anchor, Object.keys(lv.tray).map(function(t){
+    var P = CR_PARTS[t], left = crLeft(t);
+    return { icon:P.e, label:P.name, sub:P.does, right:sandbox ? '' : '×'+Math.max(0, left), disabled:left <= 0, act:function(){ crAddPart(t); } };
+  }), sandbox ? "🧰 Parts — tap one to add it" : "🧰 Your parts — tap one to add it");
+}
+function crPartTool(i, a){
+  var p = crPlaced()[i]; if (!p) return; var step = Math.PI/12;
+  if (a === "rotL") p.a = (p.a || 0) - step; else if (a === "rotR") p.a = (p.a || 0) + step;
+  else if (a === "long" || a === "short"){ var lim = p.t === "pad" ? [60,140,20] : p.t === "seesaw" ? [160,280,40] : [120,360,40]; p.len = Math.max(lim[0], Math.min(lim[1], (p.len || CR_PARTS[p.t].len) + (a === "long" ? lim[2] : -lim[2]))); }
+  else if (a === "del"){ crPlaced().splice(i, 1); CRS.sel = -1; }
+  crSnapDomino(p); crSaveSandbox(); renderMachines();
+}
+function crPartMenu(i, x, y){
+  var p = crPlaced()[i]; if (!p) return; var P = CR_PARTS[p.t];
+  var turn = ["ramp","pad","box","fan","seesaw"].indexOf(p.t) >= 0, longer = p.t === "ramp" || p.t === "pad" || p.t === "seesaw", items = [];
+  if (turn) items.push({ icon:"↺", label:"Turn left", act:function(){ crPartTool(i, "rotL"); } }, { icon:"↻", label:"Turn right", act:function(){ crPartTool(i, "rotR"); } });
+  if (longer) items.push({ icon:"➕", label:"Longer", act:function(){ crPartTool(i, "long"); } }, { icon:"➖", label:"Shorter", act:function(){ crPartTool(i, "short"); } });
+  if (p.t === "domino") items.push({ note:"Dominoes stand straight up — a tilted one would fall over by itself." });
+  items.push({ icon:"🗑️", label:"Remove", danger:true, act:function(){ crPartTool(i, "del"); } });
+  gxOpenMenu({ x:x, y:y }, items, P.e+" "+P.name);
+}
 function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
 // Level 1 is the tutorial: until it's solved once, show where the ramp goes and the 3 steps
 function crTutorial(){ return CRS.mode === "edit" && crLevel().id === "ramp" && !(crLoad().done || {}).ramp; }
@@ -1563,7 +1679,7 @@ function crWin(){
   CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
   crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); crClearCelebration(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
   award(first ? 3 : 1, first ? "Machine level complete! ⚙️⭐" : "Machine works again! ⚙️");
-  var pills = document.querySelectorAll("[data-crl]"); if (pills[CRS.lv] && pills[CRS.lv].textContent.indexOf("✅") < 0) pills[CRS.lv].textContent = "✅ " + pills[CRS.lv].textContent;
+  var ls = el("cr-lvl"), op = ls && ls.querySelector('option[value="'+CRS.lv+'"]'); if (op && op.textContent.indexOf("✅") < 0) op.textContent = "✅ " + op.textContent;
 }
 
 // ---------- drawing ----------
@@ -1865,35 +1981,36 @@ function anyOn(type){ return L.comps.some(function(c){ return c.type === type &&
 /* ---------- Page ---------- */
 function renderSim(){
   var lv = LEVELS[L.level];
-  var chips = LEVELS.map(function(l, i){
-    return '<button class="lv-chip'+(i===L.level?" on":"")+'" data-lv="'+i+'">'+(L.done[i]?"✅ ":"")+(i+1)+'. '+l.title+'</button>';
-  }).join("");
   var html = '<div class="page"><button class="back-btn" id="lab-back">← Circuit Lab</button><h2 class="page-title">🖥️ Circuit Simulator</h2>'
-    + '<p class="page-sub">Build real circuits! Drag from one metal dot to another to clip on a wire. Tap a part to select it.</p>'
-    + '<div class="lv-row">'+chips+'</div>'
-    + '<div class="mission"><div class="m-t">'+(lv.check?"Mission "+(L.level+1)+": ":"")+lv.title+'</div><div>'+lv.goal+'</div>'
-    + '<button class="m-hint" id="lab-hint">💡 Hint</button><div id="lab-hint-txt" class="m-hint-txt" style="display:none">'+lv.hint+'</div></div>'
-    + '<div class="lab-tools">'
-    + '<button class="tool" id="lab-rot" disabled>↻ Turn</button><button class="tool" id="lab-del" disabled>🗑 Remove</button>'
-    + '<button class="tool" id="lab-night">'+(L.night?"🌙 Night":"☀️ Day")+'</button>'
-    + '<button class="tool" id="lab-mute">'+(G.muted?"🔇":"🔊")+'</button>'
-    + '<button class="tool" id="lab-clear">🧹 Clear</button></div>'
+    + '<div class="gx-bar">'+gxLevelSelect("lab-lvl", LEVELS.map(function(l, i){ return { v:i, label:(i+1)+'. '+l.title, done:L.done[i] }; }), L.level, "Choose a mission")+'</div>'
+    + '<p class="gx-goal"><b>🎯 '+(lv.check ? "Mission:" : "Goal:")+'</b> '+lv.goal+'</p>'
+    + '<details class="gx-info"><summary>💡 Hint</summary>'+lv.hint+'</details>'
+    + '<div class="cr-ctrl" style="margin:0 0 8px"><button class="gx-btn tb" id="lab-parts">🧰 Parts</button><span id="lab-status" class="lab-status" style="flex:1;margin:0;align-self:center"></span><button class="btn-clear" id="lab-more" title="More" aria-label="More options">⋯</button></div>'
     + '<div id="lab-board"><canvas id="lab-canvas" style="display:block;width:100%;height:100%"></canvas></div>'
-    + '<div id="lab-status" class="lab-status"></div>'
-    + '<div class="palette" id="lab-pal"></div>'
-    + '<div id="lab-win"></div>'
-    + '<p class="tiny-tip">Tip: you can also tap one metal dot, then tap another, to add a wire. Tap a wire to select it and remove it.</p></div>';
+    + '<p class="gx-hint">🔌 Drag from one metal dot to another to add a wire · <b>long-press</b> or right-click a part or wire to turn or remove it</p>'
+    + '<div id="lab-win"></div></div>';
   el("app").innerHTML = html;
   L.cv = el("lab-canvas"); L.cx = L.cv.getContext("2d");
   labSize();
   el("lab-back").onclick = function(){ labGo("hub"); };
-  document.querySelectorAll(".lv-chip").forEach(function(b){ b.onclick = function(){ labSetLevel(+b.getAttribute("data-lv")); }; });
-  el("lab-hint").onclick = function(){ var t = el("lab-hint-txt"); t.style.display = t.style.display === "none" ? "block" : "none"; };
-  el("lab-rot").onclick = function(){ if (L.sel && L.sel.kind === "comp"){ L.sel.c.rot = (L.sel.c.rot + 1) % 4; labClick(); } };
-  el("lab-del").onclick = labDelete;
-  el("lab-night").onclick = function(){ L.night = !L.night; this.textContent = L.night ? "🌙 Night" : "☀️ Day"; };
-  el("lab-mute").onclick = function(){ G.muted = !G.muted; this.textContent = G.muted ? "🔇" : "🔊"; };
-  el("lab-clear").onclick = function(){ L.comps = []; L.wires = []; L.sel = null; L.pending = null; labUi(); };
+  el("lab-lvl").onchange = function(){ labSetLevel(+this.value); };
+  el("lab-parts").onclick = function(){ var bt = this; gxOpenMenu(bt, PART_ORDER.filter(function(t){ return allowed(t) > 0; }).map(function(t){
+    var left = allowed(t) - used(t);
+    return { icon:PARTS[t].emoji, label:PARTS[t].name, right:LEVELS[L.level].parts ? '×'+Math.max(0, left) : '', disabled:left <= 0, act:function(){ labAdd(t); } };
+  }), "🧰 Parts — tap one to add it"); };
+  el("lab-more").onclick = function(){ gxOpenMenu(this, [
+    { icon:L.night ? "☀️" : "🌙", label:L.night ? "Switch to day" : "Switch to night", sub:"Light sensors notice the dark", act:function(){ L.night = !L.night; } },
+    { icon:G.muted ? "🔊" : "🔇", label:G.muted ? "Sound on" : "Sound off", act:function(){ G.muted = !G.muted; } },
+    { icon:"🧹", label:"Clear the board", sub:"Remove every part and wire", danger:true, act:function(){ L.comps = []; L.wires = []; L.sel = null; L.pending = null; labUi(); } }
+  ]); };
+  gxPress(L.cv, function(x, y){
+    var r = L.cv.getBoundingClientRect(), pt = { x:x - r.left, y:y - r.top }, c = hitComp(pt), w = c ? null : hitWire(pt);
+    if (!c && !w) return;
+    L.drag = null; if (c){ c.pressed = false; L.sel = { kind:"comp", c:c }; } else L.sel = { kind:"wire", w:w }; L.pending = null; labUi();
+    var items = c ? [{ icon:"↻", label:"Turn", act:function(){ c.rot = (c.rot + 1) % 4; labClick(); } }] : [];
+    items.push({ icon:"🗑️", label:"Remove", danger:true, act:function(){ labDelete(); } });
+    gxOpenMenu({ x:x, y:y }, items, c ? PARTS[c.type].emoji + " " + PARTS[c.type].name : "🔌 Wire");
+  });
   var cv = L.cv;
   cv.addEventListener("pointerdown", labDown);
   cv.addEventListener("pointermove", labMove);
@@ -1930,19 +2047,9 @@ function used(type){ return L.comps.filter(function(c){ return c.type === type; 
 function allowed(type){ var p = LEVELS[L.level].parts; return p ? (p[type] || 0) : 6; }
 
 function labUi(){
-  var pal = el("lab-pal"); if (!pal) return;
-  pal.innerHTML = "";
-  PART_ORDER.forEach(function(t){
-    var max = allowed(t); if (!max) return;
-    var left = max - used(t);
-    var b = document.createElement("button"); b.className = "pal-btn"; b.disabled = left <= 0;
-    b.innerHTML = '<span class="pe">'+PARTS[t].emoji+'</span><span>'+PARTS[t].name+'</span>'+(LEVELS[L.level].parts?'<span class="pc">×'+left+'</span>':'');
-    b.onclick = function(){ labAdd(t); };
-    pal.appendChild(b);
-  });
-  var hasSel = !!L.sel;
-  el("lab-rot").disabled = !(hasSel && L.sel.kind === "comp");
-  el("lab-del").disabled = !hasSel;
+  var pb = el("lab-parts"); if (!pb) return;
+  var left = 0; PART_ORDER.forEach(function(t){ var m = allowed(t); if (m) left += Math.max(0, m - used(t)); });
+  pb.innerHTML = '🧰 Parts' + (LEVELS[L.level].parts ? ' <span class="gx-badge">'+left+'</span>' : '');
 }
 
 function cellFree(col, row, except){ return !L.comps.some(function(c){ return c !== except && c.col === col && c.row === row; }); }
@@ -2010,7 +2117,7 @@ function addWire(a, b){
 
 /* ---------- Touch / mouse ---------- */
 function labDown(e){
-  var p = labPos(e); L.cv.setPointerCapture(e.pointerId);
+  var p = labPos(e); try { L.cv.setPointerCapture(e.pointerId); } catch(x){}
   var t = hitTerm(p);
   if (t){ L.drag = { kind:"wire", from:t, x:p.x, y:p.y, sx:p.x, sy:p.y }; return; }
   var c = hitComp(p);
@@ -2962,32 +3069,28 @@ function frameOnScreen(){
 function renderLeds(){
   var speeds = [[0,"🐇 Fast"],[200,"🚶 Medium"],[600,"🐢 Slow"]].map(function(s){
     return '<option value="'+s[0]+'"'+(D.pause===s[0]?" selected":"")+'>'+s[1]+'</option>'; }).join("");
-  var stamps = Object.keys(STAMPS).map(function(k){ return '<button class="stamp" data-s="'+k+'">'+k+'</button>'; }).join("");
   var html = '<div class="page"><h2 class="page-title">💡 micro:bit LED Designer</h2>'
-    + '<p class="page-sub">Tap or drag on the LEDs to draw. Add frames to make an animation, then copy the code onto a real micro:bit!</p>'
+    + '<p class="page-sub">Tap or drag the LEDs to draw, add frames to animate, then copy the code to a micro:bit!</p>'
     + '<a class="guide-link" href="led-designer-guide.html">📖 How to use this page</a>'
     + '<div class="led-wrap"><div class="led-left">'
     + '<div id="led-board-wrap"><canvas id="led-canvas" style="display:block;width:100%;height:100%"></canvas></div>'
     + '<div id="led-quest" class="led-quest"></div>'
     + '<div class="lab-tools" style="margin-top:8px">'
-    + '<button class="tool" id="ld-clear">🧹 Clear</button><button class="tool" id="ld-inv">🔄 Flip on/off</button>'
-    + '<button class="tool" data-shift="L">⬅️</button><button class="tool" data-shift="R">➡️</button><button class="tool" data-shift="U">⬆️</button><button class="tool" data-shift="D">⬇️</button>'
-    + '<button class="tool" id="ld-xy">'+(D.coords?"📍 Hide x,y":"📍 Show x,y")+'</button></div>'
-    + '<div class="stamps">'+stamps+'</div>'
+    + '<button class="gx-btn" id="ld-edit">✏️ Edit ▾</button><button class="gx-btn" id="ld-pics">🎨 Pictures ▾</button>'
+    + '<button class="tool" id="ld-quest" style="margin-left:auto">🎯 Coordinate Quest</button></div>'
     + '</div><div class="led-right">'
     + '<div class="led-sec-t">🎞️ Animation frames</div>'
     + '<div id="led-frames" class="led-frames"></div>'
-    + '<div class="lab-tools"><button class="tool" id="ld-add">➕ New frame</button><button class="tool" id="ld-dup">⧉ Copy frame</button><button class="tool" id="ld-del">🗑 Delete frame</button></div>'
-    + '<div class="lab-tools"><button class="btn-primary" id="ld-play">'+(D.playing?"⏹ Stop":"▶ Play")+'</button>'
-    + '<select id="ld-speed" class="ld-speed">'+speeds+'</select>'
-    + '<button class="tool" id="ld-quest" style="margin-left:auto">🎯 Coordinate Quest</button></div>'
+    + '<p class="gx-hint" style="margin:0 0 6px">Long-press (or right-click) a frame to copy or delete it.</p>'
+    + '<div class="lab-tools"><button class="tool" id="ld-add">➕ New frame</button><button class="btn-primary" id="ld-play">'+(D.playing?"⏹ Stop":"▶ Play")+'</button>'
+    + '<select id="ld-speed" class="ld-speed">'+speeds+'</select></div>'
     + '<div class="led-sec-t" style="margin-top:12px">🧩 Your code</div>'
     + '<div class="code-tabs"><button data-code="blocks">Blocks</button><button data-code="js">JavaScript</button><button data-code="py">Python</button></div>'
     + '<div id="led-code" class="led-code"></div>'
     + '<div class="lab-tools" style="margin-top:8px"><button class="btn-primary" id="ld-copy">📋 Copy code</button>'
     + '<a class="tool" href="https://makecode.microbit.org/" target="_blank" rel="noopener" style="text-decoration:none">🚀 Open MakeCode</a></div>'
-    + '<div class="info-card" style="background:#f0f9ff;border:2px solid #bae6fd;margin-top:10px"><h4 style="color:#0369a1;margin-bottom:6px">🔌 Put it on your micro:bit</h4>'
-    + '1. Tap <b>Copy code</b>.<br>2. Open MakeCode and start a <b>New Project</b>.<br>3. Click <b>JavaScript</b> at the top, select everything and paste.<br>4. Click <b>Blocks</b> — there are your blocks!<br>5. Plug in the micro:bit and press <b>Download</b>.</div>'
+    + '<details class="gx-info" style="margin-top:10px"><summary>🔌 Put it on your micro:bit</summary>'
+    + '1. Tap <b>Copy code</b>.<br>2. Open MakeCode and start a <b>New Project</b>.<br>3. Click <b>JavaScript</b> at the top, select everything and paste.<br>4. Click <b>Blocks</b> — there are your blocks!<br>5. Plug in the micro:bit and press <b>Download</b>.</details>'
     + '</div></div></div>';
   el("app").innerHTML = html;
   D.cv = el("led-canvas"); D.cx = D.cv.getContext("2d"); ledsSize();
@@ -2995,14 +3098,16 @@ function renderLeds(){
   D.cv.addEventListener("pointermove", ledsMove);
   D.cv.addEventListener("pointerup", function(){ D.paint = null; ledsSave(); });
   D.cv.addEventListener("pointercancel", function(){ D.paint = null; });
-  el("ld-clear").onclick = function(){ ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = false; }); };
-  el("ld-inv").onclick = function(){ ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = !f[i]; }); };
-  document.querySelectorAll("[data-shift]").forEach(function(b){ b.onclick = function(){ ledsShift(b.getAttribute("data-shift")); }; });
-  el("ld-xy").onclick = function(){ D.coords = !D.coords; this.textContent = D.coords ? "📍 Hide x,y" : "📍 Show x,y"; };
-  document.querySelectorAll(".stamp").forEach(function(b){ b.onclick = function(){ var s = stampFrame(STAMPS[b.getAttribute("data-s")]); ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = s[i]; }); }; });
+  el("ld-edit").onclick = function(){ gxOpenMenu(this, [
+    { icon:"🧹", label:"Clear", sub:"Turn every LED off", act:function(){ ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = false; }); } },
+    { icon:"🔄", label:"Flip on/off", sub:"Lit LEDs go dark, dark ones light up", act:function(){ ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = !f[i]; }); } },
+    { icon:"⬅️", label:"Move left", act:function(){ ledsShift("L"); } }, { icon:"➡️", label:"Move right", act:function(){ ledsShift("R"); } },
+    { icon:"⬆️", label:"Move up", act:function(){ ledsShift("U"); } }, { icon:"⬇️", label:"Move down", act:function(){ ledsShift("D"); } },
+    { icon:"📍", label:D.coords ? "Hide x,y" : "Show x,y", sub:"The numbers for each LED", act:function(){ D.coords = !D.coords; } }
+  ], "✏️ Edit this frame"); };
+  el("ld-pics").onclick = function(){ gxOpenMenu(this, Object.keys(STAMPS).map(function(k){ var sp = k.indexOf(" ");
+    return { icon:k.slice(0, sp), label:k.slice(sp + 1), act:function(){ var st = stampFrame(STAMPS[k]); ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = st[i]; }); } }; }), "🎨 Pick a picture"); };
   el("ld-add").onclick = function(){ if (D.frames.length >= 12) return; D.frames.splice(D.cur + 1, 0, blankFrame()); D.cur++; ledsAfter(); };
-  el("ld-dup").onclick = function(){ if (D.frames.length >= 12) return; D.frames.splice(D.cur + 1, 0, D.frames[D.cur].slice()); D.cur++; ledsAfter(); };
-  el("ld-del").onclick = function(){ if (D.frames.length <= 1){ ledsEdit(function(f){ for (var i = 0; i < 25; i++) f[i] = false; }); return; } D.frames.splice(D.cur, 1); D.cur = Math.max(0, D.cur - 1); ledsAfter(); };
   el("ld-play").onclick = function(){ ledsPlay(!D.playing); };
   el("ld-speed").onchange = function(){ D.pause = +this.value; ledsAfter(); };
   el("ld-quest").onclick = function(){ D.quest ? questEnd(false) : questStart(); };
@@ -3080,6 +3185,11 @@ function ledsFrames(){
     for (var k = 0; k < 25; k++){ x.fillStyle = f[k] ? "#ff3b3b" : "#3f2a2a"; x.fillRect(6 + (k%5)*9.4, 6 + Math.floor(k/5)*9.4, 6, 6); }
     c.title = "Frame " + (i + 1);
     c.onclick = function(){ if (D.quest) return; ledsPlay(false); D.cur = i; ledsFrames(); };
+    gxPress(c, function(x, y){ if (D.quest) return; ledsPlay(false); D.cur = i; ledsFrames();
+      gxOpenMenu({ x:x, y:y }, [
+        { icon:"⧉", label:"Copy frame", disabled:D.frames.length >= 12, act:function(){ D.frames.splice(i + 1, 0, D.frames[i].slice()); D.cur = i + 1; ledsAfter(); } },
+        { icon:"🗑️", label:"Delete frame", danger:true, act:function(){ if (D.frames.length <= 1){ ledsEdit(function(f){ for (var k = 0; k < 25; k++) f[k] = false; }); return; } D.frames.splice(i, 1); D.cur = Math.max(0, Math.min(D.cur, D.frames.length - 1)); ledsAfter(); } }
+      ], "🎞️ Frame " + (i + 1)); });
     var w = document.createElement("div"); w.className = "frame-w"; w.appendChild(c);
     var n = document.createElement("span"); n.textContent = i + 1; w.appendChild(n);
     box.appendChild(w);
@@ -3258,19 +3368,17 @@ function landerSave(){ try { localStorage.setItem("miniMakersLander", JSON.strin
 var LANDER = { thrust:78, side:34, burn:11, sideBurn:4, safeVy:42, safeVx:26 };
 
 function renderLander(){
-  var chips = Object.keys(PLANETS).map(function(k){ var p = PLANETS[k];
-    return '<button class="pl-chip'+(LD.planet===k?" on":"")+'" data-pl="'+k+'">'+p.emoji+' '+p.name+(k==="earth"?" (hard)":"")+'</button>'; }).join("");
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🚀 Rover Lander</h2>'
-    + '<p class="page-sub">Bring your robot rover down gently on the landing pad. Fire the engine to slow down — but watch your fuel!</p>'
-    + '<div class="pl-row">'+chips+'</div>'
-    + '<div class="game-stats"><span id="ld-score">🏆 '+LD.score+'</span><span id="ld-lvl">🛬 Landing '+LD.level+'</span><span id="ld-best">🥇 Best '+(LD.best[LD.planet]||0)+'</span>'
-    + '<span id="ld-mute" style="cursor:pointer;margin-left:auto">'+(G.muted?"🔇":"🔊")+'</span></div>'
+    + '<p class="page-sub">Land your rover gently on the pad — watch your fuel!</p>'
+    + '<div class="gx-bar">'+gxLevelSelect("ld-pl", Object.keys(PLANETS).map(function(k){ var p = PLANETS[k]; return { v:k, label:p.emoji+' '+p.name+(k==="earth"?" (hard)":"") }; }), LD.planet, "Choose a planet", LD.state === "fly", "🪐")
+    + '<button class="btn-clear" id="ld-more" title="More" aria-label="More options">⋯</button></div>'
+    + '<div class="game-stats"><span id="ld-score">🏆 '+LD.score+'</span><span id="ld-lvl">🛬 Landing '+LD.level+'</span><span id="ld-best">🥇 Best '+(LD.best[LD.planet]||0)+'</span></div>'
     + '<div id="ld-area"><canvas id="ld-canvas" style="display:block;width:100%;height:100%"></canvas><div id="ld-ov"></div></div>'
     + '<div class="ld-ctrl"><button class="ld-btn" data-b="left">◀</button><button class="ld-btn ld-main" data-b="up">🔥 THRUST</button><button class="ld-btn" data-b="right">▶</button></div>'
-    + '<p class="tiny-tip">Hold 🔥 to fire the engine, ◀ ▶ to drift sideways. On a keyboard: ↑ or Space, and ← →.</p></div>';
+    + '</div>';
   LD.cv = el("ld-canvas"); LD.cx = LD.cv.getContext("2d"); landerSize();
-  document.querySelectorAll("[data-pl]").forEach(function(b){ b.onclick = function(){ if (LD.state === "fly") return; LD.planet = b.getAttribute("data-pl"); LD.state = "menu"; LD.level = 1; LD.score = 0; render(); }; });
-  el("ld-mute").onclick = function(){ G.muted = !G.muted; this.textContent = G.muted ? "🔇" : "🔊"; if (G.muted) landerEngine(false); };
+  el("ld-pl").onchange = function(){ if (LD.state === "fly"){ this.value = LD.planet; return; } LD.planet = this.value; LD.state = "menu"; LD.level = 1; LD.score = 0; render(); };
+  el("ld-more").onclick = function(){ gxMoreMenu(this, "Hold 🔥 to fire the engine, ◀ ▶ to drift sideways. On a keyboard: ↑ or Space, and ← →.", null, function(){ if (G.muted) landerEngine(false); }); };
   document.querySelectorAll(".ld-btn").forEach(function(b){
     var k = b.getAttribute("data-b");
     function on(e){ e.preventDefault(); LD.btn[k] = true; b.classList.add("down"); }
@@ -3486,21 +3594,19 @@ function binTotal(){ var v = binValues(), s = 0; BB.bits.forEach(function(b, i){
 function binTarget(){ var front = null; BB.bots.forEach(function(b){ if (!b.done && (!front || b.x > front.x)) front = b; }); return front; }
 
 function renderBinary(){
-  var modes = BMODES.map(function(m){ return '<button class="pl-chip'+(BB.mode===m.id?" on":"")+'" data-bm="'+m.id+'">'+m.name+' <small>'+m.sub+'</small></button>'; }).join("");
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🔢 Binary Bots</h2>'
-    + '<p class="page-sub">Each robot needs its number made in <b>binary</b>. Flip the dot cards so the dots add up to the number on the front robot — before it reaches the door!</p>'
-    + '<div class="pl-row">'+modes+'</div>'
-    + '<div class="game-stats"><span id="bb-score">🏆 '+BB.score+'</span><span id="bb-lives">'+binLives()+'</span><span id="bb-best">🥇 Best '+(BB.best[BB.mode]||0)+'</span>'
-    + '<label class="bb-hint"><input type="checkbox" id="bb-hint"'+(BB.hint?" checked":"")+'> 💡 Hints</label>'
-    + '<span id="bb-mute" style="cursor:pointer;margin-left:auto">'+(G.muted?"🔇":"🔊")+'</span></div>'
+    + '<p class="page-sub">Flip the dot cards so they add up to the robot\'s number — before it reaches the door!</p>'
+    + '<div class="gx-bar">'+gxLevelSelect("bb-md", BMODES.map(function(m){ return { v:m.id, label:m.name+' — '+m.sub }; }), BB.mode, "Choose a mode", BB.state === "play", "🔢")
+    + '<button class="btn-clear" id="bb-more" title="More" aria-label="More options">⋯</button></div>'
+    + '<div class="game-stats"><span id="bb-score">🏆 '+BB.score+'</span><span id="bb-lives">'+binLives()+'</span><span id="bb-best">🥇 Best '+(BB.best[BB.mode]||0)+'</span>'+(BB.hint ? '<span>💡 Hints on</span>' : '')+'</div>'
     + '<div id="bb-area"><canvas id="bb-canvas" style="display:block;width:100%;height:100%"></canvas><div id="bb-ov"></div></div>'
     + '<div class="bb-sum" id="bb-sum"></div>'
     + '<div class="bb-cards" id="bb-cards"></div>'
-    + '<p class="tiny-tip">Tip: start with the BIGGEST card. If it isn\'t bigger than the number, flip it up, then move to the next one.</p></div>';
+    + '</div>';
   BB.cv = el("bb-canvas"); BB.cx = BB.cv.getContext("2d"); binSize();
-  document.querySelectorAll("[data-bm]").forEach(function(b){ b.onclick = function(){ if (BB.state === "play") return; BB.mode = +b.getAttribute("data-bm"); BB.state = "menu"; BB.score = 0; render(); }; });
-  el("bb-hint").onchange = function(){ BB.hint = this.checked; binSave(); binCards(); };
-  el("bb-mute").onclick = function(){ G.muted = !G.muted; this.textContent = G.muted ? "🔇" : "🔊"; };
+  el("bb-md").onchange = function(){ if (BB.state === "play"){ this.value = BB.mode; return; } BB.mode = +this.value; BB.state = "menu"; BB.score = 0; render(); };
+  el("bb-more").onclick = function(){ gxMoreMenu(this, "Start with the BIGGEST card. If it isn't bigger than the number, flip it up, then move to the next one.",
+    [{ icon:"💡", label:BB.hint ? "Hints off" : "Hints on", sub:"Show which cards to flip", act:function(){ BB.hint = !BB.hint; binSave(); render(); } }]); };
   if (BB.bits.length !== BB.mode) BB.bits = new Array(BB.mode).fill(0);
   binCards(); if (BB.state !== "play") binOverlay();
   if (!BB.raf){ BB.last = performance.now(); BB.raf = requestAnimationFrame(binLoop); }
@@ -3743,14 +3849,13 @@ function lSimulate(L, angle, power){
 
 /* ---------- Page ---------- */
 function renderLaunch(){
-  var lv = Math.min(LN.maxLevel, 12), chips = "";
-  for (var i = 1; i <= Math.max(9, lv); i++){ var wd = lWorld(i);
-    chips += '<button class="lv-chip'+(i===LN.level?" on":"")+'" data-ll="'+i+'"'+(i>LN.maxLevel?" disabled":"")+'>'+wd.emoji+' '+i+(i>LN.maxLevel?" 🔒":"")+'</button>'; }
+  var lv = Math.min(LN.maxLevel, 12), opts = [];
+  for (var i = 1; i <= Math.max(9, lv); i++){ var wd = lWorld(i); opts.push({ v:i, label:'Level '+i+' '+wd.emoji+(i>LN.maxLevel?' 🔒':''), disabled:i > LN.maxLevel, done:i < LN.maxLevel }); }
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🎯 Robot Launch</h2>'
-    + '<p class="page-sub">The robot needs a battery! Set the <b>angle</b> and <b>power</b>, then launch. You get 3 tries for each robot.</p>'
-    + '<div class="lv-row">'+chips+'</div>'
-    + '<div class="game-stats"><span id="ln-lvl"></span><span id="ln-tries"></span><span id="ln-score">🏆 '+LN.score+'</span><span id="ln-best">🥇 Best '+LN.best+'</span>'
-    + '<span id="ln-mute" style="cursor:pointer;margin-left:auto">'+(G.muted?"🔇":"🔊")+'</span></div>'
+    + '<p class="page-sub">Set the <b>angle</b> and <b>power</b> to land the battery on the robot. 3 tries each!</p>'
+    + '<div class="gx-bar">'+gxLevelSelect("ln-lv", opts, LN.level, "Choose a level", LN.state === "fly")
+    + '<button class="btn-clear" id="ln-more" title="More" aria-label="More options">⋯</button></div>'
+    + '<div class="game-stats"><span id="ln-lvl"></span><span id="ln-tries"></span><span id="ln-score">🏆 '+LN.score+'</span><span id="ln-best">🥇 Best '+LN.best+'</span></div>'
     + '<div id="ln-area"><canvas id="ln-canvas" style="display:block;width:100%;height:100%"></canvas><div id="ln-ov"></div></div>'
     + '<div id="ln-msg" class="ln-msg"></div>'
     + '<div class="ln-ctrl">'
@@ -3758,10 +3863,10 @@ function renderLaunch(){
     + '<div class="ln-sl"><label>💪 Power <b id="ln-pv">'+LN.power+'%</b> <small id="ln-ms"></small></label><div class="ln-row"><button class="ln-pm" data-d="p-">−</button><input type="range" id="ln-p" min="10" max="100" value="'+LN.power+'"><button class="ln-pm" data-d="p+">+</button></div></div>'
     + '<button class="btn-primary ln-fire" id="ln-fire">🚀 Launch!</button></div>'
     + '<details class="kit" id="ln-eq-box"'+(LN.showEq?" open":"")+'><summary>🧮 The science (for older MiniMakers)</summary><div id="ln-eq"></div></details>'
-    + '<p class="tiny-tip">Keyboard: ← → change the angle, ↑ ↓ change the power, Space launches.</p></div>';
+    + '</div>';
   LN.cv = el("ln-canvas"); LN.cx = LN.cv.getContext("2d"); launchSize();
-  document.querySelectorAll("[data-ll]").forEach(function(b){ b.onclick = function(){ if (LN.state === "fly") return; lStartLevel(+b.getAttribute("data-ll")); }; });
-  el("ln-mute").onclick = function(){ G.muted = !G.muted; this.textContent = G.muted ? "🔇" : "🔊"; };
+  el("ln-lv").onchange = function(){ if (LN.state === "fly"){ this.value = LN.level; return; } lStartLevel(+this.value); };
+  el("ln-more").onclick = function(){ gxMoreMenu(this, "Keyboard: ← → change the angle, ↑ ↓ change the power, Space launches."); };
   el("ln-a").oninput = function(){ LN.angle = +this.value; lCtrlUi(); };
   el("ln-p").oninput = function(){ LN.power = +this.value; lCtrlUi(); };
   document.querySelectorAll(".ln-pm").forEach(function(b){ b.onclick = function(){ var d = b.getAttribute("data-d");
@@ -3820,7 +3925,7 @@ function lStartLevel(level, quiet){
   el("ln-msg") && (el("ln-msg").innerHTML = "");
   var ov = el("ln-ov"); if (ov) ov.innerHTML = "";
   if (el("ln-lvl")){ lHud(); lCtrlUi(); }
-  document.querySelectorAll("[data-ll]").forEach(function(b){ b.classList.toggle("on", +b.getAttribute("data-ll") === level); });
+  var lsel = el("ln-lv"); if (lsel){ var lvN = Math.min(LN.maxLevel, 12), oh = ""; for (var li = 1; li <= Math.max(9, lvN); li++){ var lw = lWorld(li); oh += '<option value="'+li+'"'+(li === level ? ' selected' : '')+(li > LN.maxLevel ? ' disabled' : '')+'>'+(li < LN.maxLevel ? '✅ ' : '')+'Level '+li+' '+lw.emoji+(li > LN.maxLevel ? ' 🔒' : '')+'</option>'; } lsel.innerHTML = oh; }
   if (!quiet && prevWorld && prevWorld !== LN.layout.world.id) lOverlay("world");
   else if (!quiet) lMsg("🎯 Level " + level + ": " + ({ flat:"hit the robot!", platform:"the robot is up on a platform!", wall:"a wall is in the way — go over it!" })[LN.layout.type], "info");
 }
@@ -4108,14 +4213,11 @@ function esLedSvg(i, x, rowY, glow){
 function renderEsp32(){
   var les = esLesson();
   if (ES.code === null) ES.code = les.starter;
-  var chips = ESP_LESSONS.map(function(l, i){
-    return '<button class="es-chip'+(i===ES.lesson?' on':'')+(l.ready?'':' soon')+'" data-esl="'+i+'">'+l.title+(ES.done[l.id]?' <span class="tick">✔</span>':'')+(l.ready?'':' · soon')+'</button>';
-  }).join("");
   el("app").innerHTML = '<div class="page"><h2 class="page-title">📶 ESP32 Lab'+(ES.done[les.id]?'<span class="es-done">✔ Completed</span>':'')+'</h2>'
-    + '<p class="page-sub">A real ESP32 circuit — in your browser. Change the code, press Run, and watch the LEDs respond!</p>'
-    + '<div class="es-chips">'+chips+'</div>'
+    + '<p class="page-sub">A real ESP32 circuit in your browser — change the code, press Run!</p>'
+    + '<div class="gx-bar">'+gxLevelSelect("es-lv", ESP_LESSONS.map(function(l, i){ return { v:i, label:l.title+(l.ready ? '' : ' · coming soon'), disabled:!l.ready, done:ES.done[l.id] }; }), ES.lesson, "Choose a lesson", false, "📘")+'</div>'
     + '<div class="es-stage">'+esBoardSvg()+'<div class="es-info" id="es-info">'+(ES.info || '👆 Tap any part of the circuit to find out what it does.')+'</div></div>'
-    + '<div class="es-ctrl"><button class="es-btn run" id="es-run">▶ Run</button><button class="es-btn stop" id="es-stop">⏹ Stop</button><button class="es-btn" id="es-reset">↺ Reset code</button></div>'
+    + '<div class="es-ctrl"><button class="es-btn run" id="es-run">▶ Run</button><button class="es-btn stop" id="es-stop">⏹ Stop</button><button class="btn-clear" id="es-more" title="More" aria-label="More options">⋯</button></div>'
     + '<div class="es-grid"><div class="es-box"><div class="hd"><span>SKETCH · lesson.ino</span><span>C++ (Arduino)</span></div><textarea class="es-code" id="es-code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>'
     + '<div class="es-box"><div class="hd"><span>SERIAL MONITOR</span><span>115200 baud</span></div><div class="es-serial" id="es-serial"><span class="sys">Press ▶ Run to start…</span>\n</div></div></div>'
     + '<div class="es-tabs"><button data-esp="overview">OVERVIEW</button><button data-esp="pinout">PINOUT</button><button data-esp="tryit">TRY THIS</button></div>'
@@ -4125,10 +4227,11 @@ function renderEsp32(){
   ta.onkeydown = function(e){ if (e.key === "Tab"){ e.preventDefault(); var s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; ES.code = ta.value; } };
   el("es-run").onclick = esRun;
   el("es-stop").onclick = function(){ esStop(true); };
-  el("es-reset").onclick = function(){ esStop(false); ES.code = les.starter; ta.value = ES.code; esSerial("Code reset to the starter sketch.", "sys"); };
-  document.querySelectorAll("[data-esl]").forEach(function(b){ b.onclick = function(){
-    var i = +b.getAttribute("data-esl"); if (!ESP_LESSONS[i].ready){ esSetInfo("🛠️ <b>"+ESP_LESSONS[i].title+"</b> is coming soon!"); return; }
-    esStop(false); ES.lesson = i; ES.code = null; ES.info = ""; renderEsp32(); }; });
+  el("es-more").onclick = function(){ gxOpenMenu(this, [
+    { icon:"↺", label:"Reset code", sub:"Go back to the starter sketch", danger:true, act:function(){ esStop(false); ES.code = les.starter; ta.value = ES.code; esSerial("Code reset to the starter sketch.", "sys"); } }
+  ]); };
+  el("es-lv").onchange = function(){ var i = +this.value; if (!ESP_LESSONS[i].ready){ this.value = ES.lesson; esSetInfo("🛠️ <b>"+ESP_LESSONS[i].title+"</b> is coming soon!"); return; }
+    esStop(false); ES.lesson = i; ES.code = null; ES.info = ""; renderEsp32(); };
   document.querySelectorAll("[data-esp]").forEach(function(b){ b.onclick = function(){ ES.pane = b.getAttribute("data-esp"); esPane(); }; });
   document.querySelectorAll(".es-stage .part").forEach(function(g){ g.addEventListener("click", function(){ esSetInfo(g.getAttribute("data-info")); }); });
   esPane(); esButtons(); esPaint();
@@ -4269,7 +4372,7 @@ function esCheckDone(){
   if (!ok) return;
   ES.done[les.id] = true; esSave(); lbSubmit("esp32", 1, les.id); award(3, "ESP32 lesson complete!");
   var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
-  var chip = document.querySelector('[data-esl="'+ES.lesson+'"]'); if (chip && !chip.querySelector(".tick")) chip.insertAdjacentHTML("beforeend", ' <span class="tick">✔</span>');
+  var op = document.querySelector('#es-lv option[value="'+ES.lesson+'"]'); if (op && op.textContent.indexOf("✅") < 0) op.textContent = "✅ " + op.textContent;
 }
 /* ================= BUILD TRACKER (test page only) ================= */
 var IS_TEST = /test\.html$/i.test(location.pathname) || /^TEST/.test(document.title);
@@ -4349,6 +4452,19 @@ var BUILDS = [
       { t:"Try it with a real class on tablets", d:false },
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
+  { id:"compact-games", title:"🧰 Tidier game pages (dropdowns, toolboxes, long-press menus)", where:"Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer, ESP32 Lab", status:"Testing", started:"2026-12-29",
+    notes:"Owner asked to cut clutter: levels in one dropdown, parts/blocks in a 🧰 toolbox, part actions on long-press or right-click, rarely-used buttons (sound, clear, hints, speed, reset) in a ⋯ menu, explanations folded away. Shared code: GAME UI KIT (gxLevelSelect, gxOpenMenu, gxPress, gxMoreMenu). Robot Catch was already simple, so it is unchanged.",
+    checks:[
+      { t:"Shared kit: level dropdown, pop-up menu (stays on screen, closes on outside tap / Esc), long-press + right-click", d:true },
+      { t:"Chain Reaction Lab: level dropdown (✅ on solved levels), 🧰 Parts with counts, long-press a part → Turn / Longer / Shorter / Remove, ⋯ Clear + How to play", d:true },
+      { t:"Robot Coder: challenge dropdown, compact 🧰 Toolbox (long-press = what a block does), long-press a program block → Move up / down, Copy, Delete; Clear + 🐢 speed in ⋯", d:true },
+      { t:"Circuit Simulator: mission dropdown, 💡 Hint folded, 🧰 Parts, long-press a part or wire → Turn / Remove, ⋯ Day/Night, Sound, Clear", d:true },
+      { t:"Rover Lander / Binary Bots / Robot Launch: planet / mode / level dropdowns (locked while playing; Launch shows 🔒 levels), sound + hints + keyboard help in ⋯", d:true },
+      { t:"LED Designer: ✏️ Edit and 🎨 Pictures menus, long-press a frame → Copy / Delete, micro:bit steps folded", d:true },
+      { t:"ESP32 Lab: lesson dropdown (coming-soon lessons greyed), Reset code in ⋯", d:true },
+      { t:"All game tests pass on phone and computer sizes", d:true },
+      { t:"Owner check on phone, then copy to live", d:false },
     ] },
   { id:"usage-tracker", title:"📈 Usage tracker", where:"Every Play & Learn page, live and test (counts in the background) · dashboard › 📈 Usage", status:"Live", started:"2026-12-28",
     notes:"Anonymous daily totals of page/game opens, active minutes per game and level tries/wins (Robot Coder, Chain Reaction Lab), split guest / family / class and live / test. No names or child ids. Live since 28 Dec 2026 (live page counts opens, time and Robot Coder tries/wins; Chain Reaction levels are counted on the test page until that game goes live).",
