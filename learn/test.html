@@ -560,6 +560,13 @@
   .gx-hint { font-size:.8rem; color:#64748b; margin:6px 0 0; }
   .gx-menu { position:fixed; z-index:9999; min-width:210px; max-width:min(320px, calc(100vw - 16px)); max-height:min(70vh, 460px); overflow:auto; background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(11,37,69,.28); border:1px solid #e2e8f0; padding:6px; animation:gxIn .12s ease-out; }
   @keyframes gxIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  .gx-menu { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .gx-menu.grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; width:min(360px, calc(100vw - 16px)); }
+  .gx-menu.grid .gx-menu-t, .gx-menu.grid .gx-menu-note { grid-column:1/-1; }
+  .gx-menu.grid button { flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; padding:6px 2px; background:#f8fafc; min-height:60px; }
+  .gx-menu.grid .gx-mi { width:auto; font-size:1.5rem; }
+  .gx-menu.grid .gx-ml small { display:none; }
+  .gx-menu.grid .gx-ml b { font-size:.82rem; line-height:1.15; }
   .gx-menu-t { font-weight:900; color:#0b2545; padding:6px 10px 4px; font-size:.9rem; }
   .gx-menu-note { font-size:.8rem; color:#64748b; padding:4px 10px 6px; }
   .gx-menu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:none; font:inherit; padding:10px; border-radius:10px; cursor:pointer; color:#0b2545; min-height:44px; }
@@ -913,9 +920,9 @@ function gxMoreMenu(btn, howTo, extra, onSound){
 }
 function gxCloseMenu(){ if (GX.menu){ GX.menu.remove(); GX.menu = null; } }
 // items: [{ label, sub, icon, act:function, disabled, danger, note }]; where: an element (menu opens below it) or {x,y} screen point
-function gxOpenMenu(where, items, title){
+function gxOpenMenu(where, items, title, grid){
   gxCloseMenu(); GX.at = Date.now();
-  var m = document.createElement("div"); m.className = "gx-menu"; m.setAttribute("role", "menu");
+  var m = document.createElement("div"); m.className = "gx-menu" + (grid ? " grid" : ""); m.setAttribute("role", "menu");
   m.innerHTML = (title ? '<div class="gx-menu-t">'+title+'</div>' : '') + items.map(function(it, i){
     if (it.note) return '<div class="gx-menu-note">'+it.note+'</div>';
     return '<button role="menuitem" data-gxi="'+i+'"'+(it.disabled ? ' disabled' : '')+' class="'+(it.danger ? 'danger' : '')+'">'+(it.icon ? '<span class="gx-mi">'+it.icon+'</span>' : '')
@@ -934,7 +941,7 @@ function gxOpenMenu(where, items, title){
 (function(){
   document.addEventListener("pointerdown", function(e){ if (GX.menu && !GX.menu.contains(e.target) && Date.now() - GX.at > 300) gxCloseMenu(); }, true);
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") gxCloseMenu(); });
-  window.addEventListener("resize", gxCloseMenu); window.addEventListener("scroll", function(){ if (Date.now() - GX.at > 400) gxCloseMenu(); }, true);
+  window.addEventListener("resize", gxCloseMenu); window.addEventListener("scroll", function(e){ if (GX.menu && e.target && e.target.nodeType === 1 && GX.menu.contains(e.target)) return; if (Date.now() - GX.at > 400) gxCloseMenu(); }, true);
 })();
 // long-press / right-click: fn(clientX, clientY). Returns nothing; sets el._gxLong while a long-press fired (so a click can be ignored)
 function gxPress(node, fn){
@@ -1607,7 +1614,7 @@ function crToolbox(anchor){
   gxOpenMenu(anchor, Object.keys(lv.tray).map(function(t){
     var P = CR_PARTS[t], left = crLeft(t);
     return { icon:P.e, label:P.name, sub:P.does, right:sandbox ? '' : '×'+Math.max(0, left), disabled:left <= 0, act:function(){ crAddPart(t); } };
-  }), sandbox ? "🧰 Parts — tap one to add it" : "🧰 Your parts — tap one to add it");
+  }), sandbox ? "🧰 Parts — tap one to add it" : "🧰 Your parts — tap one to add it", Object.keys(lv.tray).length > 5);
 }
 function crPartTool(i, a){
   var p = crPlaced()[i]; if (!p) return; var step = Math.PI/12;
@@ -4463,6 +4470,7 @@ var BUILDS = [
       { t:"Rover Lander / Binary Bots / Robot Launch: planet / mode / level dropdowns (locked while playing; Launch shows 🔒 levels), sound + hints + keyboard help in ⋯", d:true },
       { t:"LED Designer: ✏️ Edit and 🎨 Pictures menus, long-press a frame → Copy / Delete, micro:bit steps folded", d:true },
       { t:"ESP32 Lab: lesson dropdown (coming-soon lessons greyed), Reset code in ⋯", d:true },
+      { t:"Fix: Sandbox parts list could not be scrolled (scrolling inside a menu closed it); long part lists now show as a 3-column grid that fits a phone", d:true },
       { t:"All game tests pass on phone and computer sizes", d:true },
       { t:"Owner check on phone, then copy to live", d:false },
     ] },
