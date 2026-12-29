@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 29 December 2026
+date: "Last updated: 29 December 2026"
 ---
 
 # 1. Read this first
