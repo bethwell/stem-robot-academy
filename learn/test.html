@@ -558,6 +558,7 @@
   .crg-sbx { font-size:2.6rem; width:100%; aspect-ratio:800/480; display:flex; align-items:center; justify-content:center; background:#fff3e0; border-radius:10px; margin-bottom:4px; }
   .cr-head { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
   .cr-stage { position:relative; }
+  .cr-tipbar { position:absolute; top:8px; left:8px; right:112px; background:rgba(255,251,235,.96); border:2px solid #f59e0b; border-radius:12px; padding:6px 10px; font-size:.85rem; color:#0b2545; z-index:2; box-shadow:0 2px 8px rgba(11,37,69,.15); cursor:pointer; animation:gxIn .15s ease-out; }
   .cr-corner { position:absolute; top:8px; right:8px; display:flex; gap:8px; z-index:2; }
   .cr-bulb { width:44px; height:44px; border-radius:50%; border:2px solid #fde68a; background:rgba(255,255,255,.92); font-size:1.35rem; cursor:pointer; box-shadow:0 2px 8px rgba(11,37,69,.18); display:flex; align-items:center; justify-content:center; z-index:2; }
   .cr-bulb:hover, .cr-bulb:focus-visible { background:#fffbeb; border-color:#f59e0b; outline:none; }
@@ -584,6 +585,8 @@
   .gx-menu { position:fixed; z-index:9999; min-width:210px; max-width:min(320px, calc(100vw - 16px)); max-height:min(70vh, 460px); overflow:auto; background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(11,37,69,.28); border:1px solid #e2e8f0; padding:6px; animation:gxIn .12s ease-out; }
   @keyframes gxIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
   .gx-menu { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .gx-menu.tip { max-width:min(300px, calc(100vw - 16px)); border:2px solid #ffb347; }
+  .gx-menu.tip .gx-menu-note { font-size:.95rem; color:#0b2545; line-height:1.4; }
   .gx-menu.grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; width:min(360px, calc(100vw - 16px)); }
   .gx-menu.grid .gx-menu-t, .gx-menu.grid .gx-menu-note { grid-column:1/-1; }
   .gx-menu.grid button { flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; padding:6px 2px; background:#f8fafc; min-height:60px; }
@@ -941,11 +944,11 @@ function gxMoreMenu(btn, howTo, extra, onSound){
     { note:"❓ "+howTo }
   ]));
 }
-function gxCloseMenu(){ if (GX.menu){ GX.menu.remove(); GX.menu = null; } }
+function gxCloseMenu(){ if (GX.menu){ GX.menu.remove(); GX.menu = null; if (GX.onClose){ var f = GX.onClose; GX.onClose = null; f(); } } }
 // items: [{ label, sub, icon, act:function, disabled, danger, note }]; where: an element (menu opens below it) or {x,y} screen point
 function gxOpenMenu(where, items, title, grid){
   gxCloseMenu(); GX.at = Date.now();
-  var m = document.createElement("div"); m.className = "gx-menu" + (grid ? " grid" : ""); m.setAttribute("role", "menu");
+  var m = document.createElement("div"); m.className = "gx-menu" + (grid === "tip" ? " tip" : grid ? " grid" : ""); m.setAttribute("role", grid === "tip" ? "dialog" : "menu");
   m.innerHTML = (title ? '<div class="gx-menu-t">'+title+'</div>' : '') + items.map(function(it, i){
     if (it.note) return '<div class="gx-menu-note">'+it.note+'</div>';
     return '<button role="menuitem" data-gxi="'+i+'"'+(it.disabled ? ' disabled' : '')+' class="'+(it.danger ? 'danger' : '')+'">'+(it.icon ? '<span class="gx-mi">'+it.icon+'</span>' : '')
@@ -1515,7 +1518,7 @@ function crClearCelebration(){ document.querySelectorAll(".confetti").forEach(fu
 function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; if (CRS.W && window.Matter){ Matter.Engine.clear(CRS.W.engine); } CRS.W = null; CRS.mode = "edit"; }
 
 // The game opens on a grid of levels; each level has a 🚪 door to come back to the grid
-function crOpenLevel(v){ crStopRun(); crClearCelebration(); CRS.lv = v; CRS.view = "play"; CRS.sel = -1; CRS.msg = null; renderMachines(); window.scrollTo(0, 0); }
+function crOpenLevel(v){ gxCloseMenu(); CRS.hintUntil = 0; crStopRun(); crClearCelebration(); CRS.lv = v; CRS.view = "play"; CRS.sel = -1; CRS.msg = null; renderMachines(); window.scrollTo(0, 0); }
 function crExit(){ crStopRun(); crClearCelebration(); gxCloseMenu(); CRS.view = "grid"; CRS.sel = -1; CRS.msg = null; renderMachines(); window.scrollTo(0, 0); }
 function crThumb(cv, lv){
   var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 240, hh = Math.round(w * CR_H / CR_W);
@@ -1569,16 +1572,20 @@ function renderMachines(){
   crBind();
   if (!window.Matter) crNeedMatter(function(){ if (S.tab === "machines") renderMachines(); });
   crDrawNow();
+  if (Date.now() < CRS.hintUntil && CRS.mode === "edit") crHintBar(true);
 }
 function crBind(){
   var app = el("app");
   var ex = el("cr-exit"); if (ex) ex.onclick = crExit;
   var pb = el("cr-parts"); if (pb) pb.onclick = function(){ crToolbox(pb); };
   var cb = el("cr-clear"); if (cb) cb.onclick = function(){ if (CRS.mode !== "edit") crStopRun(); gxCloseMenu(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
-  var hw = el("cr-how"); if (hw) hw.onclick = function(){ CRS.msg = { ok:true, text:"❓ <b>How to play:</b> 🧰 Tap <b>Parts</b> to add one. ✋ Drag it to move it. Long-press (or right-click) a part to turn, resize or remove it. Grey parts are fixed. Press ▶ Start to run the machine, 🧹 to clear your parts and 🚪 to go back to all levels." }; renderMachines(); };
+  var hw = el("cr-how"); if (hw) hw.onclick = function(){
+    gxOpenMenu(hw, [{ note:"🧰 Tap <b>Parts</b> to add one.<br>✋ <b>Drag</b> a part to move it.<br>👆 <b>Long-press</b> (or right-click) a part to turn, resize or remove it.<br>🩶 Grey parts are fixed.<br>▶ <b>Start</b> runs your machine, 🧹 clears your parts, 🚪 goes back to all levels." }], "❓ How to play", "tip"); };
   var go = el("cr-go"); if (go) go.onclick = crStart;
   var rs = el("cr-reset"); if (rs) rs.onclick = function(){ crStopRun(); crClearCelebration(); CRS.msg = null; renderMachines(); };
-  var hi = el("cr-hint"); if (hi) hi.onclick = function(){ crStopRun(); CRS.hintUntil = Date.now() + 5000; CRS.msg = { ok:false, text:"💡 Hint: the faint dotted shapes show one way that works. Try putting your parts there — there are other ways too!" }; renderMachines(); crHintTick(); };
+  var hi = el("cr-hint"); if (hi) hi.onclick = function(){
+    gxCloseMenu(); CRS.hintUntil = Date.now() + 8000; crHintBar(true); crHintTick(); // outline + a strip on top of the machine (doesn't cover the outline)
+  };
   var cv = el("cr-canvas"); if (!cv) return;
   cv.style.touchAction = "none";
   gxPress(cv, function(x, y){
@@ -1687,7 +1694,13 @@ function crPartMenu(i, x, y){
 function crSaveSandbox(){ if (crLevel().id !== "sandbox") return; var d = crLoad(); d.sandbox = CRS.placed.sandbox || []; crSave(d); }
 // Level 1 is the tutorial: until it's solved once, show where the ramp goes and the 3 steps
 function crTutorial(){ return CRS.mode === "edit" && crLevel().id === "ramp" && !(crLoad().done || {}).ramp; }
-function crHintTick(){ crDrawNow(); if (Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit") setTimeout(crHintTick, 250); }
+function crHintBar(on){
+  var st = document.querySelector(".cr-stage"), b = st && st.querySelector(".cr-tipbar"); if (b && !on){ b.remove(); return; }
+  if (!st || b || !on) return;
+  b = document.createElement("div"); b.className = "cr-tipbar"; b.innerHTML = "💡 Copy the <b>dotted shapes</b>!"; b.onclick = function(){ CRS.hintUntil = 0; crHintBar(false); crDrawNow(); };
+  st.appendChild(b);
+}
+function crHintTick(){ crDrawNow(); var on = Date.now() < CRS.hintUntil && S.tab === "machines" && CRS.mode === "edit"; if (on) setTimeout(crHintTick, 250); else crHintBar(false); }
 function crPoint(cv, e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * CR_W / r.width, y:(e.clientY - r.top) * CR_H / r.height }; }
 function crSize(p){
   switch (p.t){
@@ -4521,6 +4534,7 @@ var BUILDS = [
       { t:"Shared kit: level dropdown, pop-up menu (stays on screen, closes on outside tap / Esc), long-press + right-click", d:true },
       { t:"Chain Reaction Lab: level dropdown (✅ on solved levels), 🧰 Parts with counts, long-press a part → Turn / Longer / Shorter / Remove, ⋯ Clear + How to play", d:true },
       { t:"Chain Reaction Lab opens on a grid of level cards (picture of each level, ✅ solved, \"Start here\" on the next one, 🎨 Sandbox card); each level has a 🚪 door back to the grid (replaces its level dropdown)", d:true },
+      { t:"Fix: ❓ and 💡 seemed to do nothing on phones (their message appeared below the screen). ❓ now opens a bubble under the button; 💡 shows the dotted outline for 8 s with a short strip on top of the machine", d:true },
       { t:"Level screen layout: 🚪 door on the right of the level name, ❓ How to play and 💡 hint on the top-right corner of the machine, 🧹 Clear right next to ▶ Start (no ⋯ button)", d:true },
       { t:"Robot Coder: challenge dropdown, compact 🧰 Toolbox (long-press = what a block does), long-press a program block → Move up / down, Copy, Delete; Clear + 🐢 speed in ⋯", d:true },
       { t:"Circuit Simulator: mission dropdown, 💡 Hint folded, 🧰 Parts, long-press a part or wire → Turn / Remove, ⋯ Day/Night, Sound, Clear", d:true },
