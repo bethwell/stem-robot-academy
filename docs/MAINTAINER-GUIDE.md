@@ -492,7 +492,7 @@ Follow the **👤 Family accounts** build in the Builds tracker. In short: Site 
 
 # 9B. Paid tracks — enrollments and premium lessons (test page; live page still uses the old lock)
 
-**The rule:** payment is **per child**, and one payment unlocks **one track** (Mini-makers, Mega-makers or Sumo-makers) **for one year**. Level 1 lessons stay free for everyone.
+**The rule:** payment is **per child**, and one payment unlocks **one track** (Mini-makers, Mega-makers or Sumo-makers) **for one year**. By default Level 1 lessons are free for everyone and Level 2–3 lessons are paid; since 30 December 2026 any lesson (and any game, level or lab lesson) can be switched between free and paid in the dashboard — see 9I.
 
 ## 9B.1 How it is protected
 
@@ -595,7 +595,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 
 | Signed in as | Sidebar |
 |---|---|
-| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 📚 Premium lessons · ⚠️ Check scores · 🕒 Activity log |
+| **Admin** | 📊 Overview · 👨‍👩‍👧 Families & paid tracks · 🏫 Classes · 👩‍🏫 Teachers · 🗂️ Content · ⚠️ Check scores · 🕒 Activity log |
 | **Teacher** | 🏫 My classes only (their own classes) |
 | Anyone else | "No access" |
 
@@ -606,7 +606,7 @@ Play & Learn ACCOUNTS block (child side only): `acStartJoin`, `acRenderJoin`, `a
 - **Activity log:** who changed what and when (section 9F).
 - **Learner progress (admins and teachers):** in a class, a **📈 Class summary** (children, active this week, stars, % of quiz answers right, coding challenges solved, average progress), extra table columns (✅ Quizzes, 🤖 Coding, ⚡ Circuits, 🔬 Experiments, 📈 Progress bar) and **📥 Download report (CSV)** (opens in Excel/Google Sheets). Tap a child's name for their **progress page**: every lesson quiz (right / wrong / not yet), coding challenges with blocks used, Circuit Lab missions, hands-on experiments, games, last active and an overall % (activities done out of all lessons + challenges + missions + experiments). Admins also get **📈 View progress** next to each child under Families & paid tracks. Teachers only see children in their own classes (enforced by the database).
   - Code: `learn/admin.html` reports block — `R_LESSONS`, `R_CODE`, `R_CIRC`, `R_EXP` (names must match `learn/index.html`; update them when lessons, challenges, missions or experiments are added), `report()`, `childPage()`, `classCsv()`. Quiz and coding results only exist from 17 Dec 2026 onwards (see 6.7).
-- **Premium lessons:** read-only list of the Level 2–3 lessons in the database (edit them as in 9B.4).
+- **🗂️ Content:** switch any lesson, game, game level or lab lesson between free and paid (section 9I). It replaces the old read-only "Premium lessons" list; lessons kept in the database are marked 🔐 *database* there (edit their text as in 9B.4).
 
 ## 9D.2 Teacher accounts (created by MiniMakers)
 
@@ -684,6 +684,7 @@ Nylon Pay KYC Level 1 approved (national ID + phone in your name; 10M UGX/month)
 | Children | added, removed, avatar / nickname / age group changed (says what changed), picture password reset | "Zawadi: avatar 🦁 → 🚀" |
 | Teachers | account created, temporary password issued, removed | "Temporary password issued for teacher@school.ug" |
 | Premium lessons | added, edited, removed (the old lesson text is kept) | "Premium lesson mega-3-1 (mega, level 3) edited" |
+| 🗂️ Content switches | an item made free or paid, its track changed, or set back to default (filter: 🗂️ Content switches) | "game:machines is now PAID (Mega-makers track)" |
 | Admins | added, removed | |
 | Leaderboard | an admin removed a child's scores (with a copy of every removed result); children/classes switched on or off the public board, children hidden | "Removed tendo's Robot Catch leaderboard scores for December 2026 (1 results, best 5000)" |
 
@@ -779,6 +780,38 @@ Each count is split by **who**: `guest` (not signed in), `family` (family child 
 - **Honest limits:** numbers are approximate (a rough minute count, and opens count page switches, not separate children). They are for spotting trends, not exact reporting.
 - The Privacy Notice (`learn/privacy.html`) describes these anonymous totals in its summary and sections 2, 3, 4 and 7. If you start counting anything new, update it there first.
 
+# 9I. 🗂️ Content management — free or paid, item by item (test page, 30 December 2026)
+
+Dashboard › **🗂️ Content** lets an admin switch any **lesson**, **whole game**, **game level** or **lab lesson** between **free** (everyone) and **paid**. A paid item opens only for a child enrolled in its **track** (enroll children as in 9B.3). Lessons are always paid in their own track; for games, levels and lab lessons the admin picks the track (a sensible one is suggested from the game's age). Free things stay open to everyone, guests included.
+
+## 9I.1 Using it
+
+1. Dashboard › 🗂️ Content. Filter with **All / Lessons / Games / Game levels / Lab lessons**, search, or tick **Only paid**.
+2. Press **Free** or **💳 Paid** on a row; for games, levels and lab lessons choose the track in **Unlocked by**. It saves straight away.
+3. **↺ Default** puts an item back to how it was built (Level 1 lessons free, Level 2–3 lessons paid, everything else free).
+4. Children see the change the next time they open or refresh Play & Learn. Every change is in 🕒 Activity log › 🗂️ Content switches.
+
+## 9I.2 What children see
+
+| Content | When it is paid and the child isn't enrolled in its track |
+|---|---|
+| Lesson | 🔒 on its button; opening it shows the premium lesson card with Enroll / Sign in / Choose who is playing / 💳 Pay. A level whose lessons are all locked shows one "Unlock Level n lessons" card (as before). |
+| Whole game | Its card on Games (or Learn, for Circuit Lab) shows 🔒 *track*; opening it shows a lock card with the same buttons and ← Back. |
+| Chain Reaction level | Greyed card with 🔒 *track* on the level grid; opening it shows the lock card with the 🚪 door. |
+| Other game levels / lab lessons | 🔒 in the dropdown (Robot Coder, Circuit missions, Lander planets, Binary modes, Launch levels, ESP32 lessons) or on the experiment card (Circuit Lab); picking it keeps the current one and shows a lock bubble. If the level a child was on becomes paid, the game moves to the first open one; if every level is paid, the whole game shows the lock card. |
+
+Admins signed in on Play & Learn can open paid games and levels to check them (not database lessons — enroll a test child for those).
+
+## 9I.3 How it works
+
+- **Table `content_access`** — one row per item that was changed from its default: `key`, `paid`, `track` (`mini`/`mega`/`sumo`, required when paid), `updated_at`, `updated_by`. Everyone can read it (it only says what is free or paid); only admins can add, change or delete rows. A trigger writes every change to the activity log (`content.insert/update/delete`). Migrations: `content_access`, `content_access_class_lessons`, `content_access_lock_trigger_fns`.
+- **Keys:** `lesson:<id>` (database lessons use their `pid`, page lessons `track-title` in lowercase, e.g. `lesson:mini-what-is-a-robot` — **renaming a lesson's title changes its key**, so set its switch again), `game:<tab>` (`coder`, `game`, `lander`, `binary`, `launch`, `leds`, `machines`, `lab`, `esp32`), `level:machines:<level id>`, `level:coder:c1…c6`, `level:sim:1…10`, `level:lander:<planet>`, `level:binary:<mode id>`, `level:launch:1…12`, `lab:esp32:<lesson id>`, `lab:circuit:<experiment id>`.
+- **Database lessons switched to free** are served to everyone by `free_lessons()`; `premium_lessons` and `class_premium_lessons` follow the switches too.
+- **Protection:** lessons kept in the database stay truly protected (their text is never in the page). Everything else that is switched to paid is behind a **lock screen**: that stops children, but someone who reads the page code could still get at it. That was the owner's choice (30 Dec 2026). If something needs real protection, its content has to move into the database like the Level 2–3 lessons.
+- **Page code** (CONTENT ACCESS block in the ACCOUNTS area of `learn/test.html`): `CA` (the switches, loaded by `caLoad()` when the page starts), `caRule`, `caOpen(key, default)`, `caLesson(lesson)`, `caLockCard`, `caLockBubble`, `caPick` (dropdown guard), `caMark` (🔒 prefix), `caGameOpen` + `renderGameLock` (checked first in `render()`), and `caCatalog()` — the list of everything that can be switched.
+- **The dashboard's list comes from the page:** 🗂️ Content opens `test.html?catalog=1` hidden and reads `caCatalog()`, so new lessons, games, levels and lab lessons appear there by themselves. In that mode the page doesn't sign in or count usage. When you add a new kind of content, add it to `caCatalog()` and guard it with `caOpen`.
+- **Live page:** not copied yet — it needs the paid tracks (9B) on the live page first.
+
 # 10. Other pages
 
 | Page | Address | Notes |
@@ -866,6 +899,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-30 | *(test page)* Chain Reaction: "How to play" moved from the ⋯ menu to a ❓ button beside the 💡 on the machine's top-right corner; the ⋯ button is removed. |
 | 2026-12-30 | *(test page)* Fix: on phones ❓ and 💡 looked like they did nothing, because their text appeared below the bottom of the screen. ❓ now opens a bubble right under the button; 💡 shows the dotted outline for 8 s with a short strip on top of the machine (so the outline isn't covered). `gxOpenMenu` got a `"tip"` style for text bubbles. |
 | 2026-12-30 | **Live:** tidier game pages copied to `learn/index.html` for live user testing: GAME UI KIT, Chain Reaction Lab level grid with 🚪 door / ❓ / 💡 / 🧹 layout, and the dropdowns, 🧰 toolboxes, long-press menus and ⋯ menus in Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer and ESP32 Lab. Styles copied whole (test is a superset). Lessons, paid tracks, class codes and payments unchanged on live; Learn page checked identical. |
+| 2026-12-30 | *(test page + dashboard + database)* **🗂️ Content management** (section 9I): dashboard page replacing "Premium lessons" switches any lesson, whole game, game level or lab lesson between free and paid (paid items open only for children enrolled in their track; lessons always in their own track). Table `content_access` (public read, admin write, activity log), `free_lessons()`, `premium_lessons`/`class_premium_lessons` follow the switches. Play & Learn shows 🔒 marks, lock cards and lock bubbles. Pop-ups now close when you move to another page. |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

@@ -542,6 +542,9 @@
 
   /* Chain Reaction Lab */
   .cr-panel { padding:14px; }
+  .ca-lock { text-align:center; padding:22px 16px; } .ca-lock-ic { font-size:2.6rem; margin-bottom:4px; } .ca-lock h3 { color:#0b2545; margin:0 0 6px; } .ca-lock-t { color:#475569; margin:0 0 12px; }
+  .gx-menu .ca-lock { padding:4px 0 0; text-align:left; }
+  .ca-tag { position:absolute; top:10px; right:10px; background:rgba(11,37,69,.85); color:#fff; font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:999px; }
   /* Chain Reaction level grid + 🚪 exit */
   .crg { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
   .crg-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; background:#fff; border:2px solid #e2e8f0; border-radius:16px; padding:8px 8px 10px; font:inherit; color:#0b2545; cursor:pointer; box-shadow:0 2px 6px rgba(11,37,69,.06); transition:transform .12s, box-shadow .12s; }
@@ -551,6 +554,8 @@
   .crg-th { width:100%; aspect-ratio:800/480; border-radius:10px; display:block; background:#e0f2fe; margin-bottom:4px; }
   .crg-n { position:absolute; top:12px; left:12px; background:#0b2545; color:#fff; font-weight:900; border-radius:999px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
   .crg-ok { position:absolute; top:10px; right:12px; font-size:1.3rem; }
+  .crg-card.locked { opacity:.85; } .crg-card.locked .crg-th { filter:grayscale(.7); }
+  .crg-lock { position:absolute; top:12px; right:12px; background:#0b2545; color:#fff; font-weight:800; font-size:.68rem; padding:3px 8px; border-radius:999px; }
   .crg-go { position:absolute; top:12px; right:12px; background:#ff8c00; color:#fff; font-weight:900; font-size:.72rem; padding:3px 8px; border-radius:999px; }
   .crg-t { font-weight:900; font-size:1rem; }
   .crg-s { font-size:.78rem; color:#475569; line-height:1.25; }
@@ -819,7 +824,7 @@ function renderLearn(){
     var labMissions = (typeof L !== "undefined" && L.done) ? Object.keys(L.done).length : 0;
     html += '</div><h2 class="page-title" style="margin-top:22px">🔬 Labs</h2>'
       + '<p class="page-sub">Build and test circuits — on screen and for real.</p><div class="card-grid">'
-      + '<button class="card g-teal" data-labgo="lab"><div class="big">⚡</div><h3>Circuit Lab</h3><p>Simulator missions + real hands-on experiments with batteries, LEDs, motors and buzzers.</p><span class="go">✅ '+labMissions+' / 10 missions →</span></button>'
+      + '<button class="card g-teal" data-labgo="lab" style="position:relative">'+(caRule("game:lab").paid ? '<span class="ca-tag">'+(caGameOpen("lab") ? '✅ ' : '🔒 ')+caTrackObj(caTrackOf("game:lab")).name+'</span>' : '')+'<div class="big">⚡</div><h3>Circuit Lab</h3><p>Simulator missions + real hands-on experiments with batteries, LEDs, motors and buzzers.</p><span class="go">✅ '+labMissions+' / 10 missions →</span></button>'
       + '</div></div>';
     var app = el("app"); app.innerHTML = html;
     app.querySelectorAll("[data-labgo]").forEach(function(b){
@@ -843,15 +848,17 @@ function renderLearn(){
     + '<button class="btn-primary" id="back-tracks" style="background:#123a6b">← All tracks</button></div>'
     + '<p class="page-sub">'+track.ages+' — '+track.desc+'</p>'
     + (trackUnlocked(S.track) ? '<div class="enr-badge">✅ '+acEsc(AC.child.nickname)+' is enrolled in '+track.name+' until '+acDate(AC.enr[S.track])+'</div>' : '');
+  var pill = function(bg, bd, fg, t){ return '<span style="background:'+bg+';border:1px solid '+bd+';color:'+fg+';font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">'+t+'</span>'; };
   LEVELS.forEach(function(L){
     var lvlLessons = trackLessons.filter(function(o){ return o.l.level===L.n; });
+    if (!lvlLessons.length) return;
+    var st = lvlLessons.map(function(o){ return caLesson(o.l); }), allFree = st.every(function(x){ return !x.paid; }), anyOpen = st.some(function(x){ return x.open; }), allOpen = st.every(function(x){ return x.open; });
     html += '<div style="margin-bottom:22px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">'
       + '<span style="font-size:1.5rem">'+L.emoji+'</span><h3 style="font-weight:800;font-size:1.05rem;color:#123">'+L.name+'</h3>'
-      + (L.free ? '<span style="background:#dcfce7;border:1px solid #4ade80;color:#166534;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">FREE</span>'
-                : (trackUnlocked(S.track) ? '<span style="background:#dcfce7;border:1px solid #4ade80;color:#166534;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">✅ UNLOCKED</span>'
-                : '<span style="background:#fff3e0;border:1px solid #ffb466;color:#92400e;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px">🔒 PREMIUM</span>'))
+      + (allFree ? pill("#dcfce7","#4ade80","#166534","FREE") : allOpen ? pill("#dcfce7","#4ade80","#166534","✅ UNLOCKED")
+         : anyOpen ? pill("#fff3e0","#ffb466","#92400e","🔒 SOME PREMIUM") : pill("#fff3e0","#ffb466","#92400e","🔒 PREMIUM"))
       + '<span style="color:#888;font-size:.75rem;font-weight:600">'+L.desc+'</span></div>';
-    if (!L.free && !trackUnlocked(S.track)){
+    if (!anyOpen){
       html += '<div class="lesson-card" style="padding:20px;text-align:center">'
         + '<div style="font-size:2.6rem;margin-bottom:6px">🔒</div>'
         + '<p style="font-weight:800;color:#123;margin-bottom:4px">Unlock Level '+L.n+' lessons</p>'
@@ -859,23 +866,23 @@ function renderLearn(){
         + enrLockHtml(track) + '</div>';
     } else {
       html += '<div class="lesson-pills">';
-      lvlLessons.forEach(function(o){
+      lvlLessons.forEach(function(o, k){
         var idx = trackLessons.indexOf(o);
-        html += '<button class="pill'+(idx===S.lesson?" active":"")+'" data-l="'+idx+'">'+o.l.emoji+' '+o.l.title+'</button>';
+        html += '<button class="pill'+(idx===S.lesson?" active":"")+'" data-l="'+idx+'">'+(st[k].open ? '' : '🔒 ')+o.l.emoji+' '+o.l.title+'</button>';
       });
       html += '</div>';
     }
     html += '</div>';
   });
   var l = trackLessons[S.lesson] ? trackLessons[S.lesson].l : trackLessons[0].l;
-  var premLoading = false;
-  if (l && l.pid && trackUnlocked(S.track)){
+  var premLoading = false, lst = l ? caLesson(l) : null;
+  if (l && l.pid && lst.open){
     if (AC.prem[l.pid]) l = AC.prem[l.pid];
-    else { premLoading = true; acFetchPremium(S.track); }
+    else { premLoading = true; if (lst.paid) acFetchPremium(lst.track); else caLoad(); } // free database lessons come with the switches
   }
   if (premLoading){
     html += '<div class="lesson-card" style="padding:28px;text-align:center"><div style="font-size:2.4rem">⏳</div><p style="font-weight:800;color:#123;margin-top:6px">Loading your lesson…</p></div>';
-  } else if (l && (!l.level || l.level===1 || trackUnlocked(S.track))){
+  } else if (l && lst.open && l.content){
     html += '<div class="lesson-card"><div class="lesson-head" style="background:'+l.color+'">'
     + '<div class="big">'+l.emoji+'</div><h3>'+l.title+'</h3><span class="age-tag">Ages '+l.age+'</span>'+(l.track?' <span class="age-tag">🚩 '+l.track+'</span>':'')+(l.video?'<span class="video-badge">▶ VIDEO</span>':'')+'</div>'
     + '<div class="lesson-body">';
@@ -1042,13 +1049,18 @@ function coderReset(ch){ S.robot = chStart0(ch); S.ptick = 0; S.crashAt = null; 
 function chStart0(ch){ return ch.start ? chStart(ch) : { x:0, y:0, dir:0 }; }
 
 function renderCoder(){
+  if (!caOpen("level:coder:c" + (S.challenge + 1))){ // current challenge was made paid: move to the first open one
+    var oc = -1; CHALLENGES.some(function(c, i){ if (caOpen("level:coder:c" + (i+1))){ oc = i; return true; } });
+    if (oc < 0){ el("app").innerHTML = '<div class="page">'+caLockCard("🤖", "Robot Coder", caTrackOf("level:coder:c1"), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
+    S.challenge = oc; S.program = []; S.coderMsg = null; S.fac = null; S.robot = null;
+  }
   var ch = CHALLENGES[S.challenge];
   if (S.robot === null) coderReset(ch);
   if (chIsFactory(ch) && !S.fac) S.fac = facNew(ch);
   var pal = ch.palette || CODER_PALETTE, limit = ch.maxBlocks, over = limit && S.program.length > limit;
   var cdone = REC.code || {}; // challenges solved (best block count per challenge name)
   var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
-    + '<div class="gx-bar">'+gxLevelSelect("c-lvl", CHALLENGES.map(function(c, i){ return { v:i, label:(i+1)+'. '+c.name, done:!!cdone[c.name] }; }), S.challenge, "Choose a challenge")+'</div>'
+    + '<div class="gx-bar">'+gxLevelSelect("c-lvl", CHALLENGES.map(function(c, i){ return { v:i, label:caMark("level:coder:c"+(i+1))+(i+1)+'. '+c.name, done:!!cdone[c.name] }; }), S.challenge, "Choose a challenge")+'</div>'
     + '<p class="gx-goal"><b>🎯 Goal:</b> '+ch.hint+'</p>';
   var cats = BLOCK_CATS.filter(function(c){ return pal.some(function(t){ return BLOCK_INFO[t].cat === c.id; }); });
   if (!cats.some(function(c){ return c.id === S.palTab; })) S.palTab = cats[0].id;
@@ -1086,7 +1098,9 @@ function renderCoder(){
   else html += '<p class="tiny-tip">🤖 arrow shows the direction. Turns rotate the robot in place.'+(ch.patrol ? ' <b>Red 🤖 = patrol robot.</b> It moves one square every time any block runs — even ⏳ Wait.' : '')+(ch.conds ? ' 🔍 The sensor checks the square in front of the robot.' : '')+'</p></div></div></div>';
   var app = el("app"); app.innerHTML = html;
   app.querySelectorAll("[data-paltab]").forEach(function(b){ b.onclick = function(){ S.palTab = b.getAttribute("data-paltab"); render(); }; });
-  el("c-lvl").onchange = function(){ if (S.running){ this.value = S.challenge; return; } S.challenge = +this.value; S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); };
+  el("c-lvl").onchange = function(){ if (S.running){ this.value = S.challenge; return; }
+    if (!caPick(this, "level:coder:c" + (+this.value + 1), "🤖", CHALLENGES[+this.value].name, S.challenge)) return;
+    S.challenge = +this.value; S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); };
   app.querySelectorAll("[data-add]").forEach(function(b){ gxPress(b, function(x, y){ var t = b.getAttribute("data-add"), i = blockInfo(t, ch);
     gxOpenMenu(b, [{ note:i.does }, { icon:"＋", label:"Add to my program", act:function(){ b.click(); } }], i.e+" "+i.name); }); });
   app.querySelectorAll(".blk-row").forEach(function(r){ gxPress(r, function(x, y){ if (S.running) return; coderBlockMenu(+r.getAttribute("data-row"), x, y); }); });
@@ -1534,9 +1548,10 @@ function renderCrGrid(){
   var h = '<div class="page"><h2 class="page-title">⚙️ Chain Reaction Lab</h2>'
     + '<p class="page-sub">Build crazy machines that do a job! Pick a level — <b>'+solved+' of '+CR_LEVELS.length+'</b> solved.</p><div class="crg">';
   CR_LEVELS.forEach(function(l, i){
-    h += '<button class="crg-card'+(done[l.id] ? ' done' : '')+(i === next ? ' next' : '')+'" data-crg="'+i+'" aria-label="Level '+(i+1)+': '+l.name+(done[l.id] ? ', solved' : '')+'">'
+    var lk = !caOpen("level:machines:" + l.id);
+    h += '<button class="crg-card'+(done[l.id] ? ' done' : '')+(i === next && !lk ? ' next' : '')+(lk ? ' locked' : '')+'" data-crg="'+i+'" aria-label="Level '+(i+1)+': '+l.name+(done[l.id] ? ', solved' : '')+(lk ? ', locked' : '')+'">'
       + '<canvas class="crg-th" data-crth="'+i+'"></canvas><span class="crg-n">'+(i+1)+'</span>'
-      + (done[l.id] ? '<span class="crg-ok">✅</span>' : (i === next ? '<span class="crg-go">Start here</span>' : ''))
+      + (lk ? '<span class="crg-lock">🔒 '+caTrackObj(caTrackOf("level:machines:" + l.id)).name+'</span>' : done[l.id] ? '<span class="crg-ok">✅</span>' : (i === next ? '<span class="crg-go">Start here</span>' : ''))
       + '<span class="crg-t">'+l.name+'</span><span class="crg-s">🧪 '+l.idea+'</span></button>';
   });
   h += '<button class="crg-card sbx" data-crg="sandbox" aria-label="Sandbox: build anything"><span class="crg-sbx">🎨</span><span class="crg-t">Sandbox</span><span class="crg-s">Every part — build anything you like!</span></button>';
@@ -1548,12 +1563,18 @@ function renderCrGrid(){
 }
 function renderMachines(){
   if (CRS.view !== "play") return renderCrGrid();
+  if (CRS.lv !== "sandbox" && !caOpen("level:machines:" + crLevel().id)){ // 🔒 paid level: header with the 🚪 door + lock card
+    var ll = crLevel();
+    el("app").innerHTML = '<div class="page"><div class="panel cr-panel"><div class="cr-head"><div class="cr-head-t"><small>⚙️ Chain Reaction Lab · Level '+(CRS.lv+1)+' of '+CR_LEVELS.length+'</small><b>'+ll.name+'</b></div>'
+      + '<button class="cr-exit" id="cr-exit" title="Back to all levels" aria-label="Back to all levels">🚪</button></div>'+caLockCard("⚙️", ll.name, caTrackOf("level:machines:" + ll.id))+'</div></div>';
+    el("cr-exit").onclick = crExit; return;
+  }
   var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
   var left = 0; Object.keys(lv.tray).forEach(function(t){ left += sandbox ? 0 : Math.max(0, crLeft(t)); });
   var h = '<div class="page"><div class="panel cr-panel"><div class="cr-head">'
     + '<div class="cr-head-t"><small>⚙️ Chain Reaction Lab · '+(sandbox ? 'free build' : 'Level '+(CRS.lv+1)+' of '+CR_LEVELS.length)+'</small><b>'+(sandbox ? '🎨 Sandbox' : lv.name)+(done[lv.id] ? ' ✅' : '')+'</b></div>'
     + '<button class="cr-exit" id="cr-exit" title="Back to all levels" aria-label="Back to all levels">🚪</button></div>'
-    + '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>'
+    + (!sandbox && !caOpen("level:machines:" + lv.id) ? '' : '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>')
     + (sandbox ? '' : '<details class="gx-info"><summary>🧪 The science: '+lv.idea+'</summary>'+(lv.learn || '')+'</details>')
     + (crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>🧰 Parts</b> and pick the Ramp. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')
     + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
@@ -2055,9 +2076,12 @@ function anyOn(type){ return L.comps.some(function(c){ return c.type === type &&
 
 /* ---------- Page ---------- */
 function renderSim(){
+  if (!caOpen("level:sim:" + (L.level + 1))){ var oi = -1; LEVELS.some(function(l, i){ if (caOpen("level:sim:" + (i+1))){ oi = i; return true; } });
+    if (oi < 0){ el("app").innerHTML = '<div class="page">'+caLockCard("🖥️", "Circuit Simulator", caTrackOf("level:sim:1"), "← Circuit Lab")+'</div>'; el("ca-back").onclick = function(){ labGo("hub"); }; return; }
+    L.level = oi; L.comps = []; L.wires = []; L.sel = null; L.pending = null; L.solved = false; }
   var lv = LEVELS[L.level];
   var html = '<div class="page"><button class="back-btn" id="lab-back">← Circuit Lab</button><h2 class="page-title">🖥️ Circuit Simulator</h2>'
-    + '<div class="gx-bar">'+gxLevelSelect("lab-lvl", LEVELS.map(function(l, i){ return { v:i, label:(i+1)+'. '+l.title, done:L.done[i] }; }), L.level, "Choose a mission")+'</div>'
+    + '<div class="gx-bar">'+gxLevelSelect("lab-lvl", LEVELS.map(function(l, i){ return { v:i, label:caMark("level:sim:"+(i+1))+(i+1)+'. '+l.title, done:L.done[i] }; }), L.level, "Choose a mission")+'</div>'
     + '<p class="gx-goal"><b>🎯 '+(lv.check ? "Mission:" : "Goal:")+'</b> '+lv.goal+'</p>'
     + '<details class="gx-info"><summary>💡 Hint</summary>'+lv.hint+'</details>'
     + '<div class="cr-ctrl" style="margin:0 0 8px"><button class="gx-btn tb" id="lab-parts">🧰 Parts</button><span id="lab-status" class="lab-status" style="flex:1;margin:0;align-self:center"></span><button class="btn-clear" id="lab-more" title="More" aria-label="More options">⋯</button></div>'
@@ -2097,6 +2121,7 @@ function renderSim(){
 }
 
 function labSetLevel(i){
+  if (!caPick(el("lab-lvl"), "level:sim:" + (i+1), "🖥️", LEVELS[i].title, L.level)) return;
   L.level = i; L.comps = []; L.wires = []; L.sel = null; L.pending = null; L.solved = false; L.okTime = 0;
   L.night = false; L.shortWarned = false; labSave(); render();
   setTimeout(function(){ var b = el("lab-board"); if (b && b.scrollIntoView) b.scrollIntoView({ block:"nearest", behavior:"smooth" }); }, 50);
@@ -2705,7 +2730,7 @@ function backBar(label, fn){ return '<button class="back-btn" id="lab-back">← 
 function renderGuideList(){
   var cards = EXPS.map(function(x, i){
     var d = prD(x.id);
-    return '<button class="exp-card'+(d.done?" done":"")+'" data-exp="'+i+'"><div class="ec-n">'+(i+1)+'</div><div class="ec-e">'+x.e+'</div>'
+    return '<button class="exp-card'+(d.done?" done":"")+'" data-exp="'+i+'"><div class="ec-n">'+caMark("lab:circuit:"+x.id)+(i+1)+'</div><div class="ec-e">'+x.e+'</div>'
       + '<div class="ec-t">'+x.title+'</div><div class="ec-m">⏱ '+x.time+' · '+"⚡".repeat(x.level)+'</div>'
       + (d.done ? '<div class="ec-ok">✅ Done</div>' : '') + '</button>';
   }).join("");
@@ -2721,7 +2746,9 @@ function renderGuideList(){
     + '<details class="kit"><summary>🧺 What you need for all the experiments</summary><ul>'+kit+'</ul></details>'
     + '<div class="exp-grid">'+cards+'</div></div>';
   el("lab-back").onclick = function(){ labGo("hub"); };
-  document.querySelectorAll("[data-exp]").forEach(function(b){ b.onclick = function(){ P.exp = +b.getAttribute("data-exp"); render(); window.scrollTo(0, 0); }; });
+  document.querySelectorAll("[data-exp]").forEach(function(b){ b.onclick = function(){ var xi = +b.getAttribute("data-exp"), x = EXPS[xi];
+    if (!caOpen("lab:circuit:" + x.id)){ caLockBubble(b, x.e, x.title, caTrackOf("lab:circuit:" + x.id)); return; }
+    P.exp = xi; render(); window.scrollTo(0, 0); }; });
 }
 
 /* simple picture of a loop circuit: battery on the left, parts along the top */
@@ -3443,16 +3470,21 @@ function landerSave(){ try { localStorage.setItem("miniMakersLander", JSON.strin
 var LANDER = { thrust:78, side:34, burn:11, sideBurn:4, safeVy:42, safeVx:26 };
 
 function renderLander(){
+  if (!caOpen("level:lander:" + LD.planet)){ var op = Object.keys(PLANETS).filter(function(k){ return caOpen("level:lander:" + k); })[0];
+    if (!op){ el("app").innerHTML = '<div class="page">'+caLockCard("🚀", "Rover Lander", caTrackOf("level:lander:" + LD.planet), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
+    LD.planet = op; LD.state = "menu"; LD.level = 1; LD.score = 0; }
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🚀 Rover Lander</h2>'
     + '<p class="page-sub">Land your rover gently on the pad — watch your fuel!</p>'
-    + '<div class="gx-bar">'+gxLevelSelect("ld-pl", Object.keys(PLANETS).map(function(k){ var p = PLANETS[k]; return { v:k, label:p.emoji+' '+p.name+(k==="earth"?" (hard)":"") }; }), LD.planet, "Choose a planet", LD.state === "fly", "🪐")
+    + '<div class="gx-bar">'+gxLevelSelect("ld-pl", Object.keys(PLANETS).map(function(k){ var p = PLANETS[k]; return { v:k, label:caMark("level:lander:"+k)+p.emoji+' '+p.name+(k==="earth"?" (hard)":"") }; }), LD.planet, "Choose a planet", LD.state === "fly", "🪐")
     + '<button class="btn-clear" id="ld-more" title="More" aria-label="More options">⋯</button></div>'
     + '<div class="game-stats"><span id="ld-score">🏆 '+LD.score+'</span><span id="ld-lvl">🛬 Landing '+LD.level+'</span><span id="ld-best">🥇 Best '+(LD.best[LD.planet]||0)+'</span></div>'
     + '<div id="ld-area"><canvas id="ld-canvas" style="display:block;width:100%;height:100%"></canvas><div id="ld-ov"></div></div>'
     + '<div class="ld-ctrl"><button class="ld-btn" data-b="left">◀</button><button class="ld-btn ld-main" data-b="up">🔥 THRUST</button><button class="ld-btn" data-b="right">▶</button></div>'
     + '</div>';
   LD.cv = el("ld-canvas"); LD.cx = LD.cv.getContext("2d"); landerSize();
-  el("ld-pl").onchange = function(){ if (LD.state === "fly"){ this.value = LD.planet; return; } LD.planet = this.value; LD.state = "menu"; LD.level = 1; LD.score = 0; render(); };
+  el("ld-pl").onchange = function(){ if (LD.state === "fly"){ this.value = LD.planet; return; }
+    if (!caPick(this, "level:lander:" + this.value, PLANETS[this.value].emoji, PLANETS[this.value].name, LD.planet)) return;
+    LD.planet = this.value; LD.state = "menu"; LD.level = 1; LD.score = 0; render(); };
   el("ld-more").onclick = function(){ gxMoreMenu(this, "Hold 🔥 to fire the engine, ◀ ▶ to drift sideways. On a keyboard: ↑ or Space, and ← →.", null, function(){ if (G.muted) landerEngine(false); }); };
   document.querySelectorAll(".ld-btn").forEach(function(b){
     var k = b.getAttribute("data-b");
@@ -3669,9 +3701,12 @@ function binTotal(){ var v = binValues(), s = 0; BB.bits.forEach(function(b, i){
 function binTarget(){ var front = null; BB.bots.forEach(function(b){ if (!b.done && (!front || b.x > front.x)) front = b; }); return front; }
 
 function renderBinary(){
+  if (!caOpen("level:binary:" + BB.mode)){ var om = BMODES.filter(function(m){ return caOpen("level:binary:" + m.id); })[0];
+    if (!om){ el("app").innerHTML = '<div class="page">'+caLockCard("🔢", "Binary Bots", caTrackOf("level:binary:" + BB.mode), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
+    BB.mode = om.id; BB.state = "menu"; BB.score = 0; }
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🔢 Binary Bots</h2>'
     + '<p class="page-sub">Flip the dot cards so they add up to the robot\'s number — before it reaches the door!</p>'
-    + '<div class="gx-bar">'+gxLevelSelect("bb-md", BMODES.map(function(m){ return { v:m.id, label:m.name+' — '+m.sub }; }), BB.mode, "Choose a mode", BB.state === "play", "🔢")
+    + '<div class="gx-bar">'+gxLevelSelect("bb-md", BMODES.map(function(m){ return { v:m.id, label:caMark("level:binary:"+m.id)+m.name+' — '+m.sub }; }), BB.mode, "Choose a mode", BB.state === "play", "🔢")
     + '<button class="btn-clear" id="bb-more" title="More" aria-label="More options">⋯</button></div>'
     + '<div class="game-stats"><span id="bb-score">🏆 '+BB.score+'</span><span id="bb-lives">'+binLives()+'</span><span id="bb-best">🥇 Best '+(BB.best[BB.mode]||0)+'</span>'+(BB.hint ? '<span>💡 Hints on</span>' : '')+'</div>'
     + '<div id="bb-area"><canvas id="bb-canvas" style="display:block;width:100%;height:100%"></canvas><div id="bb-ov"></div></div>'
@@ -3679,7 +3714,10 @@ function renderBinary(){
     + '<div class="bb-cards" id="bb-cards"></div>'
     + '</div>';
   BB.cv = el("bb-canvas"); BB.cx = BB.cv.getContext("2d"); binSize();
-  el("bb-md").onchange = function(){ if (BB.state === "play"){ this.value = BB.mode; return; } BB.mode = +this.value; BB.state = "menu"; BB.score = 0; render(); };
+  el("bb-md").onchange = function(){ if (BB.state === "play"){ this.value = BB.mode; return; }
+    var md = BMODES.filter(function(m){ return String(m.id) === this.value; }, this)[0] || {};
+    if (!caPick(this, "level:binary:" + this.value, "🔢", md.name || "This mode", BB.mode)) return;
+    BB.mode = +this.value; BB.state = "menu"; BB.score = 0; render(); };
   el("bb-more").onclick = function(){ gxMoreMenu(this, "Start with the BIGGEST card. If it isn't bigger than the number, flip it up, then move to the next one.",
     [{ icon:"💡", label:BB.hint ? "Hints off" : "Hints on", sub:"Show which cards to flip", act:function(){ BB.hint = !BB.hint; binSave(); render(); } }]); };
   if (BB.bits.length !== BB.mode) BB.bits = new Array(BB.mode).fill(0);
@@ -3925,7 +3963,7 @@ function lSimulate(L, angle, power){
 /* ---------- Page ---------- */
 function renderLaunch(){
   var lv = Math.min(LN.maxLevel, 12), opts = [];
-  for (var i = 1; i <= Math.max(9, lv); i++){ var wd = lWorld(i); opts.push({ v:i, label:'Level '+i+' '+wd.emoji+(i>LN.maxLevel?' 🔒':''), disabled:i > LN.maxLevel, done:i < LN.maxLevel }); }
+  for (var i = 1; i <= Math.max(9, lv); i++){ var wd = lWorld(i); opts.push({ v:i, label:caMark("level:launch:"+i)+'Level '+i+' '+wd.emoji+(i>LN.maxLevel?' 🔒':''), disabled:i > LN.maxLevel, done:i < LN.maxLevel }); }
   el("app").innerHTML = '<div class="page"><h2 class="page-title">🎯 Robot Launch</h2>'
     + '<p class="page-sub">Set the <b>angle</b> and <b>power</b> to land the battery on the robot. 3 tries each!</p>'
     + '<div class="gx-bar">'+gxLevelSelect("ln-lv", opts, LN.level, "Choose a level", LN.state === "fly")
@@ -3994,13 +4032,14 @@ function lEq(){
 }
 
 function lStartLevel(level, quiet){
+  if (!caOpen("level:launch:" + level)){ var ls0 = el("ln-lv"); if (ls0) ls0.value = LN.level; caLockBubble(ls0 || { x:20, y:120 }, lWorld(level).emoji, "Robot Launch level " + level, caTrackOf("level:launch:" + level)); if (LN.layout) return; level = 1; }
   var prevWorld = LN.layout ? LN.layout.world.id : null;
   LN.level = level; LN.tries = 0; LN.shots = []; LN.cur = null; LN.parts = []; LN.hitAnim = 0;
   LN.layout = lMakeLayout(level); LN.state = "aim";
   el("ln-msg") && (el("ln-msg").innerHTML = "");
   var ov = el("ln-ov"); if (ov) ov.innerHTML = "";
   if (el("ln-lvl")){ lHud(); lCtrlUi(); }
-  var lsel = el("ln-lv"); if (lsel){ var lvN = Math.min(LN.maxLevel, 12), oh = ""; for (var li = 1; li <= Math.max(9, lvN); li++){ var lw = lWorld(li); oh += '<option value="'+li+'"'+(li === level ? ' selected' : '')+(li > LN.maxLevel ? ' disabled' : '')+'>'+(li < LN.maxLevel ? '✅ ' : '')+'Level '+li+' '+lw.emoji+(li > LN.maxLevel ? ' 🔒' : '')+'</option>'; } lsel.innerHTML = oh; }
+  var lsel = el("ln-lv"); if (lsel){ var lvN = Math.min(LN.maxLevel, 12), oh = ""; for (var li = 1; li <= Math.max(9, lvN); li++){ var lw = lWorld(li); oh += '<option value="'+li+'"'+(li === level ? ' selected' : '')+(li > LN.maxLevel ? ' disabled' : '')+'>'+(li < LN.maxLevel ? '✅ ' : '')+caMark("level:launch:"+li)+'Level '+li+' '+lw.emoji+(li > LN.maxLevel ? ' 🔒' : '')+'</option>'; } lsel.innerHTML = oh; }
   if (!quiet && prevWorld && prevWorld !== LN.layout.world.id) lOverlay("world");
   else if (!quiet) lMsg("🎯 Level " + level + ": " + ({ flat:"hit the robot!", platform:"the robot is up on a platform!", wall:"a wall is in the way — go over it!" })[LN.layout.type], "info");
 }
@@ -4286,11 +4325,14 @@ function esLedSvg(i, x, rowY, glow){
 }
 
 function renderEsp32(){
+  if (!caOpen("lab:esp32:" + esLesson().id)){ var oe = -1; ESP_LESSONS.some(function(l, i){ if (l.ready && caOpen("lab:esp32:" + l.id)){ oe = i; return true; } });
+    if (oe < 0){ el("app").innerHTML = '<div class="page">'+caLockCard("📶", "ESP32 Lab", caTrackOf("lab:esp32:" + esLesson().id), "← Back to Learn")+'</div>'; el("ca-back").onclick = function(){ S.tab = "learn"; render(); }; return; }
+    esStop(false); ES.lesson = oe; ES.code = null; ES.info = ""; }
   var les = esLesson();
   if (ES.code === null) ES.code = les.starter;
   el("app").innerHTML = '<div class="page"><h2 class="page-title">📶 ESP32 Lab'+(ES.done[les.id]?'<span class="es-done">✔ Completed</span>':'')+'</h2>'
     + '<p class="page-sub">A real ESP32 circuit in your browser — change the code, press Run!</p>'
-    + '<div class="gx-bar">'+gxLevelSelect("es-lv", ESP_LESSONS.map(function(l, i){ return { v:i, label:l.title+(l.ready ? '' : ' · coming soon'), disabled:!l.ready, done:ES.done[l.id] }; }), ES.lesson, "Choose a lesson", false, "📘")+'</div>'
+    + '<div class="gx-bar">'+gxLevelSelect("es-lv", ESP_LESSONS.map(function(l, i){ return { v:i, label:caMark("lab:esp32:"+l.id)+l.title+(l.ready ? '' : ' · coming soon'), disabled:!l.ready, done:ES.done[l.id] }; }), ES.lesson, "Choose a lesson", false, "📘")+'</div>'
     + '<div class="es-stage">'+esBoardSvg()+'<div class="es-info" id="es-info">'+(ES.info || '👆 Tap any part of the circuit to find out what it does.')+'</div></div>'
     + '<div class="es-ctrl"><button class="es-btn run" id="es-run">▶ Run</button><button class="es-btn stop" id="es-stop">⏹ Stop</button><button class="btn-clear" id="es-more" title="More" aria-label="More options">⋯</button></div>'
     + '<div class="es-grid"><div class="es-box"><div class="hd"><span>SKETCH · lesson.ino</span><span>C++ (Arduino)</span></div><textarea class="es-code" id="es-code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>'
@@ -4306,6 +4348,7 @@ function renderEsp32(){
     { icon:"↺", label:"Reset code", sub:"Go back to the starter sketch", danger:true, act:function(){ esStop(false); ES.code = les.starter; ta.value = ES.code; esSerial("Code reset to the starter sketch.", "sys"); } }
   ]); };
   el("es-lv").onchange = function(){ var i = +this.value; if (!ESP_LESSONS[i].ready){ this.value = ES.lesson; esSetInfo("🛠️ <b>"+ESP_LESSONS[i].title+"</b> is coming soon!"); return; }
+    if (!caPick(this, "lab:esp32:" + ESP_LESSONS[i].id, "📶", ESP_LESSONS[i].title, ES.lesson)) return;
     esStop(false); ES.lesson = i; ES.code = null; ES.info = ""; renderEsp32(); };
   document.querySelectorAll("[data-esp]").forEach(function(b){ b.onclick = function(){ ES.pane = b.getAttribute("data-esp"); esPane(); }; });
   document.querySelectorAll(".es-stage .part").forEach(function(g){ g.addEventListener("click", function(){ esSetInfo(g.getAttribute("data-info")); }); });
@@ -4527,6 +4570,16 @@ var BUILDS = [
       { t:"Try it with a real class on tablets", d:false },
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
+  { id:"content-management", title:"🗂️ Content management (free / paid switches)", where:"Dashboard › 🗂️ Content · locks across Learn, Games and Labs", status:"Testing", started:"2026-12-30",
+    notes:"Switch any lesson, whole game, game level or lab lesson between free and paid; paid items open only for children enrolled in their track (lessons in their own track). Lock screen for everything except database lessons (owner's choice). Needs the paid tracks on the live page before it can go live.",
+    checks:[
+      { t:"Database: content_access (everyone reads, only admins change; tested guest / parent / admin), activity log entries, free_lessons(), premium lessons follow the switches", d:true },
+      { t:"Dashboard: 🗂️ Content replaces Premium lessons — 79 items in 4 groups, Free/Paid, track choice, ↺ Default, search, Only paid; works on phone", d:true },
+      { t:"Play & Learn: 🔒 on lessons, game cards, Chain Reaction level cards, dropdown levels, ESP32 and Circuit Lab lessons; lock card / bubble with Enroll, Sign in, Choose who is playing", d:true },
+      { t:"Enrolled in a track: that track's paid content opens, other tracks stay locked", d:true },
+      { t:"Owner: try switches on a real account (enroll a test child)", d:false },
+      { t:"Go live together with paid tracks", d:false },
     ] },
   { id:"compact-games", title:"🧰 Tidier game pages (dropdowns, toolboxes, long-press menus)", where:"Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer, ESP32 Lab", status:"Live", started:"2026-12-29",
     notes:"Owner asked to cut clutter: levels in one dropdown, parts/blocks in a 🧰 toolbox, part actions on long-press or right-click, rarely-used buttons (sound, clear, hints, speed, reset) in a ⋯ menu, explanations folded away. Shared code: GAME UI KIT (gxLevelSelect, gxOpenMenu, gxPress, gxMoreMenu). Robot Catch was already simple, so it is unchanged.",
@@ -4779,7 +4832,8 @@ function renderGames(){
   GAME_CARDS.forEach(function(g, gi){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
-      html += '<button class="card '+c.c+'" data-go="'+c.id+'" style="position:relative"><span class="age-tag">Ages '+c.age+'+</span><div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">Let\'s play! →</span></button>';
+      var gOpen = caGameOpen(c.id);
+      html += '<button class="card '+c.c+'" data-go="'+c.id+'" style="position:relative"><span class="age-tag">Ages '+c.age+'+</span>'+(caRule("game:"+c.id).paid ? '<span class="ca-tag">'+(gOpen ? '✅ ' : '🔒 ')+caTrackObj(caTrackOf("game:"+c.id)).name+'</span>' : '')+'<div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">'+(gOpen ? 'Let\'s play! →' : '🔒 Unlock →')+'</span></button>';
     });
     html += '</div>';
   });
@@ -4812,8 +4866,9 @@ function lbSubmit(game, score, item){
    Seen in the dashboard › 📈 Usage. Time only counts while the page is on screen AND someone touched,
    clicked or typed in the last 60 seconds, so a tab left open doesn't add time. */
 var USAGE = { buf:{}, tab:null, lastInput:Date.now(), skip:{ builds:1 } };
+var CA_CATALOG = /[?&]catalog=1/.test(location.search); // opened hidden by the dashboard to read caCatalog(): don't count, don't sign in
 function uKind(){ try { return AC.mode === "class" ? "class" : AC.child ? "family" : "guest"; } catch(e){ return "guest"; } }
-function uAdd(g, i, f, n){ if (!/^[a-z0-9]{2,20}$/.test(g)) return; var k = g + "|" + (i || ""); var b = USAGE.buf[k] || (USAGE.buf[k] = { g:g, i:i || "", o:0, s:0, t:0, w:0 }); b[f] += n; }
+function uAdd(g, i, f, n){ if (CA_CATALOG) return; if (!/^[a-z0-9]{2,20}$/.test(g)) return; var k = g + "|" + (i || ""); var b = USAGE.buf[k] || (USAGE.buf[k] = { g:g, i:i || "", o:0, s:0, t:0, w:0 }); b[f] += n; }
 function uTry(g, i){ uAdd(g, String(i).toLowerCase(), "t", 1); }
 function uWin(g, i){ uAdd(g, String(i).toLowerCase(), "w", 1); }
 function uPage(){ // called by render(): count an "open" when the page changes
@@ -4938,6 +4993,7 @@ function acInit(){
   var note = sessionStorage.getItem("mmAcctNote"); if (note){ sessionStorage.removeItem("mmAcctNote"); setTimeout(function(){ acToast(note); }, 400); }
   if (!window.supabase || !supabase.createClient){ acPill(); return; }
   AC.sb = supabase.createClient(SB_URL, SB_KEY);
+  caLoad();
   AC.sb.auth.onAuthStateChange(function(ev, session){
     var was = AC.user ? AC.user.id : null;
     AC.user = session ? session.user : null;
@@ -5057,6 +5113,82 @@ async function acLoadKids(){
 
 /* ---- Paid tracks: a child's enrollments (one track, valid for a year) ---- */
 function trackUnlocked(t){ return !!(AC.enr && AC.enr[t]); }
+
+/* ===== CONTENT ACCESS — free / paid switches set in the dashboard › 🗂️ Content (table content_access, guide 9F) =====
+   Keys: lesson:<id>, game:<tab>, level:<game>:<id>, lab:esp32:<id>, lab:circuit:<id>. A key with no row keeps its default:
+   page lessons Level 1 free, lessons kept in the database paid in their own track, everything else free.
+   A paid item opens only for a child enrolled in its track (admins may preview games and levels). */
+var CA = { map:{}, loaded:false };
+function caSlug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60); }
+function lessonKey(l){ return "lesson:" + (l.pid || caSlug(trackIdOf(l) + "-" + l.title)); }
+function caRule(key, def){
+  var r = CA.map[key];
+  if (r) return { paid:!!r.paid, track:r.paid ? r.track : null, changed:true };
+  return { paid:!!(def && def.paid), track:(def && def.track) || null, changed:false };
+}
+function caOpen(key, def){ var r = caRule(key, def); return !r.paid || trackUnlocked(r.track) || (AC.isAdmin && key.indexOf("lesson:") !== 0); }
+function caTrackOf(key, def){ return caRule(key, def).track; }
+function caTrackObj(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || TRACKS[0]; }
+function caLesson(l){ var key = lessonKey(l), def = { paid:!!l.pid || l.level > 1, track:trackIdOf(l) }, r = caRule(key, def);
+  if (r.paid) r.track = trackIdOf(l); // a lesson is always paid in its own track
+  return { key:key, paid:r.paid, track:r.track, open:!r.paid || trackUnlocked(r.track), db:!!l.pid }; }
+async function caLoad(){
+  if (!AC.sb) return;
+  var r = await AC.sb.from("content_access").select("key,paid,track"); if (r.error) return;
+  var m = {}; r.data.forEach(function(x){ m[x.key] = x; }); var changed = JSON.stringify(m) !== JSON.stringify(CA.map); CA.map = m; CA.loaded = true;
+  if (r.data.some(function(x){ return !x.paid && x.key.indexOf("lesson:") === 0; })){
+    var f = await AC.sb.rpc("free_lessons"); if (!f.error) f.data.forEach(function(x){ AC.prem[x.id] = x.data; });
+  }
+  if (changed && S.tab !== "machines") render(); else if (changed && CRS.view === "grid") render();
+}
+// the lock card (whole games, levels, lab lessons) — the same Enroll / Sign in / Choose who is playing buttons as lessons
+function caLockCard(emoji, name, trackId, back){
+  var t = caTrackObj(trackId);
+  return '<div class="lesson-card ca-lock"><div class="ca-lock-ic">🔒</div><h3>'+emoji+' '+name+'</h3>'
+    + '<p class="ca-lock-t">This is part of the <b>'+t.emoji+' '+t.name+'</b> track ('+t.ages+').</p>'+enrLockHtml(t)
+    + (back ? '<div style="margin-top:10px"><button class="btn-clear" id="ca-back">'+back+'</button></div>' : '') + '</div>';
+}
+function caLockBubble(anchor, emoji, name, trackId){
+  var t = caTrackObj(trackId);
+  gxOpenMenu(anchor, [{ note:'<div class="ca-lock">This is part of the <b>'+t.emoji+' '+t.name+'</b> track.<br>'+enrLockHtml(t)+'</div>' }], "🔒 "+emoji+" "+name, "tip");
+}
+// lock buttons work wherever a lock card or bubble appears
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".ca-lock [data-acgo]"); if (b){ e.preventDefault(); gxCloseMenu(); acGo(b.getAttribute("data-acgo")); } });
+// a dropdown pick of a locked level: put the dropdown back and explain in a bubble. Returns true if it may open.
+function caPick(sel, key, emoji, name, back){
+  if (caOpen(key)) return true;
+  if (sel){ sel.value = back; caLockBubble(sel, emoji, name, caTrackOf(key)); }
+  return false;
+}
+function caMark(key){ return caOpen(key) ? '' : '🔒 '; }
+// whole games
+var CA_GAMES = { lab:{ e:"⚡", t:"Circuit Lab" }, esp32:{ e:"📶", t:"ESP32 Lab" } };
+function caGame(tab){ if (CA_GAMES[tab]) return CA_GAMES[tab]; var f = null; GAME_CARDS.forEach(function(g){ g.items.forEach(function(c){ if (c.id === tab) f = c; }); }); return f && f.id !== "board" ? f : null; }
+function caGameOpen(tab){ return !caGame(tab) || caOpen("game:" + tab); }
+function renderGameLock(){
+  var g = caGame(S.tab), back = LEARN_SUB.indexOf(S.tab) >= 0 || S.tab === "esp32" ? "learn" : "games";
+  el("app").innerHTML = '<div class="page">'+caLockCard(g.e, g.t, caTrackOf("game:" + S.tab), back === "learn" ? "← Back to Learn" : "← Back to Games")+'</div>';
+  el("ca-back").onclick = function(){ S.tab = back; render(); };
+}
+// the catalogue of everything that can be switched (used by the dashboard's 🗂️ Content page)
+function caCatalog(){
+  var out = [], tn = function(id){ return caTrackObj(id).name; };
+  LESSONS.forEach(function(l){ out.push({ key:lessonKey(l), group:"Lessons", sub:tn(trackIdOf(l)) + " · Level " + l.level, name:l.emoji + " " + l.title, def:{ paid:!!l.pid || l.level > 1, track:trackIdOf(l) }, fixedTrack:trackIdOf(l), db:!!l.pid }); });
+  var ageTrack = function(a){ return a >= 10 ? "sumo" : a >= 7 ? "mega" : "mini"; };
+  GAME_CARDS.forEach(function(g){ g.items.forEach(function(c){ if (c.id !== "board") out.push({ key:"game:" + c.id, group:"Games", sub:"Whole game", name:c.e + " " + c.t, def:{ paid:false }, suggest:ageTrack(c.age) }); }); });
+  out.push({ key:"game:lab", group:"Games", sub:"Whole lab (simulator + experiments)", name:"⚡ Circuit Lab", def:{ paid:false }, suggest:"mega" });
+  out.push({ key:"game:esp32", group:"Games", sub:"Whole lab", name:"📶 ESP32 Lab", def:{ paid:false }, suggest:"sumo" });
+  CR_LEVELS.forEach(function(l, i){ out.push({ key:"level:machines:" + l.id, group:"Game levels", sub:"⚙️ Chain Reaction Lab", name:(i+1) + ". " + l.name, def:{ paid:false }, suggest:"mega" }); });
+  CHALLENGES.forEach(function(c, i){ out.push({ key:"level:coder:c" + (i+1), group:"Game levels", sub:"🤖 Robot Coder", name:(i+1) + ". " + c.name, def:{ paid:false }, suggest:"mega" }); });
+  LEVELS.forEach(function(l, i){ out.push({ key:"level:sim:" + (i+1), group:"Game levels", sub:"🖥️ Circuit Simulator", name:(i+1) + ". " + l.title, def:{ paid:false }, suggest:"mega" }); });
+  Object.keys(PLANETS).forEach(function(k){ out.push({ key:"level:lander:" + k, group:"Game levels", sub:"🚀 Rover Lander", name:PLANETS[k].emoji + " " + PLANETS[k].name, def:{ paid:false }, suggest:"mega" }); });
+  BMODES.forEach(function(m){ out.push({ key:"level:binary:" + m.id, group:"Game levels", sub:"🔢 Binary Bots", name:m.name + " — " + m.sub, def:{ paid:false }, suggest:"mega" }); });
+  for (var n = 1; n <= 12; n++) out.push({ key:"level:launch:" + n, group:"Game levels", sub:"🎯 Robot Launch", name:"Level " + n + " " + lWorld(n).emoji, def:{ paid:false }, suggest:"mega" });
+  ESP_LESSONS.forEach(function(l){ out.push({ key:"lab:esp32:" + l.id, group:"Lab lessons", sub:"📶 ESP32 Lab" + (l.ready ? "" : " (coming soon)"), name:l.title, def:{ paid:false }, suggest:"sumo" }); });
+  EXPS.forEach(function(x, i){ out.push({ key:"lab:circuit:" + x.id, group:"Lab lessons", sub:"⚡ Circuit Lab experiments", name:(i+1) + ". " + x.e + " " + x.title, def:{ paid:false }, suggest:"mega" }); });
+  return out;
+}
+window.caCatalog = caCatalog;
 function acDate(d){ return new Date(d).toLocaleDateString([], { day:"numeric", month:"short", year:"numeric" }); }
 async function acLoadEnrollments(){
   var had = JSON.stringify(AC.enr); AC.enr = {};
@@ -5492,11 +5624,13 @@ async function acClassLogoutThen(code){
 
 /* ================= ROUTER ================= */
 function render(){
+  if (typeof S !== "undefined" && GX.tab !== S.tab){ gxCloseMenu(); GX.tab = S.tab; } // pop-ups close when you go to another page
   renderTabs(); routeSync(); uPage();
   if (S.tab !== "esp32" && ES.running) esStop(false);
   if (S.tab !== "machines" && CRS.view === "play"){ crStopRun(); CRS.view = "grid"; } // the lab always opens on its level grid
   el("star-count").textContent = S.stars;
-  if (S.tab==="home") renderHome();
+  if (!caGameOpen(S.tab)) renderGameLock();
+  else if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
   else if (S.tab==="games") renderGames();
   else if (S.tab==="account") renderAccount();
@@ -5541,7 +5675,7 @@ function routeSync(){
 routeFromHash();
 window.addEventListener("hashchange", function(){ if (routeFromHash()){ render(); window.scrollTo(0, 0); } });
 el("acct-pill").onclick = function(e){ e.stopPropagation(); if (el("acct-menu").hidden) acMenuOpen(); else acMenuClose(); };
-acInit();
+if (!CA_CATALOG) acInit(); // the dashboard's hidden catalogue copy doesn't sign in
 el("logo-home").onclick = function(){ S.tab = "home"; render(); window.scrollTo(0, 0); };
 render();
 </script>

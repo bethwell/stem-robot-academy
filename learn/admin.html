@@ -50,6 +50,12 @@
   th { text-align: left; background: #f8fafc; padding: 10px; font-size: .75rem; color: #475569; white-space: nowrap; }
   td { padding: 9px 10px; border-top: 1px solid #eef2f7; vertical-align: middle; }
   td .btn { padding: 5px 10px; font-size: .78rem; }
+  .seg { display:inline-flex; border:2px solid #e2e8f0; border-radius:12px; overflow:hidden; }
+  .seg button { padding:7px 12px; font-weight:700; font-size:.82rem; background:#fff; color:#475569; border:0; cursor:pointer; }
+  .seg button.on.free { background:#dcfce7; color:#166534; } .seg button.on.paid { background:#ff8c00; color:#fff; }
+  .seg button:disabled { opacity:.6; cursor:default; }
+  table.cm tr.cm-g td { background:#0b2545; color:#fff; font-weight:800; }
+  table.cm tr.cm-s td { background:#f1f5f9; color:#123a6b; font-weight:800; font-size:.82rem; }
   .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .74rem; font-weight: 700; }
   .pill.g { background: #dcfce7; color: #166534; } .pill.o { background: #fff7ed; color: #9a3412; } .pill.s { background: #f1f5f9; color: #475569; }
   .pbar { height: 10px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
@@ -148,7 +154,7 @@ function draw(){
     $("so").onclick = signOut; return;
   }
   var nav = D.isAdmin
-    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["lessons","📚 Premium lessons"],["usage","📈 Usage"],["review","⚠️ Check scores"],["activity","🕒 Activity log"]]
+    ? [["overview","📊 Overview"],["families","👨‍👩‍👧 Families & paid tracks"],["classes","🏫 Classes"],["teachers","👩‍🏫 Teachers"],["content","🗂️ Content"],["usage","📈 Usage"],["review","⚠️ Check scores"],["activity","🕒 Activity log"]]
     : [["classes","🏫 My classes"]];
   var cur = D.view === "class" ? "classes" : D.view === "child" ? (D.child && D.child.from === "class" ? "classes" : "families") : D.view;
   r.innerHTML = '<div class="shell"><aside class="side"><div class="brand">MiniMakers<span>'+(D.isAdmin ? "Admin dashboard" : "Teacher dashboard")+'</span></div><div class="nav">'
@@ -163,7 +169,7 @@ function draw(){
   else if (D.view === "class") classPage(m);
   else if (D.view === "child" && D.child) childPage(m);
   else if (D.view === "teachers") teachers(m);
-  else if (D.view === "lessons") lessons(m);
+  else if (D.view === "lessons" || D.view === "content") content(m);
   else if (D.view === "activity" && D.isAdmin) activity(m);
   else if (D.view === "review" && D.isAdmin) review(m);
   else if (D.view === "usage" && D.isAdmin) usage(m);
@@ -595,22 +601,88 @@ async function teachers(m){
   }; });
 }
 
-/* ---------- premium lessons (read-only list) ---------- */
-async function lessons(m){
-  m.innerHTML = '<h1>📚 Premium lessons</h1><p class="small">Loading…</p>';
-  var r = await sb.from("lessons").select("id,track,level,sort,data,updated_at").order("track").order("sort");
-  if (r.error){ m.innerHTML = '<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
-  var h = '<h1>📚 Premium lessons</h1><p class="sub">Level 2–3 lessons, stored safely in the database and only sent to enrolled children. To add or edit one, follow section 9B.4 of the maintainer guide.</p>'
-    + '<div class="tw"><table><tr><th>Track</th><th>Level</th><th>Lesson</th><th>Video</th><th>Quiz</th><th>Updated</th></tr>'
-    + r.data.map(function(l){ var d = l.data || {}; return '<tr><td>'+TRACK[l.track]+'</td><td>'+l.level+'</td><td>'+esc(d.emoji)+' <b>'+esc(d.title)+'</b><div class="small">'+esc(l.id)+'</div></td><td>'+(d.video ? '▶ yes' : '—')+'</td><td class="small">'+esc(d.quiz ? d.quiz.q : '—')+'</td><td class="small">'+fdate(l.updated_at)+'</td></tr>'; }).join("")
-    + '</table></div>';
+/* ---------- 🗂️ content management: switch any lesson, game, level or lab lesson between free and paid ----------
+   The list comes from the Play & Learn page itself (caCatalog() in a hidden copy of test.html?catalog=1), so new
+   lessons, levels and games appear here by themselves. A switch is a row in content_access (no row = the default). */
+var CM = { items:null, rows:{}, group:"Lessons", q:"", onlyPaid:false, busy:{}, err:"" };
+var CM_TRACKS = { mini:"🐣 Mini-makers", mega:"🚀 Mega-makers", sumo:"🥇 Sumo-makers" };
+function cmCatalog(){
+  return new Promise(function(res, rej){
+    var f = document.createElement("iframe"); f.style.cssText = "position:absolute;width:1px;height:1px;left:-9999px;border:0"; f.src = "test.html?catalog=1"; f.setAttribute("aria-hidden", "true");
+    var t0 = Date.now(), done = false;
+    var tick = function(){ if (done) return; try { var w = f.contentWindow; if (w && typeof w.caCatalog === "function"){ var list = w.caCatalog(); done = true; f.remove(); return res(JSON.parse(JSON.stringify(list))); } } catch(e){}
+      if (Date.now() - t0 > 20000){ done = true; f.remove(); return rej(new Error("Couldn't read the list of content from the Play & Learn page.")); } setTimeout(tick, 250); };
+    document.body.appendChild(f); setTimeout(tick, 400);
+  });
+}
+async function content(m){
+  m.innerHTML = '<h1>🗂️ Content management</h1><p class="small">Loading the list of lessons, games and levels…</p>';
+  try { if (!CM.items){ CM.items = await cmCatalog();
+    var go = { "Lessons":0, "Games":1, "Game levels":2, "Lab lessons":3 }, to = { mini:0, mega:1, sumo:2 };
+    CM.items = CM.items.map(function(it, i){ it._i = i; return it; }).sort(function(a, b){
+      return (go[a.group] - go[b.group]) || (a.group === "Lessons" ? (to[a.fixedTrack] - to[b.fixedTrack]) || (a.sub < b.sub ? -1 : a.sub > b.sub ? 1 : 0) : 0) || (a._i - b._i); }); }
+  } catch(e){ m.innerHTML = '<h1>🗂️ Content management</h1><div class="msg err">'+esc(e.message)+'</div>'; return; }
+  var r = await sb.from("content_access").select("key,paid,track,updated_at");
+  if (r.error){ m.innerHTML = '<h1>🗂️ Content management</h1><div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+  CM.rows = {}; r.data.forEach(function(x){ CM.rows[x.key] = x; });
+  cmDraw(m);
+}
+function cmState(it){
+  var row = CM.rows[it.key], paid = row ? row.paid : !!it.def.paid;
+  var track = it.fixedTrack || (row && row.paid ? row.track : (it.def.track || it.suggest || "mini"));
+  return { paid:paid, track:track, changed:!!row };
+}
+function cmDraw(m){
+  var groups = ["Lessons","Games","Game levels","Lab lessons"], q = CM.q.trim().toLowerCase();
+  var paidCount = CM.items.filter(function(it){ return cmState(it).paid; }).length;
+  var list = CM.items.filter(function(it){ return (CM.group === "All" || it.group === CM.group) && (!CM.onlyPaid || cmState(it).paid) && (!q || (it.name + " " + it.sub + " " + it.key).toLowerCase().indexOf(q) >= 0); });
+  var h = '<h1>🗂️ Content management</h1>'
+    + '<p class="sub">Switch any lesson, game, game level or lab lesson between <b>free</b> (everyone) and <b>paid</b>. A paid item only opens for children enrolled in its track — enroll them in <b>👨‍👩‍👧 Families &amp; paid tracks</b>. Lessons are always paid in their own track; for everything else you choose the track. Changes take effect the next time a child opens or refreshes the page, and every change is written in the 🕒 Activity log.</p>'
+    + (CM.err ? '<div class="msg err">'+esc(CM.err)+'</div>' : '')
+    + '<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+    + ["All"].concat(groups).map(function(g){ var n = g === "All" ? CM.items.length : CM.items.filter(function(it){ return it.group === g; }).length; return '<button class="btn '+(CM.group === g ? 'blue' : 'light')+'" data-cmg="'+g+'">'+g+' <span class="small" style="color:inherit;opacity:.8">'+n+'</span></button>'; }).join("")
+    + '<input class="in" id="cmq" placeholder="🔍 Search…" value="'+esc(CM.q)+'" style="max-width:220px">'
+    + '<label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cmpaid"'+(CM.onlyPaid ? ' checked' : '')+'> Only paid ('+paidCount+')</label></div>';
+  if (!list.length) h += '<div class="card"><p style="margin:0">Nothing matches.</p></div>';
+  var lastSub = null, lastGroup = null;
+  h += '<div class="tw"><table class="cm"><tr><th>Content</th><th>Free or paid</th><th>Unlocked by</th><th></th></tr>';
+  list.forEach(function(it){
+    var st = cmState(it), k = esc(it.key), busy = CM.busy[it.key];
+    if (CM.group === "All" && it.group !== lastGroup){ h += '<tr class="cm-g"><td colspan="4">'+esc(it.group)+'</td></tr>'; lastGroup = it.group; lastSub = null; }
+    if (it.sub !== lastSub){ h += '<tr class="cm-s"><td colspan="4">'+esc(it.sub)+'</td></tr>'; lastSub = it.sub; }
+    var defTxt = it.def.paid ? 'paid' : 'free';
+    h += '<tr><td><b>'+esc(it.name)+'</b>'+(it.db ? ' <span class="pill s" title="The lesson text is kept safely in the database">🔐 database</span>' : '')+'<div class="small">'+k+(st.changed ? ' · <b>changed</b> (default: '+defTxt+')' : ' · default')+'</div></td>'
+      + '<td><div class="seg"><button data-cmset="'+k+'" data-v="free" class="'+(!st.paid ? 'on free' : '')+'"'+(busy ? ' disabled' : '')+'>Free</button><button data-cmset="'+k+'" data-v="paid" class="'+(st.paid ? 'on paid' : '')+'"'+(busy ? ' disabled' : '')+'>💳 Paid</button></div></td>'
+      + '<td>'+(!st.paid ? '<span class="small">Everyone</span>' : it.fixedTrack ? '<span class="pill o">'+CM_TRACKS[it.fixedTrack]+'</span><div class="small">its own track</div>'
+          : '<select class="in" data-cmtrack="'+k+'" style="width:auto"'+(busy ? ' disabled' : '')+'>'+Object.keys(CM_TRACKS).map(function(t){ return '<option value="'+t+'"'+(t === st.track ? ' selected' : '')+'>'+CM_TRACKS[t]+'</option>'; }).join("")+'</select>')+'</td>'
+      + '<td>'+(st.changed ? '<button class="btn light" data-cmreset="'+k+'" title="Back to the default ('+defTxt+')"'+(busy ? ' disabled' : '')+'>↺ Default</button>' : '')+'</td></tr>';
+  });
+  h += '</table></div>';
   m.innerHTML = h;
+  m.querySelectorAll("[data-cmg]").forEach(function(b){ b.onclick = function(){ CM.group = b.getAttribute("data-cmg"); cmDraw(m); }; });
+  var qi = $("cmq"); qi.oninput = function(){ CM.q = qi.value; var pos = qi.selectionStart; cmDraw(m); var n = $("cmq"); n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} };
+  $("cmpaid").onchange = function(){ CM.onlyPaid = this.checked; cmDraw(m); };
+  var find = function(key){ return CM.items.filter(function(it){ return it.key === key; })[0]; };
+  m.querySelectorAll("[data-cmset]").forEach(function(b){ b.onclick = function(){ var it = find(b.getAttribute("data-cmset")), st = cmState(it); cmSave(m, it, b.getAttribute("data-v") === "paid", st.track); }; });
+  m.querySelectorAll("[data-cmtrack]").forEach(function(sel){ sel.onchange = function(){ cmSave(m, find(sel.getAttribute("data-cmtrack")), true, sel.value); }; });
+  m.querySelectorAll("[data-cmreset]").forEach(function(b){ b.onclick = function(){ cmSave(m, find(b.getAttribute("data-cmreset")), null); }; });
+}
+async function cmSave(m, it, paid, track){
+  CM.err = ""; CM.busy[it.key] = true; cmDraw(m);
+  var r, def = !!it.def.paid, defTrack = it.fixedTrack || it.def.track || null;
+  var toDefault = paid === null || (paid === def && (!paid || track === defTrack));
+  if (toDefault) r = await sb.from("content_access").delete().eq("key", it.key);
+  else r = await sb.from("content_access").upsert({ key:it.key, paid:paid, track:paid ? (it.fixedTrack || track || it.suggest || "mini") : null });
+  delete CM.busy[it.key];
+  if (r.error) CM.err = "Couldn't save " + it.name + ": " + r.error.message;
+  else { var rr = await sb.from("content_access").select("key,paid,track,updated_at"); if (!rr.error){ CM.rows = {}; rr.data.forEach(function(x){ CM.rows[x.key] = x; }); } }
+  cmDraw(m);
 }
 
 /* ---------- activity log (admins only; written by the database, read-only here) ---------- */
 var ACT = { cat:"", q:"", rows:[], done:false, open:{} };
-var ACT_CATS = [["","All"],["enrollment","🎓 Enrollments"],["payment","💳 Payments"],["class","🏫 Classes"],["child","🧒 Children"],["teacher","👩‍🏫 Teachers"],["lesson","📚 Lessons"],["admin","🔑 Admins"]];
-var ACT_ICON = { enrollment:"🎓", payment:"💳", class:"🏫", child:"🧒", teacher:"👩‍🏫", lesson:"📚", admin:"🔑" };
+var ACT_CATS = [["","All"],["enrollment","🎓 Enrollments"],["payment","💳 Payments"],["class","🏫 Classes"],["child","🧒 Children"],["teacher","👩‍🏫 Teachers"],["lesson","📚 Lessons"],["content","🗂️ Content switches"],["admin","🔑 Admins"]];
+var ACT_ICON = { enrollment:"🎓", payment:"💳", class:"🏫", child:"🧒", teacher:"👩‍🏫", lesson:"📚", content:"🗂️", admin:"🔑" };
 async function actLoad(more){
   var q = sb.from("activity_log").select("id,at,actor,action,subject,summary,old_data,new_data").order("id", { ascending:false }).limit(100);
   if (ACT.cat) q = q.like("action", ACT.cat + ".%");
