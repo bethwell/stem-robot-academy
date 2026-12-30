@@ -638,6 +638,7 @@ function cmDraw(m){
   var list = CM.items.filter(function(it){ return (CM.group === "All" || it.group === CM.group) && (!CM.onlyPaid || cmState(it).paid) && (!q || (it.name + " " + it.sub + " " + it.key).toLowerCase().indexOf(q) >= 0); });
   var h = '<h1>🗂️ Content management</h1>'
     + '<p class="sub">Switch any lesson, game, game level or lab lesson between <b>free</b> (everyone) and <b>paid</b>. A paid item only opens for children enrolled in its track — enroll them in <b>👨‍👩‍👧 Families &amp; paid tracks</b>. Lessons are always paid in their own track; for everything else you choose the track. Changes take effect the next time a child opens or refreshes the page, and every change is written in the 🕒 Activity log.</p>'
+    + '<div class="msg" style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412">🧪 For now these switches only apply on the <b>test page</b> (minimakers.me/learn/test.html). They reach the live site together with paid tracks.</div>'
     + (CM.err ? '<div class="msg err">'+esc(CM.err)+'</div>' : '')
     + '<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">'
     + ["All"].concat(groups).map(function(g){ var n = g === "All" ? CM.items.length : CM.items.filter(function(it){ return it.group === g; }).length; return '<button class="btn '+(CM.group === g ? 'blue' : 'light')+'" data-cmg="'+g+'">'+g+' <span class="small" style="color:inherit;opacity:.8">'+n+'</span></button>'; }).join("")
