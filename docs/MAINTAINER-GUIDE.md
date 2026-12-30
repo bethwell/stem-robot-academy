@@ -355,9 +355,9 @@ Since 28 December 2026 **all games and labs are live**: Robot Coder (all 6 chall
 
 Still only on the test page: the 🧪 Builds tracker, 💳 paid tracks / premium lesson unlocking (9B, so the `LESSONS` list differs), 🏫 class codes and class logins (9C), 💳 Mobile Money payments (9E), and the Online Lessons layout page. In the page code, `IS_TEST` now only gates the Builds tab and the payment buttons; the other test-only features simply aren't in `learn/index.html`. Any `IS_TEST` check that might run on the live page must be written `typeof IS_TEST !== "undefined" && IS_TEST`, because the live page doesn't define it.
 
-## 7.3 Compact game controls (GAME UI KIT) — test page, 29 December 2026
+## 7.3 Compact game controls (GAME UI KIT) — live since 30 December 2026
 
-To keep game pages tidy (especially on phones), every game uses the same small set of controls from the **GAME UI KIT** block just before the Robot Coder code in `learn/test.html`:
+To keep game pages tidy (especially on phones), every game uses the same small set of controls from the **GAME UI KIT** block just before the Robot Coder code in `learn/test.html` and `learn/index.html` (identical in both):
 
 | Helper | What it does | Example |
 |---|---|---|
@@ -865,6 +865,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-30 | *(test page)* Chain Reaction level screen, as the owner asked: 🚪 door moved to the right of the level name, 💡 hint moved onto the top-right corner of the machine, 🧹 Clear moved out of ⋯ to sit right next to ▶ Start (greyed when there is nothing to clear). |
 | 2026-12-30 | *(test page)* Chain Reaction: "How to play" moved from the ⋯ menu to a ❓ button beside the 💡 on the machine's top-right corner; the ⋯ button is removed. |
 | 2026-12-30 | *(test page)* Fix: on phones ❓ and 💡 looked like they did nothing, because their text appeared below the bottom of the screen. ❓ now opens a bubble right under the button; 💡 shows the dotted outline for 8 s with a short strip on top of the machine (so the outline isn't covered). `gxOpenMenu` got a `"tip"` style for text bubbles. |
+| 2026-12-30 | **Live:** tidier game pages copied to `learn/index.html` for live user testing: GAME UI KIT, Chain Reaction Lab level grid with 🚪 door / ❓ / 💡 / 🧹 layout, and the dropdowns, 🧰 toolboxes, long-press menus and ⋯ menus in Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer and ESP32 Lab. Styles copied whole (test is a superset). Lessons, paid tracks, class codes and payments unchanged on live; Learn page checked identical. |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

@@ -4528,7 +4528,7 @@ var BUILDS = [
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
     ] },
-  { id:"compact-games", title:"🧰 Tidier game pages (dropdowns, toolboxes, long-press menus)", where:"Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer, ESP32 Lab", status:"Testing", started:"2026-12-29",
+  { id:"compact-games", title:"🧰 Tidier game pages (dropdowns, toolboxes, long-press menus)", where:"Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer, ESP32 Lab", status:"Live", started:"2026-12-29",
     notes:"Owner asked to cut clutter: levels in one dropdown, parts/blocks in a 🧰 toolbox, part actions on long-press or right-click, rarely-used buttons (sound, clear, hints, speed, reset) in a ⋯ menu, explanations folded away. Shared code: GAME UI KIT (gxLevelSelect, gxOpenMenu, gxPress, gxMoreMenu). Robot Catch was already simple, so it is unchanged.",
     checks:[
       { t:"Shared kit: level dropdown, pop-up menu (stays on screen, closes on outside tap / Esc), long-press + right-click", d:true },
@@ -4543,7 +4543,8 @@ var BUILDS = [
       { t:"ESP32 Lab: lesson dropdown (coming-soon lessons greyed), Reset code in ⋯", d:true },
       { t:"Fix: Sandbox parts list could not be scrolled (scrolling inside a menu closed it); long part lists now show as a 3-column grid that fits a phone", d:true },
       { t:"All game tests pass on phone and computer sizes", d:true },
-      { t:"Owner check on phone, then copy to live", d:false },
+      { t:"Copied to the live page for live user testing (30 Dec 2026)", d:true },
+      { t:"Owner + live testers: feedback on the new layout", d:false },
     ] },
   { id:"usage-tracker", title:"📈 Usage tracker", where:"Every Play & Learn page, live and test (counts in the background) · dashboard › 📈 Usage", status:"Live", started:"2026-12-28",
     notes:"Anonymous daily totals of page/game opens, active minutes per game and level tries/wins (Robot Coder, Chain Reaction Lab), split guest / family / class and live / test. No names or child ids. Live since 28 Dec 2026 (live page counts opens, time and Robot Coder tries/wins; Chain Reaction levels are counted on the test page until that game goes live).",
