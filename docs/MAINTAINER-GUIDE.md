@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers Website — Maintainer Guide"
 subtitle: "How the site is built, what every part does, and how to change it safely"
-date: "Last updated: 29 December 2026"
+date: "Last updated: 30 December 2026"
 ---
 
 # 1. Read this first
@@ -361,7 +361,7 @@ To keep game pages tidy (especially on phones), every game uses the same small s
 
 | Helper | What it does | Example |
 |---|---|---|
-| `gxLevelSelect(id, items, current, label, locked, icon)` | One dropdown instead of a row of level buttons. `items` = `{ v, label, done, disabled }`; ✅ is added for `done`; `locked` disables it while a round is being played. | Chain Reaction levels, Robot Coder challenges, Circuit missions, Lander planets, Binary modes, Launch levels (🔒 = `disabled`), ESP32 lessons |
+| `gxLevelSelect(id, items, current, label, locked, icon)` | One dropdown instead of a row of level buttons. `items` = `{ v, label, done, disabled }`; ✅ is added for `done`; `locked` disables it while a round is being played. | Robot Coder challenges, Circuit missions, Lander planets, Binary modes, Launch levels (🔒 = `disabled`), ESP32 lessons |
 | `gxOpenMenu(where, items, title, grid)` | A pop-up list next to a button (`where` = the element) or a finger/mouse point (`{x,y}`). `items` = `{ icon, label, sub, right, act, disabled, danger }` or `{ note }` for a line of text. `grid` = true shows the items as a 3-column grid of tiles (used for toolboxes with more than 5 parts, e.g. the Sandbox). Always stays fully on screen; the list itself can be scrolled; closes on an outside tap, Esc, scrolling the page or resizing. | 🧰 Parts / toolbox, ⋯ More, long-press menus |
 | `gxPress(element, fn)` | Long-press (touch, ~0.5 s without moving) **or** right-click (mouse) calls `fn(x, y)`; the click that follows a long-press is ignored. | Parts on the Chain Reaction canvas, circuit parts and wires, Robot Coder blocks, LED frames |
 | `gxMoreMenu(button, howToText, extraItems, onSound)` | The usual ⋯ menu: extra items, then Sound on/off, then a "how to play" line. | Lander, Binary Bots, Robot Launch |
@@ -370,7 +370,7 @@ CSS classes: `gx-bar`, `gx-lvl`, `gx-btn` (`.tb` = dark toolbox button, `.gx-bad
 
 **Rules for new games:** put levels in `gxLevelSelect`, parts or blocks in a 🧰 toolbox (`gxOpenMenu` from a button, or a compact grid like Robot Coder's), actions on a selected thing in a `gxPress` menu, rarely used buttons (sound, clear, reset, speed, hints) in ⋯, and long explanations in a `gx-info` box. Every action in a long-press menu should also be reachable another way or be explained in a `gx-hint` line under the game, because long-press isn't obvious to everyone.
 
-What changed per game: Chain Reaction Lab (`crToolbox`, `crPartMenu`, `crPartTool`, `crAddPart`); Robot Coder (`coderBlockMenu`; challenge ✅ from `REC.code`); Circuit Simulator (`#lab-parts`, `#lab-more`, long-press on `L.cv`; the old `lab-pal`, `lab-rot`, `lab-del` are gone); Rover Lander (`#ld-pl`, `#ld-more`); Binary Bots (`#bb-md`, hints toggle in ⋯); Robot Launch (`#ln-lv`, rebuilt in `lStartLevel` so new levels unlock); LED Designer (`#ld-edit`, `#ld-pics`, long-press on frame thumbnails; Copy/Delete frame moved there); ESP32 Lab (`#es-lv`, Reset code in `#es-more`). Robot Catch is unchanged.
+What changed per game: Chain Reaction Lab opens on a **level grid** instead of a dropdown (`renderCrGrid`: a card per level with a small picture drawn by `crThumb`, ✅ when solved, "Start here" on the first unsolved one, and a 🎨 Sandbox card; `CRS.view` is `"grid"` or `"play"`, `crOpenLevel(n | "sandbox")` opens a level, and the 🚪 door `crExit()` stops any run and goes back; leaving the tab always returns it to the grid), plus `crToolbox`, `crPartMenu`, `crPartTool`, `crAddPart`; Robot Coder (`coderBlockMenu`; challenge ✅ from `REC.code`); Circuit Simulator (`#lab-parts`, `#lab-more`, long-press on `L.cv`; the old `lab-pal`, `lab-rot`, `lab-del` are gone); Rover Lander (`#ld-pl`, `#ld-more`); Binary Bots (`#bb-md`, hints toggle in ⋯); Robot Launch (`#ln-lv`, rebuilt in `lStartLevel` so new levels unlock); LED Designer (`#ld-edit`, `#ld-pics`, long-press on frame thumbnails; Copy/Delete frame moved there); ESP32 Lab (`#es-lv`, Reset code in `#es-more`). Robot Catch is unchanged.
 
 # 8. Pending builds tracker (test page only)
 
@@ -861,6 +861,7 @@ Add one line per change, newest first: date — what changed — where.
 | 2026-12-28 | **Live + test:** Chain Reaction Lab: dominoes can no longer be tilted (owner found a tilted domino in Grand Machine fell before the ball reached it — real physics, since a domino falls past ~8° and Turn tilts 15°). The Turn buttons are hidden for dominoes with a short note, and any tilted domino (e.g. in an older saved Sandbox) is stood upright when placed or when ▶ Start is pressed. |
 | 2026-12-29 | *(test page)* Tidier game pages (section 7.3): new GAME UI KIT (level dropdown, pop-up menus, long-press / right-click). Chain Reaction Lab, Robot Coder, Circuit Simulator, Rover Lander, Binary Bots, Robot Launch, LED Designer and ESP32 Lab now use level dropdowns, 🧰 toolboxes, long-press menus and a ⋯ menu instead of rows of buttons; explanations fold away. Chain Reaction page on a phone went from ~1390 px to ~910 px tall. Heavy ball description corrected to "5× heavier". |
 | 2026-12-29 | *(test page)* Fix: the Chain Reaction Sandbox parts list could not be scrolled on phones, because any scroll (even inside the menu) closed it. Scrolling inside a menu no longer closes it, and toolboxes with more than 5 parts show as a 3-column grid that fits on a phone without scrolling. |
+| 2026-12-30 | *(test page)* Chain Reaction Lab: the level dropdown is gone (owner preferred a grid). The lab opens on a grid of level cards with a small picture of each level, ✅ on solved ones, "Start here" on the next unsolved one and a 🎨 Sandbox card. Inside a level, a 🚪 door button (top left) goes back to the grid. After a win: Next level ➡️ (or 🎨 Try the Sandbox after the last one) and 🚪 All levels. |
 | 2026-12-27 | *(test page)* Sorting Factory: slower step-by-step animation (scan, swing, fly, bin flash, next parcel) with sounds; 🐢 Slow / 🐇 Normal speed switch for all Robot Coder challenges (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder blocks grouped in colour tabs with full names and what each does; clearer names in the program; factory belts made luck-proof (section 6 games table) | `learn/test.html` |
 | 2026-12-27 | *(test page)* Robot Coder conditions: ❓ If / Else / End if and 🔁 Repeat until blocks; new block runner; Challenge 5 Maze Runner (7-block limit, 🔍 sensor) and Challenge 6 Sorting Factory (conveyor belt, random parcels) (section 6 games table) | `learn/test.html` |

@@ -542,6 +542,25 @@
 
   /* Chain Reaction Lab */
   .cr-panel { padding:14px; }
+  /* Chain Reaction level grid + 🚪 exit */
+  .crg { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
+  .crg-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; background:#fff; border:2px solid #e2e8f0; border-radius:16px; padding:8px 8px 10px; font:inherit; color:#0b2545; cursor:pointer; box-shadow:0 2px 6px rgba(11,37,69,.06); transition:transform .12s, box-shadow .12s; }
+  .crg-card:hover, .crg-card:focus-visible { transform:translateY(-2px); box-shadow:0 6px 16px rgba(11,37,69,.14); outline:none; border-color:#ffb347; }
+  .crg-card.done { border-color:#86efac; background:#f0fdf4; }
+  .crg-card.next { border-color:#ff8c00; box-shadow:0 0 0 3px rgba(255,140,0,.25); }
+  .crg-th { width:100%; aspect-ratio:800/480; border-radius:10px; display:block; background:#e0f2fe; margin-bottom:4px; }
+  .crg-n { position:absolute; top:12px; left:12px; background:#0b2545; color:#fff; font-weight:900; border-radius:999px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
+  .crg-ok { position:absolute; top:10px; right:12px; font-size:1.3rem; }
+  .crg-go { position:absolute; top:12px; right:12px; background:#ff8c00; color:#fff; font-weight:900; font-size:.72rem; padding:3px 8px; border-radius:999px; }
+  .crg-t { font-weight:900; font-size:1rem; }
+  .crg-s { font-size:.78rem; color:#475569; line-height:1.25; }
+  .crg-card.sbx { background:linear-gradient(135deg,#fff7e6,#fde68a33); border-style:dashed; border-color:#ffb347; justify-content:center; }
+  .crg-sbx { font-size:2.6rem; width:100%; aspect-ratio:800/480; display:flex; align-items:center; justify-content:center; background:#fff3e0; border-radius:10px; margin-bottom:4px; }
+  .cr-head { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+  .cr-exit { flex:0 0 auto; width:48px; height:48px; border-radius:14px; border:2px solid #e2e8f0; background:#fff; font-size:1.5rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .cr-exit:hover, .cr-exit:focus-visible { border-color:#ffb347; background:#fff3e0; outline:none; }
+  .cr-head-t { display:flex; flex-direction:column; min-width:0; } .cr-head-t small { color:#64748b; font-weight:700; font-size:.78rem; } .cr-head-t b { font-size:1.15rem; color:#0b2545; }
+  @media (max-width:420px){ .crg { grid-template-columns:1fr 1fr; gap:10px; } .crg-s { display:none; } }
   /* compact game controls (GAME UI KIT) */
   .gx-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
   .gx-lvl { position:relative; display:inline-flex; align-items:center; flex:1 1 220px; max-width:100%; background:#fff3e0; border:2px solid #ffb347; border-radius:14px; padding:0 30px 0 10px; min-height:44px; }
@@ -1469,7 +1488,7 @@ var CR_LEVELS = [
 
 // ===== CHAIN REACTION LAB: page, editor and drawing (test page) =====
 var CR_MATTER_URL = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";
-var CRS = { lv:0, placed:{}, sel:-1, mode:"edit", W:null, raf:0, msg:null, hintUntil:0, drag:null, runStart:0, loading:false, failed:false, spin:0 };
+var CRS = { view:"grid", lv:0, placed:{}, sel:-1, mode:"edit", W:null, raf:0, msg:null, hintUntil:0, drag:null, runStart:0, loading:false, failed:false, spin:0 };
 var CR_SAVE = "miniMakersMachines";
 function crLoad(){ try { return JSON.parse(localStorage.getItem(CR_SAVE)) || {}; } catch(e){ return {}; } }
 function crSave(d){ try { localStorage.setItem(CR_SAVE, JSON.stringify(d)); } catch(e){} }
@@ -1491,13 +1510,41 @@ function crNeedMatter(cb){
 function crClearCelebration(){ document.querySelectorAll(".confetti").forEach(function(c){ c.remove(); }); var t = el("toast"); if (t){ clearTimeout(t._tm); t.style.display = "none"; } }
 function crStopRun(){ if (CRS.raf) cancelAnimationFrame(CRS.raf); CRS.raf = 0; if (CRS.W && window.Matter){ Matter.Engine.clear(CRS.W.engine); } CRS.W = null; CRS.mode = "edit"; }
 
-function renderMachines(){
-  var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
-  var lvItems = CR_LEVELS.map(function(l, i){ return { v:i, label:(i+1)+'. '+l.name, done:done[l.id] }; }).concat([{ v:"sandbox", label:"🎨 Sandbox (free build)" }]);
-  var left = 0; Object.keys(lv.tray).forEach(function(t){ left += sandbox ? 0 : Math.max(0, crLeft(t)); });
+// The game opens on a grid of levels; each level has a 🚪 door to come back to the grid
+function crOpenLevel(v){ crStopRun(); crClearCelebration(); CRS.lv = v; CRS.view = "play"; CRS.sel = -1; CRS.msg = null; renderMachines(); window.scrollTo(0, 0); }
+function crExit(){ crStopRun(); crClearCelebration(); gxCloseMenu(); CRS.view = "grid"; CRS.sel = -1; CRS.msg = null; renderMachines(); window.scrollTo(0, 0); }
+function crThumb(cv, lv){
+  var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 240, hh = Math.round(w * CR_H / CR_W);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
+  var c = cv.getContext("2d"), k = w / CR_W * dpr; c.setTransform(k, 0, 0, k, 0, 0);
+  var g = c.createLinearGradient(0, 0, 0, CR_H); g.addColorStop(0, "#e0f2fe"); g.addColorStop(1, "#f0f9ff"); c.fillStyle = g; c.fillRect(0, 0, CR_W, CR_H);
+  c.fillStyle = "#a3e635"; c.fillRect(0, CR_GROUND, CR_W, 4); c.fillStyle = "#84cc16"; c.fillRect(0, CR_GROUND + 4, CR_W, CR_H - CR_GROUND);
+  try { (lv.fixed || []).forEach(function(p){ crDrawPart(c, p, { fixed:true }); }); } catch(e){}
+}
+function renderCrGrid(){
+  var done = crLoad().done || {}, solved = CR_LEVELS.filter(function(l){ return done[l.id]; }).length, next = -1;
+  CR_LEVELS.some(function(l, i){ if (!done[l.id]){ next = i; return true; } });
   var h = '<div class="page"><h2 class="page-title">⚙️ Chain Reaction Lab</h2>'
-    + '<p class="page-sub">Build a machine that does the job, then press <b>▶ Start</b>!</p>'
-    + '<div class="panel cr-panel"><div class="gx-bar">'+gxLevelSelect("cr-lvl", lvItems, sandbox ? "sandbox" : CRS.lv, "Choose a level")+'</div>'
+    + '<p class="page-sub">Build crazy machines that do a job! Pick a level — <b>'+solved+' of '+CR_LEVELS.length+'</b> solved.</p><div class="crg">';
+  CR_LEVELS.forEach(function(l, i){
+    h += '<button class="crg-card'+(done[l.id] ? ' done' : '')+(i === next ? ' next' : '')+'" data-crg="'+i+'" aria-label="Level '+(i+1)+': '+l.name+(done[l.id] ? ', solved' : '')+'">'
+      + '<canvas class="crg-th" data-crth="'+i+'"></canvas><span class="crg-n">'+(i+1)+'</span>'
+      + (done[l.id] ? '<span class="crg-ok">✅</span>' : (i === next ? '<span class="crg-go">Start here</span>' : ''))
+      + '<span class="crg-t">'+l.name+'</span><span class="crg-s">🧪 '+l.idea+'</span></button>';
+  });
+  h += '<button class="crg-card sbx" data-crg="sandbox" aria-label="Sandbox: build anything"><span class="crg-sbx">🎨</span><span class="crg-t">Sandbox</span><span class="crg-s">Every part — build anything you like!</span></button>';
+  h += '</div></div>';
+  el("app").innerHTML = h;
+  document.querySelectorAll("[data-crg]").forEach(function(b){ b.onclick = function(){ var v = b.getAttribute("data-crg"); crOpenLevel(v === "sandbox" ? "sandbox" : +v); }; });
+  document.querySelectorAll("[data-crth]").forEach(function(cv){ crThumb(cv, CR_LEVELS[+cv.getAttribute("data-crth")]); });
+  if (!window.Matter) crNeedMatter(function(){});
+}
+function renderMachines(){
+  if (CRS.view !== "play") return renderCrGrid();
+  var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
+  var left = 0; Object.keys(lv.tray).forEach(function(t){ left += sandbox ? 0 : Math.max(0, crLeft(t)); });
+  var h = '<div class="page"><div class="panel cr-panel"><div class="cr-head"><button class="cr-exit" id="cr-exit" title="Back to all levels" aria-label="Back to all levels">🚪</button>'
+    + '<div class="cr-head-t"><small>⚙️ Chain Reaction Lab · '+(sandbox ? 'free build' : 'Level '+(CRS.lv+1)+' of '+CR_LEVELS.length)+'</small><b>'+(sandbox ? '🎨 Sandbox' : lv.name)+(done[lv.id] ? ' ✅' : '')+'</b></div></div>'
     + '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>'
     + (sandbox ? '' : '<details class="gx-info"><summary>🧪 The science: '+lv.idea+'</summary>'+(lv.learn || '')+'</details>')
     + (crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>🧰 Parts</b> and pick the Ramp. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')
@@ -1518,7 +1565,7 @@ function renderMachines(){
 }
 function crBind(){
   var app = el("app");
-  var ls = el("cr-lvl"); if (ls) ls.onchange = function(){ crStopRun(); crClearCelebration(); var v = ls.value; CRS.lv = v === "sandbox" ? "sandbox" : +v; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  var ex = el("cr-exit"); if (ex) ex.onclick = crExit;
   var pb = el("cr-parts"); if (pb) pb.onclick = function(){ crToolbox(pb); };
   var mb = el("cr-more"); if (mb) mb.onclick = function(){ gxOpenMenu(mb, [
     { icon:"🧹", label:"Clear my parts", sub:"Take every part you added off the machine", act:function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); } },
@@ -1682,11 +1729,14 @@ function crWin(){
   if (lv.id === "sandbox"){ CRS.msg = { ok:true, text:"🎉 Your machine did it! Great engineering. Can you make it even crazier?" }; crMsgOnly(); return; }
   var first = !d.done[lv.id]; d.done[lv.id] = true; crSave(d); uWin("machines", lv.id);
   lbSubmit("machines", 1, lv.id);
-  var next = CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' Now try the 🎨 Sandbox and build your own machine!';
+  var next = (CRS.lv < CR_LEVELS.length - 1 ? ' <button class="btn-primary" id="cr-next" style="border:none;cursor:pointer;margin-top:6px">Next level ➡️</button>' : ' <button class="btn-primary" id="cr-sbx" style="border:none;cursor:pointer;margin-top:6px">🎨 Try the Sandbox</button>')
+    + ' <button class="btn-clear" id="cr-grid" style="margin-top:6px">🚪 All levels</button>';
   CRS.msg = { ok:true, text:"🎉 It worked! <b>"+lv.idea+":</b> "+lv.learn+next };
-  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crStopRun(); crClearCelebration(); CRS.lv++; CRS.sel = -1; CRS.msg = null; renderMachines(); };
+  crMsgOnly(); var nb = el("cr-next"); if (nb) nb.onclick = function(){ crOpenLevel(CRS.lv + 1); };
+  var sb = el("cr-sbx"); if (sb) sb.onclick = function(){ crOpenLevel("sandbox"); };
+  var gb = el("cr-grid"); if (gb) gb.onclick = crExit;
   award(first ? 3 : 1, first ? "Machine level complete! ⚙️⭐" : "Machine works again! ⚙️");
-  var ls = el("cr-lvl"), op = ls && ls.querySelector('option[value="'+CRS.lv+'"]'); if (op && op.textContent.indexOf("✅") < 0) op.textContent = "✅ " + op.textContent;
+  var ht = document.querySelector(".cr-head-t b"); if (ht && ht.textContent.indexOf("✅") < 0) ht.textContent += " ✅";
 }
 
 // ---------- drawing ----------
@@ -4465,6 +4515,7 @@ var BUILDS = [
     checks:[
       { t:"Shared kit: level dropdown, pop-up menu (stays on screen, closes on outside tap / Esc), long-press + right-click", d:true },
       { t:"Chain Reaction Lab: level dropdown (✅ on solved levels), 🧰 Parts with counts, long-press a part → Turn / Longer / Shorter / Remove, ⋯ Clear + How to play", d:true },
+      { t:"Chain Reaction Lab opens on a grid of level cards (picture of each level, ✅ solved, \"Start here\" on the next one, 🎨 Sandbox card); each level has a 🚪 door back to the grid (replaces its level dropdown)", d:true },
       { t:"Robot Coder: challenge dropdown, compact 🧰 Toolbox (long-press = what a block does), long-press a program block → Move up / down, Copy, Delete; Clear + 🐢 speed in ⋯", d:true },
       { t:"Circuit Simulator: mission dropdown, 💡 Hint folded, 🧰 Parts, long-press a part or wire → Turn / Remove, ⋯ Day/Night, Sound, Clear", d:true },
       { t:"Rover Lander / Binary Bots / Robot Launch: planet / mode / level dropdowns (locked while playing; Launch shows 🔒 levels), sound + hints + keyboard help in ⋯", d:true },
@@ -5422,6 +5473,7 @@ async function acClassLogoutThen(code){
 function render(){
   renderTabs(); routeSync(); uPage();
   if (S.tab !== "esp32" && ES.running) esStop(false);
+  if (S.tab !== "machines" && CRS.view === "play"){ crStopRun(); CRS.view = "grid"; } // the lab always opens on its level grid
   el("star-count").textContent = S.stars;
   if (S.tab==="home") renderHome();
   else if (S.tab==="learn") renderLearn();
