@@ -557,9 +557,12 @@
   .crg-card.sbx { background:linear-gradient(135deg,#fff7e6,#fde68a33); border-style:dashed; border-color:#ffb347; justify-content:center; }
   .crg-sbx { font-size:2.6rem; width:100%; aspect-ratio:800/480; display:flex; align-items:center; justify-content:center; background:#fff3e0; border-radius:10px; margin-bottom:4px; }
   .cr-head { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+  .cr-stage { position:relative; }
+  .cr-bulb { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; border:2px solid #fde68a; background:rgba(255,255,255,.92); font-size:1.35rem; cursor:pointer; box-shadow:0 2px 8px rgba(11,37,69,.18); display:flex; align-items:center; justify-content:center; z-index:2; }
+  .cr-bulb:hover, .cr-bulb:focus-visible { background:#fffbeb; border-color:#f59e0b; outline:none; }
   .cr-exit { flex:0 0 auto; width:48px; height:48px; border-radius:14px; border:2px solid #e2e8f0; background:#fff; font-size:1.5rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .cr-exit:hover, .cr-exit:focus-visible { border-color:#ffb347; background:#fff3e0; outline:none; }
-  .cr-head-t { display:flex; flex-direction:column; min-width:0; } .cr-head-t small { color:#64748b; font-weight:700; font-size:.78rem; } .cr-head-t b { font-size:1.15rem; color:#0b2545; }
+  .cr-head-t { display:flex; flex-direction:column; min-width:0; flex:1; } .cr-head-t small { color:#64748b; font-weight:700; font-size:.78rem; } .cr-head-t b { font-size:1.15rem; color:#0b2545; }
   @media (max-width:420px){ .crg { grid-template-columns:1fr 1fr; gap:10px; } .crg-s { display:none; } }
   /* compact game controls (GAME UI KIT) */
   .gx-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
@@ -1543,18 +1546,20 @@ function renderMachines(){
   if (CRS.view !== "play") return renderCrGrid();
   var lv = crLevel(), done = crLoad().done || {}, sandbox = lv.id === "sandbox";
   var left = 0; Object.keys(lv.tray).forEach(function(t){ left += sandbox ? 0 : Math.max(0, crLeft(t)); });
-  var h = '<div class="page"><div class="panel cr-panel"><div class="cr-head"><button class="cr-exit" id="cr-exit" title="Back to all levels" aria-label="Back to all levels">🚪</button>'
-    + '<div class="cr-head-t"><small>⚙️ Chain Reaction Lab · '+(sandbox ? 'free build' : 'Level '+(CRS.lv+1)+' of '+CR_LEVELS.length)+'</small><b>'+(sandbox ? '🎨 Sandbox' : lv.name)+(done[lv.id] ? ' ✅' : '')+'</b></div></div>'
+  var h = '<div class="page"><div class="panel cr-panel"><div class="cr-head">'
+    + '<div class="cr-head-t"><small>⚙️ Chain Reaction Lab · '+(sandbox ? 'free build' : 'Level '+(CRS.lv+1)+' of '+CR_LEVELS.length)+'</small><b>'+(sandbox ? '🎨 Sandbox' : lv.name)+(done[lv.id] ? ' ✅' : '')+'</b></div>'
+    + '<button class="cr-exit" id="cr-exit" title="Back to all levels" aria-label="Back to all levels">🚪</button></div>'
     + '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>'
     + (sandbox ? '' : '<details class="gx-info"><summary>🧪 The science: '+lv.idea+'</summary>'+(lv.learn || '')+'</details>')
     + (crTutorial() ? '<div class="cr-steps">👣 <b>First time?</b> 1) Tap <b>🧰 Parts</b> and pick the Ramp. 2) Drag it onto the <b>dotted outline</b>. 3) Press <b>▶ Start</b>!</div>' : '')
     + '<div class="cr-stage"><canvas id="cr-canvas" width="800" height="480" aria-label="Chain Reaction Lab machine area"></canvas>'
+    + (sandbox || CRS.mode !== "edit" ? '' : '<button class="cr-bulb" id="cr-hint" title="Show a hint" aria-label="Show a hint">💡</button>')
     + (CRS.loading || !window.Matter ? '<div class="cr-loading">'+(CRS.failed ? '⚠️ Physics engine not loaded' : '⚙️ Loading the physics engine…')+'</div>' : '') + '</div>';
   if (CRS.mode === "edit") h += '<p class="gx-hint">✋ Drag to move · <b>long-press</b> or right-click a part to turn, resize or remove it<span class="cr-rotate-tip"> · 📱 sideways = bigger</span></p>';
   h += '<div class="cr-ctrl">'
     + (CRS.mode === "edit" ? '<button class="gx-btn tb" id="cr-parts" '+(CRS.mode !== "edit" ? 'disabled' : '')+'>🧰 Parts'+(sandbox ? '' : ' <span class="gx-badge">'+left+'</span>')+'</button>' : '')
     + (CRS.mode === "edit" ? '<button class="btn-run" id="cr-go" '+(window.Matter ? '' : 'disabled')+'>▶ Start</button>' : '<button class="btn-run" id="cr-reset">⟲ Reset (keep my parts)</button>')
-    + (sandbox ? '' : '<button class="btn-clear" id="cr-hint" title="Show a hint" aria-label="Show a hint">💡</button>')
+    + '<button class="btn-clear" id="cr-clear" title="Clear my parts" aria-label="Clear my parts"'+(crPlaced().length ? '' : ' disabled')+'>🧹</button>'
     + '<button class="btn-clear" id="cr-more" title="More" aria-label="More options">⋯</button></div>';
   if (CRS.msg) h += '<div class="'+(CRS.msg.ok ? "msg-ok" : "msg-no")+'">'+CRS.msg.text+'</div>';
   h += '</div></div>';
@@ -1567,8 +1572,8 @@ function crBind(){
   var app = el("app");
   var ex = el("cr-exit"); if (ex) ex.onclick = crExit;
   var pb = el("cr-parts"); if (pb) pb.onclick = function(){ crToolbox(pb); };
+  var cb = el("cr-clear"); if (cb) cb.onclick = function(){ if (CRS.mode !== "edit") crStopRun(); gxCloseMenu(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); };
   var mb = el("cr-more"); if (mb) mb.onclick = function(){ gxOpenMenu(mb, [
-    { icon:"🧹", label:"Clear my parts", sub:"Take every part you added off the machine", act:function(){ if (CRS.mode !== "edit") crStopRun(); CRS.placed[crLevel().id] = []; CRS.sel = -1; CRS.msg = null; crSaveSandbox(); renderMachines(); } },
     { icon:"❓", label:"How to play", sub:"Parts, moving, turning", act:function(){ CRS.msg = { ok:true, text:"🧰 Tap <b>Parts</b> to add one. ✋ Drag it to move it. Long-press (or right-click) a part to turn, resize or remove it. Grey parts are fixed. Press ▶ Start to run the machine." }; renderMachines(); } }
   ]); };
   var go = el("cr-go"); if (go) go.onclick = crStart;
@@ -4516,6 +4521,7 @@ var BUILDS = [
       { t:"Shared kit: level dropdown, pop-up menu (stays on screen, closes on outside tap / Esc), long-press + right-click", d:true },
       { t:"Chain Reaction Lab: level dropdown (✅ on solved levels), 🧰 Parts with counts, long-press a part → Turn / Longer / Shorter / Remove, ⋯ Clear + How to play", d:true },
       { t:"Chain Reaction Lab opens on a grid of level cards (picture of each level, ✅ solved, \"Start here\" on the next one, 🎨 Sandbox card); each level has a 🚪 door back to the grid (replaces its level dropdown)", d:true },
+      { t:"Level screen layout: 🚪 door on the right of the level name, 💡 hint on the top-right corner of the machine, 🧹 Clear right next to ▶ Start", d:true },
       { t:"Robot Coder: challenge dropdown, compact 🧰 Toolbox (long-press = what a block does), long-press a program block → Move up / down, Copy, Delete; Clear + 🐢 speed in ⋯", d:true },
       { t:"Circuit Simulator: mission dropdown, 💡 Hint folded, 🧰 Parts, long-press a part or wire → Turn / Remove, ⋯ Day/Night, Sound, Clear", d:true },
       { t:"Rover Lander / Binary Bots / Robot Launch: planet / mode / level dropdowns (locked while playing; Launch shows 🔒 levels), sound + hints + keyboard help in ⋯", d:true },
