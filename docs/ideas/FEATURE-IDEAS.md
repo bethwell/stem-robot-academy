@@ -1,7 +1,7 @@
 ---
 title: "MiniMakers — Future Feature Ideas"
 subtitle: "A brainstorming guide for what to build next on the website and platform"
-date: "Started: 15 December 2026 · Last updated: 28 December 2026"
+date: "Started: 15 December 2026 · Last updated: 31 December 2026"
 ---
 
 # 1. How to use this document
@@ -267,6 +267,25 @@ Pattern that works: **solve set puzzles first, then build your own and share it 
 - **Shared extras for any of them:** a "share with my class" button for kid-made levels (needs a small database table and teacher moderation), stars + Monthly Leaderboard category, Parts Shop rewards (5.10).
 - **Status / date:** added 28 December 2026 (owner request); Chain Reaction Lab chosen to build first.
 
+## 5.12 Game ideas list (owner, 31 December 2026) — 🧪 In the tracker (3 prototypes)
+
+The owner shared a list of game ideas. Short list chosen and prototyped on the test page the same day (Maintainer Guide 7.4):
+
+| Idea | Decision | Status |
+|---|---|---|
+| 🎨 **Sensor Dash** — program a robot that follows colours and avoids obstacles | Build first: reuses Robot Coder; mirrors real micro:bit / ESP32 sensors. *Colour Sort Factory* can become extra Sensor Dash levels | 🧪 In the tracker (prototype, 3 levels) |
+| 🐞 **Bug Hunt** — a short program is broken; find and fix it | Build: debugging isn't practised anywhere else yet | 🧪 In the tracker (prototype, 5 levels) |
+| 🔩 **Gear Garage** — gears, belts and a motor lift a flag or spin a wheel | Build: nothing teaches gears yet; gears turn by fixed ratios (no physics engine) | 🧪 In the tracker (prototype, 6 levels) |
+| ⚡ Circuit Snap | Skip as a new game — the Circuit Simulator already does this; add missing challenges there (alarm, series vs parallel) | 💡 Idea |
+| 📦 Colour Sort Factory | Already Robot Coder challenge 6; extra levels → Sensor Dash | 💡 Idea |
+| 🪐 Gravity Lab | Mostly covered by Rover Lander + Robot Launch; a gravity slider in Robot Launch instead | 💡 Idea |
+| 💡 Maze Lights (Lightbot-style) | Fills a gap (no coding game for 5–6) — as an easy 5+ mode of Robot Coder | 💡 Idea |
+| 🌉 Bridge Builder | Already 5.11; big build, after the three above | 💡 Idea |
+| 🔊 Sound & Light Mixer | Small add-on to LED Designer (buzzer track under the frames) | 💡 Idea |
+| Next wave: Delivery Bot, Balance Beam, Pattern Bot, Weather Station | Later (Bug Hunt is the one from this list that was built) | 💡 Idea |
+
+Design notes from the list already met: short levels, a science tip on a win, hints, age tags, guest play with progress on the device, leaderboard only after sign-in. The missing one — **"why it failed" messages** — was added to Robot Coder and Chain Reaction Lab with the prototypes.
+
 # 6. Suggested order (as of December 2026)
 
 1. Finish testing and approving what's on the test page (paid tracks, class codes, dashboard).
@@ -295,6 +314,7 @@ Copy this block into the right section:
 
 | Date | Idea | Decision |
 |---|---|---|
+| 2026-12-31 | Owner's game-ideas list reviewed (5.12): Sensor Dash, Bug Hunt and Gear Garage chosen and prototyped on the test page, plus "why it failed" messages | 🧪 In the tracker |
 | 2026-12-28 | All games moved to the live site for live user testing: ⚙️ Chain Reaction Lab, Robot Coder challenges 4–6 (Wait, If/Else, Repeat until), 🏆 Monthly Leaderboard, 📶 ESP32 Lab, and the edit-child box / avatar picker for families. Paid tracks, class codes and payments stay on the test page | ✅ Live |
 | 2026-12-28 | ⚙️ Chain Reaction Lab built on the test page: 6 physics levels (ramp, dominoes, lever, bouncy pad, fan, grand machine) + Sandbox; next ideas: share a machine with the class, pulley / conveyor / magnet parts | 🧪 In the tracker |
 | 2026-12-28 | Five puzzle + creativity games added (5.11): Chain Reaction Lab, Bridge Builder, Gate Garden, Marble Run, Rule Robots. Chain Reaction Lab chosen and put in the tracker | 🧪 In the tracker (Chain Reaction Lab) |

@@ -486,6 +486,9 @@
   .b-if { background:#db2777; }
   .blk-cond { margin-left:6px; border:none; border-radius:8px; padding:3px 4px; font-weight:700; font-size:.78rem; font-family:inherit; color:#831843; background:#fff; }
   .blk-row.active .blk { outline:3px solid #facc15; outline-offset:1px; }
+  .blk-row.bumped .blk { outline:3px solid #f97316; outline-offset:1px; }
+  .new-tag { position:absolute; top:8px; left:8px; background:#fef08a; color:#713f12; font-size:.68rem; font-weight:800; padding:2px 7px; border-radius:999px; }
+  .gg-read { margin-top:8px; font-size:.9rem; color:#0f172a; background:#f1f5f9; border-radius:10px; padding:6px 10px; }
   .blk-limit { font-size:.75rem; background:#e0f2fe; color:#0369a1; border-radius:999px; padding:2px 8px; margin-left:6px; }
   .blk-limit.over, .blk-over { background:#fee2e2; color:#b91c1c; }
   .blk-over { border-radius:10px; padding:6px 10px; font-size:.8rem; font-weight:700; margin:6px 0; }
@@ -729,6 +732,59 @@ var CHALLENGES = [
   { name:"Sorting Factory", type:"factory", hint:"Parcels arrive in a different order every time you press Run! Sort every 🟥 into the LEFT bin and every 🟦 into the RIGHT bin. Use ❓ If to check each parcel with the robot's colour sensor.", parcels:8, maxBlocks:7, speed:650,
     palette:["untilStart","loopEnd","ifStart","elseMark","ifEnd","pushL","pushR"], conds:[["red","🟥 parcel is red"],["blue","🟦 parcel is blue"]] }
 ];
+// ===== SENSOR DASH (test page): the robot reads the colour of the floor under it. tiles: "x,y" → red | blue.
+// Each level has a block limit so only a smart Repeat until + If program fits. Checked by simulation 31 Dec 2026.
+var DASH_CONDS = [["red","🟥 floor is red"],["blue","🟦 floor is blue"],["wall","📦 box ahead"]];
+var DASH_PAL = ["fwd","left","right","untilStart","loopEnd","ifStart","elseMark","ifEnd"];
+var DASH = [
+  { name:"Colour Turns", hint:"The robot must follow the track to the ⭐ — but you may only use 6 blocks! Red squares mean <b>turn right</b>. Use 🔁 Repeat until ⭐ with ❓ If 🟥 floor is red → Turn right.",
+    grid:6, start:{x:0,y:5,dir:0}, goal:{x:2,y:4}, stars:[{x:2,y:4}], walls:[], tiles:{"0,1":"red","4,1":"red","4,4":"red"}, maxBlocks:6, speed:300,
+    palette:DASH_PAL, conds:DASH_CONDS, learn:"A <b>colour sensor</b> shines light on the floor and measures what bounces back. Line-following robots in factories and warehouses use exactly this to find their way." },
+  { name:"Red Right, Blue Left", hint:"Now there are two signs: 🟥 red = turn right, 🟦 blue = turn left. 9 blocks only! Use two ❓ If blocks inside your 🔁 Repeat until ⭐.",
+    grid:6, start:{x:0,y:5,dir:0}, goal:{x:3,y:4}, stars:[{x:3,y:4}], walls:[], tiles:{"0,3":"red","2,1":"red","5,1":"red","5,4":"red","2,3":"blue"}, maxBlocks:9, speed:280,
+    palette:DASH_PAL, conds:DASH_CONDS, learn:"Your robot checks <b>two conditions</b> every step. Real robots do this thousands of times a second — that's called a <b>control loop</b>." },
+  { name:"Obstacle Alert", hint:"Boxes 📦 block the way! If there's a 📦 box ahead → turn right, else move. And a 🟦 blue square still means turn left. 10 blocks!",
+    grid:6, start:{x:0,y:5,dir:0}, goal:{x:5,y:5}, stars:[{x:5,y:5}], walls:[{x:0,y:1},{x:4,y:2}], wallE:"📦", tiles:{"3,3":"blue"}, maxBlocks:10, speed:280,
+    palette:DASH_PAL, conds:DASH_CONDS, learn:"Your robot used <b>two sensors</b>: a distance sensor for obstacles (like the ultrasonic 'eyes' on your micro:bit robot) and a colour sensor for the floor. Combining sensors is called <b>sensor fusion</b>." }
+];
+// ===== BUG HUNT (test page): each level starts with a program that has ONE bug. Kids run it, see what goes wrong and fix it.
+// The block limit is the length of the buggy program, so they fix it instead of starting again. Checked by simulation 31 Dec 2026.
+var BUGS = [
+  { name:"Wrong Turn", hint:"This program should drive to the ⭐ but something goes wrong. Press ▶ Run, watch where the robot goes, then fix the ONE wrong block.",
+    grid:5, start:{x:0,y:4,dir:0}, goal:{x:2,y:1}, stars:[{x:2,y:1}], walls:[], speed:380, palette:["fwd","left","right"],
+    broken:[{type:"fwd"},{type:"fwd"},{type:"fwd"},{type:"left"},{type:"fwd"},{type:"fwd"}], learn:"You found the bug by <b>testing</b> and <b>watching</b>. Programmers call this <b>debugging</b> — the name comes from a real moth found stuck in a computer in 1947!" },
+  { name:"Count Again", hint:"The robot stops one square too early. Which 🔁 Repeat has the wrong number? Tap the number to change it.",
+    grid:5, start:{x:0,y:4,dir:0}, goal:{x:3,y:0}, stars:[{x:3,y:0}], walls:[], speed:340, palette:["fwd","left","right","loopStart","loopEnd"],
+    broken:[{type:"loopStart",count:3},{type:"fwd"},{type:"loopEnd"},{type:"right"},{type:"loopStart",count:3},{type:"fwd"},{type:"loopEnd"}], learn:"An <b>off-by-one</b> bug — one too many or one too few — is the most common bug in the world. Even expert programmers make it!" },
+  { name:"Mixed-up Order", hint:"All the right blocks are here, but in the wrong order! Long-press a block and use Move up / Move down to fix the order.",
+    grid:5, start:{x:0,y:4,dir:0}, goal:{x:2,y:2}, stars:[{x:2,y:2}], walls:[{x:0,y:3},{x:1,y:3}], speed:360, palette:["fwd","left","right"],
+    broken:[{type:"fwd"},{type:"fwd"},{type:"right"},{type:"fwd"},{type:"fwd"},{type:"left"}], learn:"A computer always follows steps <b>in order</b>. The same blocks in a different order make a different program — that's called <b>sequencing</b>." },
+  { name:"Wrong Way Round", hint:"This smart maze robot gets lost and goes round and round. One block inside the ❓ If is wrong — which way should it turn at a wall?",
+    grid:6, start:{x:0,y:0,dir:1}, goal:{x:1,y:3}, stars:[{x:1,y:3}], walls:[{x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:1,y:4},{x:2,y:4},{x:3,y:4},{x:4,y:4}], speed:220,
+    palette:["fwd","left","right","untilStart","loopEnd","ifStart","elseMark","ifEnd"], conds:[["wall","🧱 wall ahead"],["open","🟩 path ahead"]],
+    broken:[{type:"untilStart"},{type:"ifStart",cond:"wall"},{type:"left"},{type:"elseMark"},{type:"fwd"},{type:"ifEnd"},{type:"loopEnd"}], learn:"When a program goes round and round forever it's called an <b>infinite loop</b>. Watching what the robot does each time round helps you find why." },
+  { name:"Wrong Question", hint:"The robot should turn right on 🟥 red squares, but it drives straight past them. Check the question the ❓ If block is asking!",
+    grid:6, start:{x:0,y:5,dir:0}, goal:{x:2,y:4}, stars:[{x:2,y:4}], walls:[], tiles:{"0,1":"red","4,1":"red","4,4":"red"}, speed:260,
+    palette:DASH_PAL, conds:DASH_CONDS,
+    broken:[{type:"untilStart"},{type:"fwd"},{type:"ifStart",cond:"blue"},{type:"right"},{type:"ifEnd"},{type:"loopEnd"}], learn:"The program was fine — it was asking the <b>wrong question</b>. A sensor only helps if you check for the right thing." }
+];
+BUGS.forEach(function(b){ b.maxBlocks = b.broken.length; b.bug = true; });
+// The three games that share the Robot Coder engine. lvl: the letter in their level keys (level:coder:c1, level:dash:d1, level:bugs:b1)
+var CSETS = {
+  coder:{ list:CHALLENGES, title:"🤖 Robot Coder", e:"🤖", name:"Robot Coder", lvl:"c" },
+  dash: { list:DASH, title:"🎨 Sensor Dash", e:"🎨", name:"Sensor Dash", lvl:"d" },
+  bugs: { list:BUGS, title:"🐞 Bug Hunt", e:"🐞", name:"Bug Hunt", lvl:"b" }
+};
+function cset(){ return CSETS[S.ctab] || CSETS.coder; }
+function curCh(){ return cset().list[S.challenge] || cset().list[0]; }
+function cLvlKey(i){ var t = CSETS[S.ctab] ? S.ctab : "coder"; return "level:" + t + ":" + cset().lvl + (i + 1); }
+function coderFresh(){ var ch = curCh(); S.program = ch.broken ? JSON.parse(JSON.stringify(ch.broken)) : []; S.coderMsg = null; S.fac = null; S.robot = null; S.palTab = null; S.bump = null; }
+function coderEnter(){ // opening Robot Coder, Sensor Dash or Bug Hunt: each keeps its own level
+  if (S.ctab === S.tab || !CSETS[S.tab]) return;
+  S.cidx = S.cidx || {}; if (S.ctab) S.cidx[S.ctab] = S.challenge;
+  var first = !S.ctab; S.ctab = S.tab; S.challenge = (S.cidx[S.tab] || 0);
+  if (!first || S.tab !== "coder") coderFresh(); else if (curCh().broken) coderFresh();
+}
 function chStart(ch){ return { x:ch.start.x, y:ch.start.y, dir:ch.start.dir || 0 }; }
 function patrolAt(ch, t){ return ch.patrol ? ch.patrol[t % ch.patrol.length] : null; }
 
@@ -1049,19 +1105,21 @@ function coderReset(ch){ S.robot = chStart0(ch); S.ptick = 0; S.crashAt = null; 
 function chStart0(ch){ return ch.start ? chStart(ch) : { x:0, y:0, dir:0 }; }
 
 function renderCoder(){
-  if (!caOpen("level:coder:c" + (S.challenge + 1))){ // current challenge was made paid: move to the first open one
-    var oc = -1; CHALLENGES.some(function(c, i){ if (caOpen("level:coder:c" + (i+1))){ oc = i; return true; } });
-    if (oc < 0){ el("app").innerHTML = '<div class="page">'+caLockCard("🤖", "Robot Coder", caTrackOf("level:coder:c1"), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
-    S.challenge = oc; S.program = []; S.coderMsg = null; S.fac = null; S.robot = null;
+  coderEnter();
+  var CS = cset(), LIST = CS.list;
+  if (!caOpen(cLvlKey(S.challenge))){ // current challenge was made paid: move to the first open one
+    var oc = -1; LIST.some(function(c, i){ if (caOpen(cLvlKey(i))){ oc = i; return true; } });
+    if (oc < 0){ el("app").innerHTML = '<div class="page">'+caLockCard(CS.e, CS.name, caTrackOf(cLvlKey(0)), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
+    S.challenge = oc; coderFresh();
   }
-  var ch = CHALLENGES[S.challenge];
+  var ch = curCh();
   if (S.robot === null) coderReset(ch);
   if (chIsFactory(ch) && !S.fac) S.fac = facNew(ch);
   var pal = ch.palette || CODER_PALETTE, limit = ch.maxBlocks, over = limit && S.program.length > limit;
   var cdone = REC.code || {}; // challenges solved (best block count per challenge name)
-  var html = '<div class="page"><h2 class="page-title">🤖 Robot Coder</h2>'
-    + '<div class="gx-bar">'+gxLevelSelect("c-lvl", CHALLENGES.map(function(c, i){ return { v:i, label:caMark("level:coder:c"+(i+1))+(i+1)+'. '+c.name, done:!!cdone[c.name] }; }), S.challenge, "Choose a challenge")+'</div>'
-    + '<p class="gx-goal"><b>🎯 Goal:</b> '+ch.hint+'</p>';
+  var html = '<div class="page"><h2 class="page-title">'+CS.title+'</h2>'
+    + '<div class="gx-bar">'+gxLevelSelect("c-lvl", LIST.map(function(c, i){ return { v:i, label:caMark(cLvlKey(i))+(i+1)+'. '+c.name, done:!!cdone[c.name] }; }), S.challenge, "Choose a challenge")+'</div>'
+    + '<p class="gx-goal"><b>'+(ch.bug ? '🐞 Find the bug:' : '🎯 Goal:')+'</b> '+ch.hint+'</p>';
   var cats = BLOCK_CATS.filter(function(c){ return pal.some(function(t){ return BLOCK_INFO[t].cat === c.id; }); });
   if (!cats.some(function(c){ return c.id === S.palTab; })) S.palTab = cats[0].id;
   var tab = cats.filter(function(c){ return c.id === S.palTab; })[0];
@@ -1074,18 +1132,18 @@ function renderCoder(){
     + '<h3>📝 Your program:' + (limit ? ' <span class="blk-limit'+(over?" over":"")+'">'+S.program.length+' / '+limit+' blocks</span>' : '') + '</h3><div class="program" id="program">';
   if (S.program.length === 0) html += '<div class="empty">Tap blocks above to build your program…</div>';
   else html += '<p class="gx-hint" style="margin:0 0 6px">Long-press (or right-click) a block to move, copy or delete it.</p>';
-  var depth = 0;
+  var depth = 0, bumpRow = S.bump && !S.running ? S.bump.idx : -1;
   S.program.forEach(function(b,i){
     var t = BLOCKS[b.type];
     if (b.type==="loopEnd" || b.type==="ifEnd" || b.type==="elseMark") depth = Math.max(0, depth-1);
-    html += '<div class="blk-row" data-row="'+i+'" style="margin-left:'+(Math.min(depth,4)*14)+'px">';
+    html += '<div class="blk-row'+(i === bumpRow ? ' bumped' : '')+'" data-row="'+i+'" style="margin-left:'+(Math.min(depth,4)*14)+'px">';
     if (b.type === "loopStart") html += '<input type="number" min="1" max="5" value="'+b.count+'" class="blk-count" data-cnt="'+i+'">';
     html += '<div class="blk'+(t.end?" end":"")+'" style="background:'+t.bg+(t.end?';color:#5b3a00':'')+'"><span>'+blkLabel(b, ch)+'</span>';
     if (b.type === "ifStart") html += '<span class="blk-ifrow"><select class="blk-cond" data-cond="'+i+'" aria-label="What should the sensor check?">' + (ch.conds||[]).map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===b.cond?' selected':'')+'>'+c[1]+'</option>'; }).join("") + '</select><span>then</span></span>';
     html += '<button class="blk-del" data-del="'+i+'">×</button></div></div>';
     if (b.type==="loopStart" || b.type==="untilStart" || b.type==="ifStart" || b.type==="elseMark") depth++;
   });
-  html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.</p>' : '')
+  html += '</div>' + (over ? '<p class="blk-over">Too many blocks! This challenge allows '+limit+'. '+(ch.bug ? 'Don\'t add new blocks — fix the ones that are there (⋯ › ↺ puts the buggy program back).' : 'Use 🔁 Repeat until and ❓ If to make a smarter, shorter program.')+'</p>' : '')
     + '<div class="run-row"><button class="btn-run" id="run-btn" '+(S.running||S.program.length===0||over?"disabled":"")+'>'
     + (S.running?"▶ Running…":"▶ Run Program!")+'</button>'
     + '<button class="btn-clear" id="c-more" title="More" aria-label="More options">⋯</button></div>'
@@ -1099,8 +1157,8 @@ function renderCoder(){
   var app = el("app"); app.innerHTML = html;
   app.querySelectorAll("[data-paltab]").forEach(function(b){ b.onclick = function(){ S.palTab = b.getAttribute("data-paltab"); render(); }; });
   el("c-lvl").onchange = function(){ if (S.running){ this.value = S.challenge; return; }
-    if (!caPick(this, "level:coder:c" + (+this.value + 1), "🤖", CHALLENGES[+this.value].name, S.challenge)) return;
-    S.challenge = +this.value; S.palTab = null; S.program = []; S.coderMsg = null; S.fac = null; coderReset(CHALLENGES[S.challenge]); render(); };
+    if (!caPick(this, cLvlKey(+this.value), CS.e, LIST[+this.value].name, S.challenge)) return;
+    S.challenge = +this.value; coderFresh(); coderReset(curCh()); render(); };
   app.querySelectorAll("[data-add]").forEach(function(b){ gxPress(b, function(x, y){ var t = b.getAttribute("data-add"), i = blockInfo(t, ch);
     gxOpenMenu(b, [{ note:i.does }, { icon:"＋", label:"Add to my program", act:function(){ b.click(); } }], i.e+" "+i.name); }); });
   app.querySelectorAll(".blk-row").forEach(function(r){ gxPress(r, function(x, y){ if (S.running) return; coderBlockMenu(+r.getAttribute("data-row"), x, y); }); });
@@ -1109,7 +1167,7 @@ function renderCoder(){
       if (S.running) return;
       var t = b.getAttribute("data-add");
       S.program.push(t==="loopStart" ? {type:t,count:2} : t==="ifStart" ? {type:t,cond:(ch.conds||[["wall"]])[0][0]} : {type:t});
-      S.coderMsg = null; render();
+      S.coderMsg = null; S.bump = null; render();
     };
   });
   app.querySelectorAll("[data-del]").forEach(function(b){ b.onclick = function(){ if(!S.running){ S.program.splice(+b.getAttribute("data-del"),1); render(); } }; });
@@ -1118,10 +1176,11 @@ function renderCoder(){
   });
   app.querySelectorAll("[data-cond]").forEach(function(sel){ sel.onchange = function(){ S.program[+sel.getAttribute("data-cond")].cond = sel.value; }; });
   el("run-btn").onclick = runProgram;
-  el("c-more").onclick = function(){ var mb = this; gxOpenMenu(mb, [
-    { icon:"🗑️", label:"Clear my program", danger:true, disabled:S.running || !S.program.length, act:function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; coderReset(ch); render(); } } },
+  el("c-more").onclick = function(){ var mb = this; gxOpenMenu(mb, (ch.broken ? [
+    { icon:"↺", label:"Put the buggy program back", sub:"Start this bug hunt again", disabled:S.running, act:function(){ if(!S.running){ coderFresh(); coderReset(ch); render(); } } }] : []).concat([
+    { icon:"🗑️", label:"Clear my program", danger:true, disabled:S.running || !S.program.length, act:function(){ if(!S.running){ S.program=[]; S.coderMsg=null; S.fac=null; S.bump=null; coderReset(ch); render(); } } },
     { icon:S.coderSlow ? "🐇" : "🐢", label:S.coderSlow ? "Normal speed" : "Slow speed", sub:S.coderSlow ? "Run the robot at normal speed" : "Watch each block run step by step", act:function(){ S.coderSlow = !S.coderSlow; try { localStorage.setItem("miniMakersCoderSlow", S.coderSlow ? "1" : ""); } catch(e){} render(); } }
-  ]); };
+  ])); };
   coderDraw();
 }
 try { S.coderSlow = !!localStorage.getItem("miniMakersCoderSlow"); } catch(e){}
@@ -1130,17 +1189,17 @@ function coderBlockMenu(i, x, y){
   var b = S.program[i]; if (!b) return; var t = BLOCK_INFO[b.type] || { e:"", name:b.type };
   var mv = function(d){ var j = i + d; if (j < 0 || j >= S.program.length) return; var tmp = S.program[i]; S.program[i] = S.program[j]; S.program[j] = tmp; S.coderMsg = null; render(); };
   gxOpenMenu({ x:x, y:y }, [
-    { icon:"⬆️", label:"Move up", disabled:i === 0, act:function(){ mv(-1); } },
-    { icon:"⬇️", label:"Move down", disabled:i === S.program.length - 1, act:function(){ mv(1); } },
+    { icon:"⬆️", label:"Move up", disabled:i === 0, act:function(){ S.bump = null; mv(-1); } },
+    { icon:"⬇️", label:"Move down", disabled:i === S.program.length - 1, act:function(){ S.bump = null; mv(1); } },
     { icon:"📄", label:"Copy this block", act:function(){ S.program.splice(i + 1, 0, JSON.parse(JSON.stringify(b))); S.coderMsg = null; render(); } },
     { icon:"🗑️", label:"Delete", danger:true, act:function(){ S.program.splice(i, 1); S.coderMsg = null; render(); } }
   ], t.e+" "+t.name);
 }
 function cellPx(ch){ return ch.grid > 5 ? 44 : 52; }
-function coderDraw(){ if (chIsFactory(CHALLENGES[S.challenge])) drawFactory(); else drawGrid(); }
+function coderDraw(){ if (chIsFactory(curCh())) drawFactory(); else drawGrid(); }
 
 function drawGrid(){
-  var ch = CHALLENGES[S.challenge]; var g = el("robot-grid"); if(!g) return;
+  var ch = curCh(); var g = el("robot-grid"); if(!g) return;
   g.innerHTML = "";
   for (var y=0; y<ch.grid; y++){
     for (var x=0; x<ch.grid; x++){
@@ -1154,7 +1213,10 @@ function drawGrid(){
       if (ch.patrol && !isWall && ch.patrol.some(function(q){ return q.x===x && q.y===y; })) c.style.background = "#fef3c7";
       if (S.crashAt && S.crashAt.x===x && S.crashAt.y===y && ch.patrol){ c.textContent = "💥"; c.style.background = "#fecaca"; g.appendChild(c); continue; }
       if (isPatrol){ var pr = document.createElement("div"); pr.className = "robot"; pr.textContent = "🤖"; pr.title = "Patrol robot"; pr.style.filter = "hue-rotate(150deg) saturate(2.2)"; pr.style.position = "absolute"; c.style.position = "relative"; c.style.background = "#fecaca"; c.appendChild(pr); }
-      if (isWall) c.textContent = "🧱";
+      var tile = ch.tiles && ch.tiles[x+","+y];
+      if (tile) c.style.background = tile === "red" ? "#fca5a5" : "#93c5fd";
+      if (S.bump && !S.running && S.bump.cell.x===x && S.bump.cell.y===y) c.style.boxShadow = "inset 0 0 0 4px #f97316";
+      if (isWall) c.textContent = ch.wallE || "🧱";
       else if (hasStar) c.textContent = "⭐";
       else if (isGoal) c.textContent = "🏁";
       if (S.sense && S.sense.cell && S.sense.cell.x===x && S.sense.cell.y===y) c.style.boxShadow = "inset 0 0 0 4px " + (S.sense.yes ? "#db2777" : "#22c55e");
@@ -1219,11 +1281,11 @@ function parseProgram(p){
 }
 
 async function runProgram(){
-  var ch = CHALLENGES[S.challenge];
+  var ch = curCh(), gkey = CSETS[S.ctab] ? S.ctab : "coder", lkey = cset().lvl + (S.challenge + 1);
   if (S.running || S.program.length===0 || (ch.maxBlocks && S.program.length > ch.maxBlocks)) return;
   var fac = chIsFactory(ch), slow = S.coderSlow ? 1.8 : 1, speed = (ch.speed || 420) * slow;
   S.running = true; S.coderMsg = null; S.fac = null; coderReset(ch);
-  uTry("coder", "c" + (S.challenge + 1));
+  S.bump = null; uTry(gkey, lkey);
   render();
   await sleep(350);
   var state = S.robot, got = [], crashed = false, stuck = false, steps = 0, MAX_STEPS = 400;
@@ -1241,6 +1303,11 @@ async function runProgram(){
   function ahead(){ var d = DIRS[state.dir]; return { x:state.x+d.dx, y:state.y+d.dy }; }
   function isBlocked(c){ return c.x<0 || c.y<0 || c.x>=ch.grid || c.y>=ch.grid || ch.walls.some(function(w){ return w.x===c.x && w.y===c.y; }); }
   function test(cond){
+    if (!fac && (cond === "red" || cond === "blue")){ // Sensor Dash colour sensor: looks at the floor under the robot
+      var under = (ch.tiles || {})[state.x+","+state.y], yesC = under === cond;
+      S.sense = { cell:{ x:state.x, y:state.y }, yes:yesC, text:'🔍 Colour sensor: is the floor '+(cond === "red" ? "🟥 red" : "🟦 blue")+'? <b>'+(yesC ? "YES ✅" : "NO ❌")+'</b>' };
+      return yesC;
+    }
     if (fac){
       var f = S.fac, yes = f.cur === cond;
       f.phase = "scan"; f.lastBin = null; try { labClick(); } catch(e){}
@@ -1279,7 +1346,7 @@ async function runProgram(){
     var before = { x:state.x, y:state.y }, pBefore = patrolAt(ch, S.ptick);
     if (b.type==="left") state = { x:state.x, y:state.y, dir:(state.dir+3)%4 };
     else if (b.type==="right") state = { x:state.x, y:state.y, dir:(state.dir+1)%4 };
-    else if (b.type==="fwd"){ var n = ahead(); if (!isBlocked(n)) state = { x:n.x, y:n.y, dir:state.dir }; }
+    else if (b.type==="fwd"){ var n = ahead(); if (!isBlocked(n)) state = { x:n.x, y:n.y, dir:state.dir }; else if (!S.bump) S.bump = { idx:S.activeIdx, cell:n, edge:n.x<0 || n.y<0 || n.x>=ch.grid || n.y>=ch.grid }; }
     S.robot = state; S.sense = null; showSense();
     if (ch.patrol){
       S.ptick++;
@@ -1301,9 +1368,12 @@ async function runProgram(){
       if (node.k === "act") await act(node.b);
       else if (node.k === "loopStart"){ for (var k=0; k<(node.b.count||2) && !halted(); k++) await exec(node.body); }
       else if (node.k === "untilStart"){
-        var guard = 0;
+        var guard = 0, seen = {};
         while (!done() && !halted()){
           if (++guard > 120 || node.body.length === 0){ stuck = true; break; }
+          if (!fac){ // back in exactly the same spot, facing the same way, twice already: it will go round forever
+            var sk = state.x+","+state.y+","+state.dir+","+got.length+","+(ch.patrol ? S.ptick % ch.patrol.length : 0);
+            seen[sk] = (seen[sk] || 0) + 1; if (seen[sk] > 2){ stuck = true; break; } }
           var s0 = steps; await exec(node.body); mark(node.idx);
           if (steps === s0 && !node.body.some(function(x){ return x.k !== "act"; })) { stuck = true; break; }
         }
@@ -1323,18 +1393,23 @@ async function runProgram(){
   if (crashed){
     S.coderMsg = { ok:false, text:"💥 Bump! You crashed into the patrol robot. Watch where it goes, then add ⏳ Wait blocks so it passes before you cross." };
   } else if (stuck){
-    S.coderMsg = { ok:false, text:"🔄 Your robot got stuck going round and round! Check your 🔁 Repeat until loop has blocks inside that move it towards the goal." };
+    S.coderMsg = { ok:false, text:"🔄 Your robot got stuck going round and round — it came back to the same square facing the same way, so it would go on forever! "+(ch.bug ? "Watch which way it turns each time round." : "Check your 🔁 Repeat until loop has blocks inside that move it towards the goal.") };
   } else if (success){
     S.coderMsg = { ok:true, text:"🎉 Challenge complete in "+S.program.length+" blocks!" + (fac ? " Your robot sorted all "+(S.fac.left.length+S.fac.right.length)+" parcels. Press Run again — new order, same program, still works? That's the power of ❓ If!" : ch.conds ? " Your smart robot used its sensor to decide — just like a real robot!" : " Just like our Mega-makers class.") };
-    lbSubmit("coder", 1, ch.name); uWin("coder", "c" + (S.challenge + 1));
+    if (ch.learn) S.coderMsg.text = (ch.bug ? "🐞✅ Bug fixed! " : "🎉 Level complete in "+S.program.length+" blocks! ") + '<br><span class="tiny-tip">💡 '+ch.learn+'</span>';
+    if (gkey === "coder") lbSubmit("coder", 1, ch.name); uWin(gkey, lkey);
     var _rc = REC.code[ch.name]; if (!_rc || S.program.length < _rc.blocks){ REC.code[ch.name] = { blocks: S.program.length, at: new Date().toISOString() }; save(); }
     award(5, "Coding challenge complete! 🤖⭐");
   } else if (fac){
     S.coderMsg = { ok:false, text: S.fac.wrong ? "😬 "+S.fac.wrong+" parcel"+(S.fac.wrong>1?"s went":" went")+" into the wrong bin! 🟥 goes LEFT, 🟦 goes RIGHT. Use ❓ If to check the colour first." : "📦 There are still parcels left on the belt. Use 🔁 Repeat until the belt is empty." };
+  } else if (S.bump && !fac){
+    var bn = S.bump.idx + 1, bb = S.program[S.bump.idx];
+    S.coderMsg = { ok:false, text:"🧱 Bump! At block "+bn+(bb ? " ("+blkLabel(bb, ch)+")" : "")+" the robot tried to drive into "+(S.bump.edge ? "the edge of the world" : (ch.wallE ? "a "+ch.wallE+" box" : "a 🧱 wall"))+" and couldn't move. That block is marked in orange"+(ch.bug ? " — is it the bug, or did a block before it point the robot the wrong way?" : ". Check the turn before it!") };
   } else if (state.x===ch.goal.x && state.y===ch.goal.y){
     S.coderMsg = { ok:false, text:"You reached the flag, but missed some stars! ⭐ Try collecting ALL of them." };
   } else {
-    S.coderMsg = { ok:false, text:"Hmm, the robot didn't reach the "+(ch.goal && ch.stars.length===1 && ch.goal.x===ch.stars[0].x && ch.goal.y===ch.stars[0].y ? "star ⭐" : "flag 🏁")+". Adjust your blocks and try again!" };
+    var gd = Math.abs(state.x - ch.goal.x) + Math.abs(state.y - ch.goal.y), gn = ch.goal && ch.stars.length===1 && ch.goal.x===ch.stars[0].x && ch.goal.y===ch.stars[0].y ? "star ⭐" : "flag 🏁";
+    S.coderMsg = { ok:false, text:"Hmm, the robot stopped "+(gd === 1 ? "just <b>1 square</b>" : "<b>"+gd+" squares</b>")+" away from the "+gn+". "+(gd === 1 ? "So close — does it need one more ⬆️ Move, or a bigger number in a 🔁 Repeat?" : "Watch where it stops and adjust your blocks.") };
   }
   S.running = false;
   render();
@@ -1425,6 +1500,7 @@ function crMakeWorld(M, level, placed){
       });
       [[pr.bodyA, pr.bodyB],[pr.bodyB, pr.bodyA]].forEach(function(x){
         var g = x[0], other = x[1];
+        if (!other.isStatic && !W.counts(other) && g.isSensor && /^(bell|button|basket)$/.test(g.label)) W.ownHit = true; // the player's own ball touched the goal (doesn't count)
         if (other.isStatic || !W.counts(other)) return;
         if (g.label === "bell" || g.label === "button"){ var it = W.goals.filter(function(q){ return q.body === g; })[0]; if (it && !it.hit){ it.hit = true; it.hitAt = W.t; } }
       });
@@ -1477,6 +1553,26 @@ function crStep(W){
     if (g.inside > 20){ g.hit = true; g.hitAt = W.t; }
   });
   if (!W.won && W.goals.length && W.goals.every(function(g){ return g.hit; })){ W.won = true; W.wonAt = W.t; }
+  // for the "why it didn't work" message: how close the moving things got to each goal, and how far they moved
+  W.goals.forEach(function(g){ var gp = g.body.position, d = 1e9;
+    W.dyn.forEach(function(it){ if (!W.counts(it.body)) return; var p = it.body.position; d = Math.min(d, Math.hypot(p.x - gp.x, p.y - gp.y)); });
+    g.minD = Math.min(g.minD === undefined ? 1e9 : g.minD, d); });
+  W.dyn.forEach(function(it){ var b = it.body; if (!it.p0) it.p0 = { x:b.position.x, y:b.position.y, a:b.angle }; it.moved = Math.max(it.moved || 0, Math.hypot(b.position.x - it.p0.x, b.position.y - it.p0.y)); });
+}
+// A short reason when a level isn't solved (shown instead of a plain "not quite")
+function crWhy(W){
+  var gname = function(g){ return g.spec.t === "bell" ? "🔔 bell" : g.spec.t === "button" ? "🔴 button" : "🧺 basket"; };
+  var miss = W.goals.filter(function(g){ return !g.hit; }); if (!miss.length) return "";
+  var g = miss.slice().sort(function(a, b){ return (a.minD || 1e9) - (b.minD || 1e9); })[0], name = gname(g);
+  var counted = W.dyn.filter(function(it){ return W.counts(it.body); });
+  var dom = W.dyn.filter(function(it){ return it.spec.t === "domino"; });
+  var standing = dom.filter(function(it){ return Math.abs(it.body.angle - (it.p0 ? it.p0.a : 0)) < 0.5; });
+  if (W.ownHit && g.minD > 40) return "🙅 Your own ball reached the "+name+" — but in this level it has to be the level's ball, or something it sets off, that does the job.";
+  if (!counted.some(function(it){ return (it.moved || 0) > 15; })) return "😴 Nothing moved! The ball needs a slope to roll down, or something to push it.";
+  if (g.minD < 45) return "😮 So close! Something got right next to the "+name+" but missed it. Nudge or turn one part just a little.";
+  if (dom.length && standing.length && standing.length < dom.length) return "🁢 The domino run stopped: "+standing.length+" domino"+(standing.length > 1 ? "es are" : " is")+" still standing. Dominoes must be closer together than they are tall, so each one can reach the next.";
+  if (dom.length && standing.length === dom.length && dom.length > 1) return "🁢 None of the dominoes fell. Make sure the ball (or a part it pushes) hits the first domino.";
+  return "🛑 Everything stopped before reaching the "+name+" — the closest it got was about "+Math.round(g.minD / 28)+" ball-widths away. Look where the moving things ended up and add a part that carries them further.";
 }
 
 // Level designs (checked by simulation 28 Dec 2026). hint = one placement that works (shown as a ghost by 💡 Hint)
@@ -1756,7 +1852,7 @@ function crStart(){
     crDrawNow();
     var W = CRS.W;
     if (W.won && !W.celebrated){ W.celebrated = true; crWin(); }
-    if (!W.won && W.t > 25 && !W.toldFail){ W.toldFail = true; CRS.msg = { ok:false, text:lv.id === "sandbox" ? "⏹ Your machine has stopped. Tap ⟲ Reset to change it." : "🤔 Not quite! Tap ⟲ Reset, move or turn your parts, and try again. Stuck? Tap 💡 for a hint." }; crMsgOnly(); }
+    if (!W.won && W.t > 25 && !W.toldFail){ W.toldFail = true; CRS.msg = { ok:false, text:lv.id === "sandbox" ? "⏹ Your machine has stopped. Tap ⟲ Reset to change it." : (crWhy(W) || "🤔 Not quite!")+" Tap ⟲ Reset to change your parts. Stuck? Tap 💡 for a hint." }; crMsgOnly(); }
     if (W.t > 40){ CRS.raf = 0; return; }
     CRS.raf = requestAnimationFrame(frame);
   }
@@ -4492,6 +4588,192 @@ function esCheckDone(){
   var t = document.querySelector(".page-title"); if (t && !t.querySelector(".es-done")) t.insertAdjacentHTML("beforeend", '<span class="es-done">✔ Completed</span>');
   var op = document.querySelector('#es-lv option[value="'+ES.lesson+'"]'); if (op && op.textContent.indexOf("✅") < 0) op.textContent = "✅ " + op.textContent;
 }
+/* ================= GEAR GARAGE (test page, 31 Dec 2026) =================
+   Kids add gears between a motor and a fan / winch. Gears don't push each other in a physics engine:
+   each one turns by the gear ratio (teeth of the driving gear ÷ teeth of the driven gear), and the
+   direction flips at every mesh. A double gear is two gears fixed on one axle: the gear before it meshes
+   with its first wheel (t), its second wheel (t2) drives the next gear. */
+var GG_PARTS = {
+  s:{ t:8,  name:"Small gear",  sub:"8 teeth",  c:"#f59e0b" },
+  m:{ t:16, name:"Medium gear", sub:"16 teeth", c:"#0ea5e9" },
+  l:{ t:24, name:"Large gear",  sub:"24 teeth", c:"#10b981" },
+  d:{ t:8, t2:24, name:"Double gear", sub:"small 8 + large 24 on one axle", c:"#a855f7" }
+};
+// goal: out = "fan" | "winch"; dir: "cw" (clockwise, same as the motor) | null; ratio: exact speed (× the motor); maxRatio: at most this fast
+var GG_LEVELS = [
+  { name:"Connect the Fan", motor:"m", parts:["s","m","l"], max:3, out:"fan", goal:"The ⚡ motor can't reach the fan. Add a gear to join them, then press ▶ Run.",
+    hint:"Any gear will do! Tap a gear in the 🧰 toolbox.", learn:"<b>Gears</b> pass turning from one axle to another. Their teeth lock together so they can't slip." },
+  { name:"Same Way Round", motor:"m", parts:["s","m","l"], max:4, out:"fan", dir:"cw", goal:"The fan must spin ↻ <b>clockwise</b> — the same way as the motor.",
+    hint:"Watch: each new gear turns the opposite way to the one before. Try two gears.", learn:"Each time two gears mesh the direction <b>flips</b>. A gear added just to fix the direction is called an <b>idler gear</b>." },
+  { name:"Super Fast Fan", motor:"l", parts:["s","m","l"], max:3, out:"fan", ratio:3, goal:"It's hot! Make the fan spin <b>3× faster</b> than the motor.",
+    hint:"The motor gear has 24 teeth. Which gear has 3 times fewer teeth?", learn:"A big gear driving a small gear makes it <b>faster</b>: 24 teeth ÷ 8 teeth = 3 times faster. That's the <b>gear ratio</b>. Bicycles use this too!" },
+  { name:"Heavy Lift", motor:"s", parts:["s","m","l"], max:4, out:"winch", dir:"cw", maxRatio:1/3, goal:"Lift the heavy 🪨 bucket! The motor is weak, so the winch must turn <b>3× slower</b> (or slower) — and ↻ clockwise to wind the rope up.",
+    hint:"A small gear driving a big gear makes it slower but stronger. 8 → 24 is 3× slower… and then fix the direction!", learn:"Slower but <b>stronger</b>: a small gear driving a big gear multiplies the turning force (<b>torque</b>). Cranes, winches and car first gear all use this." },
+  { name:"Exactly Twice", motor:"m", parts:["s","m","l"], max:4, out:"fan", dir:"cw", ratio:2, goal:"Make the fan spin <b>exactly 2× faster</b> than the motor AND ↻ clockwise.",
+    hint:"16 teeth ÷ 8 teeth = 2. Then the direction: how many gears do you need?", learn:"The gears in the middle don't change the speed — only the <b>first</b> and <b>last</b> gear do. The middle ones just pass the turning along (and flip the direction)." },
+  { name:"Mega Speed", motor:"l", parts:["s","m","l","d"], max:3, out:"fan", ratio:9, goal:"Make the fan spin <b>9× faster</b> than the motor! You'll need the new 🟣 double gear.",
+    hint:"24 → 8 is 3× faster. A double gear (small 8 + large 24 on one axle) can do that twice: 3 × 3 = 9.", learn:"Gears on the same axle turn together, so their ratios <b>multiply</b>: 3 × 3 = 9. This is a <b>compound gear train</b> — clocks and car gearboxes are full of them." }
+];
+var GG = { lv:0, chain:{}, run:null, msg:null, raf:0, done:{} };
+try { GG.done = JSON.parse(localStorage.getItem("miniMakersGears") || "{}") || {}; } catch(e){ GG.done = {}; }
+function ggSave(){ try { localStorage.setItem("miniMakersGears", JSON.stringify(GG.done)); } catch(e){} }
+function ggChain(){ return GG.chain[GG.lv] || (GG.chain[GG.lv] = []); }
+function ggLevelKey(i){ return "level:gears:" + (i + 1); }
+// speed of every axle (motor = 1, + = clockwise) and the output's ratio
+function ggSpeeds(lv, chain){
+  var axles = [GG_PARTS[lv.motor]].concat(chain.map(function(k){ return GG_PARTS[k]; })), w = [1];
+  for (var i = 1; i < axles.length; i++){ var prev = axles[i-1]; w.push(-w[i-1] * (prev.t2 || prev.t) / axles[i].t); }
+  return w;
+}
+function ggFmt(r){ r = Math.abs(r); if (Math.abs(r - Math.round(r)) < 0.01) return Math.round(r) + "×"; var inv = 1 / r; if (Math.abs(inv - Math.round(inv)) < 0.01) return "1/" + Math.round(inv) + " ×"; return r.toFixed(2) + "×"; }
+function ggCheck(lv, chain){
+  if (!chain.length) return { ok:false, why:"🔌 Nothing is joined to the motor yet. Add at least one gear from the 🧰 toolbox." };
+  var w = ggSpeeds(lv, chain), out = w[w.length - 1], cw = out > 0, r = Math.abs(out), thing = lv.out === "fan" ? "fan" : "winch";
+  if (lv.maxRatio && r > lv.maxRatio + 1e-6) return { ok:false, stall:true, why:"😣 The motor stalls! The winch turns "+ggFmt(r)+" the motor's speed — too fast for such a heavy bucket. A <b>small gear driving a big gear</b> makes it slower and stronger." };
+  if (lv.dir === "cw" && !cw) return { ok:false, why:"↺ The "+thing+" turns <b>anticlockwise</b> — the wrong way"+(thing === "winch" ? ", so the rope unwinds instead of lifting" : "")+". Each time two gears mesh the direction flips: add or take away one gear." };
+  if (lv.ratio && Math.abs(r - lv.ratio) > 0.01){
+    return { ok:false, why:(r < lv.ratio ? "🐢 Too slow" : "🐇 Too fast")+": the fan turns "+ggFmt(r)+" the motor's speed, but it needs "+ggFmt(lv.ratio)+". "+(r < lv.ratio ? "A <b>big gear driving a small gear</b> speeds things up." : "Use a smaller jump between gear sizes.")+" Remember only the first and last gears change the speed"+(lv.parts.indexOf("d") >= 0 ? " (and a double gear counts twice)" : "")+"." };
+  }
+  return { ok:true };
+}
+function renderGears(){
+  var lv = GG_LEVELS[GG.lv];
+  if (!caOpen(ggLevelKey(GG.lv))){ var oc = -1; GG_LEVELS.some(function(l, i){ if (caOpen(ggLevelKey(i))){ oc = i; return true; } });
+    if (oc < 0){ el("app").innerHTML = '<div class="page">'+caLockCard("⚙️", "Gear Garage", caTrackOf(ggLevelKey(0)), "← Back to Games")+'</div>'; el("ca-back").onclick = function(){ S.tab = "games"; render(); }; return; }
+    GG.lv = oc; lv = GG_LEVELS[oc]; }
+  var chain = ggChain(), running = !!GG.run;
+  el("app").innerHTML = '<div class="page"><h2 class="page-title">🔩 Gear Garage</h2>'
+    + '<div class="gx-bar">'+gxLevelSelect("gg-lv", GG_LEVELS.map(function(l, i){ return { v:i, label:caMark(ggLevelKey(i))+(i+1)+'. '+l.name, done:!!GG.done[i] }; }), GG.lv, "Choose a level", running, "⚙️")
+    + '<button class="btn-clear" id="gg-how" title="How to play" aria-label="How to play">❓</button><button class="btn-clear" id="gg-hint" title="Hint" aria-label="Hint">💡</button></div>'
+    + '<p class="gx-goal"><b>🎯 Goal:</b> '+lv.goal+'</p>'
+    + '<div class="panel" style="padding:10px"><canvas id="gg-cv" style="display:block;width:100%;height:230px;border-radius:12px;background:linear-gradient(#e0f2fe,#f8fafc)"></canvas>'
+    + '<div class="gg-read" id="gg-read"></div>'
+    + '<div class="run-row" style="margin-top:8px"><button class="btn-clear" id="gg-parts" '+(running ? 'disabled' : '')+'>🧰 Gears <small>'+chain.length+'/'+lv.max+'</small></button>'
+    + '<button class="btn-run" id="gg-go">'+(running ? '⏹ Stop' : '▶ Run')+'</button>'
+    + '<button class="btn-clear" id="gg-clear" title="Take all gears off" '+(running || !chain.length ? 'disabled' : '')+'>🧹</button></div>'
+    + '<p class="gx-hint" style="margin:6px 0 0">Tap a gear on the picture to change or remove it.</p>'
+    + (GG.msg ? '<div class="'+(GG.msg.ok ? 'msg-ok' : 'msg-no')+'">'+GG.msg.text+'</div>' : '') + '</div></div>';
+  el("gg-lv").onchange = function(){ if (GG.run){ this.value = GG.lv; return; } if (!caPick(this, ggLevelKey(+this.value), "⚙️", GG_LEVELS[+this.value].name, GG.lv)) return; GG.lv = +this.value; GG.msg = null; renderGears(); };
+  el("gg-how").onclick = function(){ gxOpenMenu(this, [{ note:"Tap 🧰 Gears to add a gear to the end of the train. The ⚡ motor turns the first gear; the last gear turns the "+(lv.out === "fan" ? "fan" : "winch")+". Press ▶ Run to test it. Count the teeth: a big gear turning a small one makes it faster!" }], "❓ How to play", "tip"); };
+  el("gg-hint").onclick = function(){ gxOpenMenu(this, [{ note:"💡 "+lv.hint }], "Hint", "tip"); };
+  el("gg-parts").onclick = function(){ var b = this; gxOpenMenu(b, lv.parts.map(function(k){ var P = GG_PARTS[k]; return { icon:k === "d" ? "🟣" : "⚙️", label:P.name, sub:P.sub, disabled:chain.length >= lv.max, act:function(){ chain.push(k); GG.msg = null; renderGears(); } }; })
+    .concat(chain.length >= lv.max ? [{ note:"That's the most gears for this level ("+lv.max+")." }] : []), "🧰 Add a gear", true); };
+  el("gg-clear").onclick = function(){ GG.chain[GG.lv] = []; GG.msg = null; renderGears(); };
+  el("gg-go").onclick = function(){ if (GG.run) ggStop(); else ggRun(); };
+  var cv = el("gg-cv");
+  cv.onclick = function(e){ if (GG.run) return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, L = GG.layout; if (!L) return;
+    for (var i = 1; i < L.length; i++){ var g = L[i]; if (Math.hypot(x - g.x, y - g.y) < g.r + 4){ ggGearMenu(i - 1, e.clientX, e.clientY); return; } } };
+  ggDraw(); ggReadout();
+  if (GG.run && !GG.raf) GG.raf = requestAnimationFrame(ggFrame);
+}
+function ggGearMenu(i, x, y){
+  var lv = GG_LEVELS[GG.lv], chain = ggChain(), cur = chain[i];
+  gxOpenMenu({ x:x, y:y }, lv.parts.filter(function(k){ return k !== cur; }).map(function(k){ var P = GG_PARTS[k]; return { icon:"🔁", label:"Swap for "+P.name, sub:P.sub, act:function(){ chain[i] = k; GG.msg = null; renderGears(); } }; })
+    .concat([{ icon:"🗑️", label:"Take it off", danger:true, act:function(){ chain.splice(i, 1); GG.msg = null; renderGears(); } }]), "Gear "+(i + 1)+": "+GG_PARTS[cur].name);
+}
+function ggReadout(){
+  var lv = GG_LEVELS[GG.lv], w = ggSpeeds(lv, ggChain()), out = w[w.length - 1], box = el("gg-read"); if (!box) return;
+  if (!GG.run && !GG.shown){ box.innerHTML = '⚡ Motor turns ↻ clockwise. <b>'+(ggChain().length ? ggChain().length + ' gear'+(ggChain().length > 1 ? 's' : '')+' added' : 'No gears yet')+'</b> — press ▶ Run to test.'; return; }
+  var mt = GG.run ? GG.run.turns : GG.shown.turns, ot = mt * Math.abs(out);
+  box.innerHTML = '⚡ Motor: <b>'+mt.toFixed(1)+'</b> turns ↻ &nbsp;·&nbsp; '+(lv.out === "fan" ? "🌀 Fan" : "🪝 Winch")+': <b>'+ot.toFixed(1)+'</b> turns '+(out > 0 ? '↻' : '↺')+' <span class="gx-sub">('+ggFmt(out)+' the motor\'s speed)</span>';
+}
+function ggRun(){
+  var lv = GG_LEVELS[GG.lv]; uTry("gears", "l" + (GG.lv + 1));
+  var res = ggCheck(lv, ggChain());
+  GG.msg = null; GG.shown = null; GG.run = { t0:performance.now(), turns:0, res:res, ang:0, stall:!!res.stall, lift:0 };
+  renderGears();
+}
+function ggStop(){ if (GG.raf) cancelAnimationFrame(GG.raf); GG.raf = 0; if (GG.run) GG.shown = { turns:GG.run.turns }; GG.run = null; renderGears(); }
+function ggFrame(now){
+  GG.raf = 0; if (!GG.run || S.tab !== "gears") return;
+  var R = GG.run, dt = (now - (R.last || now)) / 1000; R.last = now;
+  var el2 = (now - R.t0) / 1000;
+  if (!R.stall){ R.ang += dt * Math.PI; R.turns = R.ang / (2 * Math.PI); } // motor: half a turn per second
+  else R.jit = Math.sin(now / 30) * 0.05;
+  ggDraw(); ggReadout();
+  if (el2 > 4.2){ // finished: show the verdict
+    var res = R.res, lv = GG_LEVELS[GG.lv];
+    GG.shown = { turns:R.turns }; GG.run = null;
+    if (res.ok){
+      var first = !GG.done[GG.lv]; GG.done[GG.lv] = true; ggSave(); uWin("gears", "l" + (GG.lv + 1));
+      GG.msg = { ok:true, text:"🎉 It works! "+lv.learn+(GG.lv < GG_LEVELS.length - 1 ? ' <button class="btn-primary" id="gg-next" style="margin-top:8px">Next level ▶</button>' : ' 🏆 You finished Gear Garage!') };
+      if (first) award(5, "Gear level complete! ⚙️⭐"); else try { SFX.star(); } catch(e){}
+    } else { GG.msg = { ok:false, text:res.why }; try { SFX.miss(); } catch(e){} }
+    renderGears();
+    var nb = el("gg-next"); if (nb) nb.onclick = function(){ GG.lv++; GG.msg = null; GG.shown = null; renderGears(); window.scrollTo(0, 0); };
+    return;
+  }
+  GG.raf = requestAnimationFrame(ggFrame);
+}
+function ggGearPath(c, x, y, teeth, r, ang){
+  var tooth = Math.min(7, r * 0.28), n = teeth;
+  c.beginPath();
+  for (var i = 0; i < n * 2; i++){
+    var a0 = ang + i * Math.PI / n, a1 = ang + (i + 1) * Math.PI / n, rr = i % 2 ? r - tooth / 2 : r + tooth / 2;
+    c.arc(x, y, rr, a0, a1);
+  }
+  c.closePath();
+}
+function ggDrawGear(c, g, ang, col){
+  c.save(); c.fillStyle = col; c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1.5;
+  ggGearPath(c, g.x, g.y, g.teeth, g.r, ang); c.fill(); c.stroke();
+  c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(g.x, g.y, g.r * 0.62, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "rgba(0,0,0,.5)"; c.lineWidth = 3; c.beginPath(); c.moveTo(g.x, g.y); c.lineTo(g.x + Math.cos(ang) * g.r * 0.6, g.y + Math.sin(ang) * g.r * 0.6); c.stroke(); // a spoke so you can see it turn
+  c.fillStyle = "#334155"; c.beginPath(); c.arc(g.x, g.y, 4, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+function ggDraw(){
+  var cv = el("gg-cv"); if (!cv) return; var lv = GG_LEVELS[GG.lv], chain = ggChain();
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 320, H = cv.clientHeight || 230;
+  if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  var c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  var axles = [lv.motor].concat(chain).map(function(k){ return GG_PARTS[k]; });
+  // lay the gears out left to right, each touching the one before (radius ∝ teeth), scaled to fit
+  var k = 2.1, xs = [0], tot;
+  for (var i = 1; i < axles.length; i++) xs.push(xs[i-1] + ((axles[i-1].t2 || axles[i-1].t) + axles[i].t) * k);
+  var first = axles[0].t * k, last = (axles[axles.length-1].t2 || axles[axles.length-1].t) * k;
+  tot = xs[xs.length - 1] + first + last + (GG_LEVELS[GG.lv].out === "winch" ? 80 : 30); var sc = Math.min(1.25, (W - 20) / tot);
+  var ox = 10 + (W - 20 - tot * sc) / 2 + first * sc, cy = H * 0.5;
+  var w = ggSpeeds(lv, chain), R = GG.run, ang = R ? R.ang + (R.jit || 0) : (GG.shown ? GG.shown.turns * 2 * Math.PI : 0);
+  GG.layout = axles.map(function(P, i){ return { x:ox + xs[i] * sc, y:cy, r:P.t * k * sc, teeth:P.t }; });
+  // floor + motor stand
+  c.fillStyle = "#cbd5e1"; c.fillRect(0, H - 16, W, 16);
+  var m = GG.layout[0]; c.fillStyle = "#475569"; c.fillRect(m.x - 22, cy + 8, 44, H - 16 - cy - 8);
+  c.fillStyle = "#facc15"; c.font = "bold 14px system-ui"; c.textAlign = "center"; c.fillText("⚡ MOTOR", m.x, H - 22);
+  GG.layout.forEach(function(g, i){ if (i){ c.fillStyle = "#94a3b8"; c.fillRect(g.x - 3, cy, 6, H - 16 - cy); } });
+  // gears (a double gear: its second, bigger wheel drawn behind and offset in colour)
+  GG.layout.forEach(function(g, i){
+    var P = axles[i], a = ang * w[i];
+    var phase = i ? Math.PI / g.teeth : 0; // offset so the teeth look meshed
+    if (P.t2){ ggDrawGear(c, { x:g.x, y:g.y, r:P.t2 * k * sc, teeth:P.t2 }, a + phase, "#d8b4fe"); }
+    ggDrawGear(c, g, a + phase, i === 0 ? "#64748b" : P.c);
+    if (i){ c.fillStyle = "#0f172a"; c.font = "bold 11px system-ui"; c.textAlign = "center"; c.fillText(P.t + (P.t2 ? "+" + P.t2 : ""), g.x, g.y - (P.t2 ? P.t2 : P.t) * k * sc - 9); }
+  });
+  // the fan / winch sits on the LAST gear's axle (before any gear is added it waits, not connected, on the right)
+  var L = GG.layout[GG.layout.length - 1], lastP = axles[axles.length - 1], outA = ang * w[w.length - 1], linked = chain.length > 0;
+  var px = linked ? L.x : W - 46, py = linked ? L.y : cy;
+  if (!linked){ c.fillStyle = "#94a3b8"; c.fillRect(px - 3, py, 6, H - 16 - py); c.font = "11px system-ui"; c.textAlign = "center"; c.fillStyle = "#b91c1c"; c.fillText("not connected", px, py - 40); }
+  if (lv.out === "fan"){
+    var bl = linked ? Math.max(26, (lastP.t2 || lastP.t) * k * sc + 14) : 28;
+    for (var b = 0; b < 3; b++){ var ba = (linked ? outA : 0) + b * 2 * Math.PI / 3; c.save(); c.translate(px, py); c.rotate(ba); c.fillStyle = "rgba(14,165,233,.7)"; c.beginPath(); c.ellipse(bl / 2, 0, bl / 2, 7, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+    c.fillStyle = "#0f172a"; c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.fill();
+    c.font = "12px system-ui"; c.textAlign = "center"; c.fillText("🌀 fan", px, H - 22);
+  } else {
+    var dr = 12, lift = 0;
+    if (linked && (R || GG.shown)) lift = Math.max(-30, Math.min(70, (outA > 0 ? 1 : -1) * Math.abs(outA) * dr * 0.45));
+    if (R && R.stall) lift = 0;
+    c.fillStyle = "#78716c"; c.beginPath(); c.arc(px, py, dr, 0, Math.PI * 2); c.fill(); // rope drum on the axle
+    c.strokeStyle = "#292524"; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(outA) * dr, py + Math.sin(outA) * dr); c.stroke();
+    var rx = px + dr, rx2 = Math.min(W - 24, rx + (linked ? (lastP.t2 || lastP.t) * k * sc + 22 : 22)), by = Math.min(H - 40, py + 100 - lift);
+    c.strokeStyle = "#a16207"; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py - dr); c.lineTo(rx2, py - dr - 6); c.lineTo(rx2, by - 14); c.stroke(); // rope over a pulley to the bucket
+    c.fillStyle = "#334155"; c.beginPath(); c.arc(rx2, py - dr - 6, 5, 0, Math.PI * 2); c.fill();
+    c.font = "26px system-ui"; c.textAlign = "center"; c.fillText("🪣", rx2, by + 8);
+    c.font = "11px system-ui"; c.fillStyle = "#0f172a"; c.fillText("🪨 heavy", rx2, by + 22);
+    if (R && R.stall){ c.font = "bold 13px system-ui"; c.fillStyle = "#b91c1c"; c.fillText("😣 too heavy!", m.x, cy - axles[0].t * k * sc - 14); }
+  }
+}
+window.addEventListener("resize", function(){ if (S.tab === "gears") ggDraw(); });
+
 /* ================= BUILD TRACKER (test page only) ================= */
 var IS_TEST = /test\.html$/i.test(location.pathname) || /^TEST/.test(document.title);
 var BUILD_STATUSES = ["Idea", "Building", "Testing", "Ready to go live", "Live"];
@@ -4570,6 +4852,16 @@ var BUILDS = [
       { t:"Try it with a real class on tablets", d:false },
       { t:"Copy to live learn/index.html", d:false },
       { t:"Later: link a class child to a parent's family account", d:false }
+    ] },
+  { id:"new-games", title:"🧪 New games: 🎨 Sensor Dash, 🐞 Bug Hunt, 🔩 Gear Garage + \"why it failed\" messages", where:"Games › Make & Code (🧪 NEW cards) · Robot Coder · Chain Reaction Lab", status:"Testing", started:"2026-12-31",
+    notes:"Prototypes from the owner's game-ideas list (Feature Ideas 5.12). Sensor Dash and Bug Hunt run on the Robot Coder engine; Gear Garage uses gear ratios (no physics engine). Not on the leaderboard yet.",
+    checks:[
+      { t:"Sensor Dash: 3 levels — colour floor squares, colour + box sensors, block limits (solutions checked by simulation and in the browser)", d:true },
+      { t:"Bug Hunt: 5 levels — each buggy program fails with a clear reason, each fix passes; ↺ puts the buggy program back", d:true },
+      { t:"Gear Garage: 6 levels — speed, direction, stall and double-gear rules checked; tap a gear to swap or remove it; phone + computer", d:true },
+      { t:"Why it failed: Robot Coder marks the bumped block, says how far from the goal, catches endless loops early; Chain Reaction Lab gives a reason", d:true },
+      { t:"Owner + testers: play them and give feedback (levels too easy / too hard?)", d:false },
+      { t:"More levels; leaderboard points; then copy to the live page", d:false },
     ] },
   { id:"content-management", title:"🗂️ Content management (free / paid switches)", where:"Dashboard › 🗂️ Content · locks across Learn, Games and Labs", status:"Testing", started:"2026-12-30",
     notes:"Switch any lesson, whole game, game level or lab lesson between free and paid; paid items open only for children enrolled in their track (lessons in their own track). Lock screen for everything except database lessons (owner's choice). Needs the paid tracks on the live page before it can go live.",
@@ -4811,7 +5103,7 @@ function renderBuilds(){
 if (IS_TEST) TABS.splice(2, 0, {id:"builds",label:"🧪 Builds"});
 
 /* ================= STEM GAMES HUB ================= */
-var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board","machines"]; // pages that live inside the Games tab
+var GAMES_SUB = ["coder","game","lander","binary","launch","leds","board","machines","dash","bugs","gears"]; // pages that live inside the Games tab
 var GAME_CARDS = [
   { group:"🎮 Play", items:[
     {id:"game",age:5,e:"🎮",t:"Robot Catch",d:"Play and sharpen reflexes!",c:"g-blue"},
@@ -4825,6 +5117,11 @@ var GAME_CARDS = [
   ]}
 ];
 GAME_CARDS[1].items.push({id:"machines",age:7,e:"⚙️",t:"Chain Reaction Lab",d:"Build crazy machines with ramps, dominoes, levers and fans!",c:"g-sky"});
+if (typeof IS_TEST !== "undefined" && IS_TEST){ // new games being prototyped (31 Dec 2026)
+  GAME_CARDS[1].items.push({id:"dash",age:7,e:"🎨",t:"Sensor Dash",d:"Program a robot that reads colours and spots boxes!",c:"g-teal",isNew:1});
+  GAME_CARDS[1].items.push({id:"bugs",age:7,e:"🐞",t:"Bug Hunt",d:"Each program has one bug. Find it and fix it!",c:"g-orange",isNew:1});
+  GAME_CARDS[1].items.push({id:"gears",age:6,e:"🔩",t:"Gear Garage",d:"Join gears to spin fans fast and lift heavy loads!",c:"g-blue",isNew:1});
+}
 function renderGames(){
   var html = '<div class="page"><h2 class="page-title">🎮 STEM Games</h2><p class="page-sub">Play, code and create — every game teaches a real STEM skill. Earn ⭐ stars as you go!</p>'
     + '<p class="age-note">🎂 The age tag shows the <b>youngest</b> age each game suits. Older makers are welcome on every game!</p>'
@@ -4833,7 +5130,7 @@ function renderGames(){
     html += '<h3 style="font-weight:800;color:#123;margin:'+(gi?'20px':'4px')+' 0 10px">'+g.group+'</h3><div class="card-grid">';
     g.items.forEach(function(c){
       var gOpen = caGameOpen(c.id);
-      html += '<button class="card '+c.c+'" data-go="'+c.id+'" style="position:relative"><span class="age-tag">Ages '+c.age+'+</span>'+(caRule("game:"+c.id).paid ? '<span class="ca-tag">'+(gOpen ? '✅ ' : '🔒 ')+caTrackObj(caTrackOf("game:"+c.id)).name+'</span>' : '')+'<div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">'+(gOpen ? 'Let\'s play! →' : '🔒 Unlock →')+'</span></button>';
+      html += '<button class="card '+c.c+'" data-go="'+c.id+'" style="position:relative"><span class="age-tag">Ages '+c.age+'+</span>'+(c.isNew ? '<span class="new-tag">🧪 NEW</span>' : '')+''+(caRule("game:"+c.id).paid ? '<span class="ca-tag">'+(gOpen ? '✅ ' : '🔒 ')+caTrackObj(caTrackOf("game:"+c.id)).name+'</span>' : '')+'<div class="big">'+c.e+'</div><h3>'+c.t+'</h3><p>'+c.d+'</p><span class="go">'+(gOpen ? 'Let\'s play! →' : '🔒 Unlock →')+'</span></button>';
     });
     html += '</div>';
   });
@@ -5114,7 +5411,7 @@ async function acLoadKids(){
 /* ---- Paid tracks: a child's enrollments (one track, valid for a year) ---- */
 function trackUnlocked(t){ return !!(AC.enr && AC.enr[t]); }
 
-/* ===== CONTENT ACCESS — free / paid switches set in the dashboard › 🗂️ Content (table content_access, guide 9F) =====
+/* ===== CONTENT ACCESS — free / paid switches set in the dashboard › 🗂️ Content (table content_access, guide 9I) =====
    Keys: lesson:<id>, game:<tab>, level:<game>:<id>, lab:esp32:<id>, lab:circuit:<id>. A key with no row keeps its default:
    page lessons Level 1 free, lessons kept in the database paid in their own track, everything else free.
    A paid item opens only for a child enrolled in its track (admins may preview games and levels). */
@@ -5180,6 +5477,11 @@ function caCatalog(){
   out.push({ key:"game:esp32", group:"Games", sub:"Whole lab", name:"📶 ESP32 Lab", def:{ paid:false }, suggest:"sumo" });
   CR_LEVELS.forEach(function(l, i){ out.push({ key:"level:machines:" + l.id, group:"Game levels", sub:"⚙️ Chain Reaction Lab", name:(i+1) + ". " + l.name, def:{ paid:false }, suggest:"mega" }); });
   CHALLENGES.forEach(function(c, i){ out.push({ key:"level:coder:c" + (i+1), group:"Game levels", sub:"🤖 Robot Coder", name:(i+1) + ". " + c.name, def:{ paid:false }, suggest:"mega" }); });
+  if (typeof IS_TEST !== "undefined" && IS_TEST){
+    DASH.forEach(function(c, i){ out.push({ key:"level:dash:d" + (i+1), group:"Game levels", sub:"🎨 Sensor Dash", name:(i+1) + ". " + c.name, def:{ paid:false }, suggest:"mega" }); });
+    BUGS.forEach(function(c, i){ out.push({ key:"level:bugs:b" + (i+1), group:"Game levels", sub:"🐞 Bug Hunt", name:(i+1) + ". " + c.name, def:{ paid:false }, suggest:"mega" }); });
+    GG_LEVELS.forEach(function(c, i){ out.push({ key:"level:gears:" + (i+1), group:"Game levels", sub:"🔩 Gear Garage", name:(i+1) + ". " + c.name, def:{ paid:false }, suggest:"mini" }); });
+  }
   LEVELS.forEach(function(l, i){ out.push({ key:"level:sim:" + (i+1), group:"Game levels", sub:"🖥️ Circuit Simulator", name:(i+1) + ". " + l.title, def:{ paid:false }, suggest:"mega" }); });
   Object.keys(PLANETS).forEach(function(k){ out.push({ key:"level:lander:" + k, group:"Game levels", sub:"🚀 Rover Lander", name:PLANETS[k].emoji + " " + PLANETS[k].name, def:{ paid:false }, suggest:"mega" }); });
   BMODES.forEach(function(m){ out.push({ key:"level:binary:" + m.id, group:"Game levels", sub:"🔢 Binary Bots", name:m.name + " — " + m.sub, def:{ paid:false }, suggest:"mega" }); });
@@ -5634,7 +5936,8 @@ function render(){
   else if (S.tab==="learn") renderLearn();
   else if (S.tab==="games") renderGames();
   else if (S.tab==="account") renderAccount();
-  else if (S.tab==="coder") renderCoder();
+  else if (S.tab==="coder" || S.tab==="dash" || S.tab==="bugs") renderCoder();
+  else if (S.tab==="gears") renderGears();
   else if (S.tab==="lab") renderLab();
   else if (S.tab==="game") renderGame();
   else if (S.tab==="lander") renderLander();
@@ -5652,6 +5955,7 @@ load();
 var ROUTES = { home:"home", learn:"learn", games:"games", account:"account", coder:"coder", game:"game", catch:"game",
   lab:"lab", circuit:"lab", sim:"lab", guide:"lab", leds:"leds", lander:"lander", binary:"binary", launch:"launch", esp32:"esp32" };
 ROUTES.leaderboard = "board"; ROUTES.board = "board"; ROUTES.machines = "machines";
+if (typeof IS_TEST !== "undefined" && IS_TEST){ ROUTES.dash = "dash"; ROUTES.bugs = "bugs"; ROUTES.gears = "gears"; }
 if (typeof IS_TEST !== "undefined" && IS_TEST) ROUTES.builds = "builds";
 function routeFromHash(){
   var h = (location.hash || "").replace(/^#/, "").toLowerCase();
